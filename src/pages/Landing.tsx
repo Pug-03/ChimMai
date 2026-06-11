@@ -9,7 +9,7 @@ export default function Landing() {
   return (
     <PhoneShell>
       <main className="flex flex-1 flex-col items-center px-5 pb-8 pt-10 text-center">
-        <Mascot size={180} className="animate-bob" />
+        <Mascot size={280} className="animate-bob" />
         <h1 className="mt-4 text-4xl font-extrabold text-leaf-800">
           DurianSense
         </h1>
