@@ -1,7 +1,7 @@
 import type { Plan } from "./types";
 
 /** Registration draft kept in sessionStorage while the user walks
- *  through form → verify → package → payment. */
+ *  through form -> verify -> package -> payment. */
 export interface RegistrationDraft {
   firstName: string;
   lastName: string;

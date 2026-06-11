@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, Wrench } from "lucide-react";
 import { BigButton, Card } from "./ui";
 import Mascot from "./Mascot";
 
@@ -50,11 +51,15 @@ export default function EmailVerify({
         className="w-full rounded-2xl border-2 border-leaf-300 bg-leaf-50 py-4 text-center text-4xl font-extrabold tracking-[0.4em] outline-none focus:border-leaf-600"
       />
       {error && <p className="text-lg font-bold text-red-600">{error}</p>}
-      <p className="rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
-        🔧 โหมดทดลอง: ใช้รหัส <span className="font-extrabold">123456</span> ได้เลย
+      <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
+        <Wrench size={16} className="shrink-0" />
+        โหมดทดลอง: ใช้รหัส <span className="font-extrabold">123456</span> ได้เลย
       </p>
       <BigButton onClick={submit} disabled={checking || code.length < 6}>
-        {checking ? "กำลังตรวจสอบ..." : "ยืนยันรหัส ✓"}
+        <span className="inline-flex items-center justify-center gap-2">
+          {checking ? "กำลังตรวจสอบ..." : "ยืนยันรหัส"}
+          {!checking && <Check size={22} strokeWidth={3} />}
+        </span>
       </BigButton>
       <button
         type="button"

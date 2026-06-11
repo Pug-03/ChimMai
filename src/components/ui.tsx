@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /** Large, high-contrast primary button — sized for older users. */
@@ -33,10 +34,12 @@ export function BigButton({
 /** Page header with a large back button. */
 export function PageHeader({
   title,
+  icon,
   backTo,
   right,
 }: {
   title: string;
+  icon?: ReactNode;
   backTo?: string | -1;
   right?: ReactNode;
 }) {
@@ -48,11 +51,12 @@ export function PageHeader({
           type="button"
           aria-label="ย้อนกลับ"
           onClick={() => (backTo === -1 ? navigate(-1) : navigate(backTo))}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl active:bg-white/35"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 active:bg-white/35"
         >
-          ←
+          <ArrowLeft size={26} strokeWidth={2.5} />
         </button>
       )}
+      {icon && <span className="shrink-0">{icon}</span>}
       <h1 className="flex-1 truncate text-2xl font-extrabold">{title}</h1>
       {right}
     </header>

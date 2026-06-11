@@ -1,4 +1,4 @@
-# 🍈 DurianSense — Durian Analysis Web App
+# DurianSense — Durian Analysis Web App
 
 Mobile-first web app that helps durian middlemen/traders (and consumers) analyze
 durian ripeness from 3 photos + a knock-sound recording. Thai-first UI designed
@@ -19,7 +19,7 @@ Production build: `npm run build`, then `npm run preview`.
 
 ## Demo walkthrough
 
-1. **Landing** — pick a role: 🧑‍🌾 Middleman/Trader or 🛒 Consumer.
+1. **Landing** — pick a role: Middleman/Trader or Consumer.
 2. **Registration**
    - *Middleman:* name, shop name, email → email verification (**any 6-digit
      code works, demo code `123456`**) → shop photo upload, optional location /
@@ -43,6 +43,7 @@ Production build: `npm run build`, then `npm run preview`.
 
 - React 18 + TypeScript + Vite
 - Tailwind CSS v4 (custom durian palette: husk yellows, leaf greens, bark browns)
+- lucide-react icon components throughout (no emoji); hand-drawn SVG durian mascot
 - React Router (hash router, so it also works from `file://` / static hosting)
 - localStorage persistence (photos stored as downscaled JPEG thumbnails;
   oldest media is evicted automatically if the ~5 MB quota fills up)

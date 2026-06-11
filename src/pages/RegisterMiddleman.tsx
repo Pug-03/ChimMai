@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AlertTriangle, ArrowLeft, ArrowRight, Camera, RefreshCw } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import EmailVerify from "../components/EmailVerify";
 import { fileToThumbnail } from "../lib/storage";
@@ -74,15 +75,15 @@ export default function RegisterMiddleman() {
             <button
               type="button"
               onClick={() => setStep("form")}
-              className="min-h-12 w-full text-lg font-bold text-bark-500 underline"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              ← แก้ไขข้อมูล
+              <ArrowLeft size={20} /> แก้ไขข้อมูล
             </button>
           </>
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              กรอกข้อมูลร้านของคุณ ใช้เวลาไม่ถึง 2 นาที 🍈
+              กรอกข้อมูลร้านของคุณ ใช้เวลาไม่ถึง 2 นาที
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Field
@@ -137,7 +138,9 @@ export default function RegisterMiddleman() {
                     className="min-h-12 text-lg"
                     onClick={() => fileRef.current?.click()}
                   >
-                    เปลี่ยนรูป 🔄
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <RefreshCw size={20} /> เปลี่ยนรูป
+                    </span>
                   </BigButton>
                 </div>
               ) : (
@@ -146,7 +149,7 @@ export default function RegisterMiddleman() {
                   onClick={() => fileRef.current?.click()}
                   className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-3 border-dashed border-leaf-400 bg-leaf-50 text-lg font-bold text-leaf-700 active:bg-leaf-100"
                 >
-                  <span className="text-4xl">📷</span>
+                  <Camera size={44} strokeWidth={1.8} />
                   แตะเพื่อถ่าย/เลือกรูปหน้าร้าน
                 </button>
               )}
@@ -169,12 +172,16 @@ export default function RegisterMiddleman() {
             />
 
             {error && (
-              <p className="rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
-                ⚠️ {error}
+              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                <AlertTriangle size={20} className="shrink-0" /> {error}
               </p>
             )}
 
-            <BigButton onClick={submitForm}>ถัดไป: ยืนยันอีเมล →</BigButton>
+            <BigButton onClick={submitForm}>
+              <span className="inline-flex items-center justify-center gap-2">
+                ถัดไป: ยืนยันอีเมล <ArrowRight size={22} />
+              </span>
+            </BigButton>
           </Card>
         )}
       </main>

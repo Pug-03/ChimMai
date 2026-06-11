@@ -1,15 +1,17 @@
 import { Link } from "react-router-dom";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import { PageHeader, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
+import { ripenessDotClass } from "../lib/mockAi";
 
 export default function History() {
   const { history } = useApp();
 
   return (
     <PhoneShell>
-      <PageHeader title="📋 ประวัติการวิเคราะห์" />
+      <PageHeader title="ประวัติการวิเคราะห์" icon={<ClipboardList size={24} />} />
       <main className="flex-1 space-y-3 px-4 py-4">
         {history.length === 0 ? (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
@@ -21,7 +23,7 @@ export default function History() {
               to="/app"
               className="rounded-2xl bg-leaf-600 px-6 py-4 text-xl font-bold text-white shadow-md active:bg-leaf-700"
             >
-              ไปวิเคราะห์ลูกแรกกัน 🍈
+              ไปวิเคราะห์ลูกแรกกัน
             </Link>
           </div>
         ) : (
@@ -38,12 +40,17 @@ export default function History() {
                   className="h-20 w-20 shrink-0 rounded-2xl border-2 border-leaf-200 object-cover"
                 />
               ) : (
-                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-leaf-100 text-4xl">
-                  🍈
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-leaf-100">
+                  <Mascot size={56} />
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <div className="text-xl font-extrabold">
+                <div className="flex items-center gap-2 text-xl font-extrabold">
+                  <span
+                    className={`h-3 w-3 shrink-0 rounded-full ${ripenessDotClass(
+                      r.result.ripenessPercent
+                    )}`}
+                  />
                   {r.result.ripenessLabel}
                 </div>
                 <div className="text-lg text-bark-700">
@@ -56,7 +63,7 @@ export default function History() {
                   })}
                 </div>
               </div>
-              <span className="text-2xl text-bark-300">›</span>
+              <ChevronRight className="shrink-0 text-bark-300" size={26} />
             </Link>
           ))
         )}

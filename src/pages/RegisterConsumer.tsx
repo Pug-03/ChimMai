@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import EmailVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
@@ -49,15 +50,15 @@ export default function RegisterConsumer() {
             <button
               type="button"
               onClick={() => setStep("form")}
-              className="min-h-12 w-full text-lg font-bold text-bark-500 underline"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              ← แก้ไขข้อมูล
+              <ArrowLeft size={20} /> แก้ไขข้อมูล
             </button>
           </>
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              สมัครง่าย ๆ แค่ 2 ช่อง ใช้ฟรี 10 ลูกต่อสัปดาห์ 🍈
+              สมัครง่าย ๆ แค่ 2 ช่อง ใช้ฟรี 10 ลูกต่อสัปดาห์
             </p>
             <Field
               label="ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)"
@@ -74,11 +75,15 @@ export default function RegisterConsumer() {
               placeholder="dang@email.com"
             />
             {error && (
-              <p className="rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
-                ⚠️ {error}
+              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                <AlertTriangle size={20} className="shrink-0" /> {error}
               </p>
             )}
-            <BigButton onClick={submitForm}>ถัดไป: ยืนยันอีเมล →</BigButton>
+            <BigButton onClick={submitForm}>
+              <span className="inline-flex items-center justify-center gap-2">
+                ถัดไป: ยืนยันอีเมล <ArrowRight size={22} />
+              </span>
+            </BigButton>
           </Card>
         )}
       </main>

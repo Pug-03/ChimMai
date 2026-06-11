@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  AlertTriangle,
+  Camera,
+  Check,
+  Headphones,
+  ImagePlus,
+  Mic,
+  ScanSearch,
+  Square,
+} from "lucide-react";
 import { BigButton, Card, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
@@ -131,12 +141,12 @@ export default function Analyze() {
             น้องทุเรียนกำลังวิเคราะห์...
           </h2>
           <p className="text-xl text-bark-500">
-            ดูรูปขั้ว ผิว ก้นลูก และฟังเสียงเคาะอยู่ครับ 🔍🔊
+            ดูรูปขั้ว ผิว ก้นลูก และฟังเสียงเคาะอยู่ครับ
           </p>
-          <div className="flex gap-2 text-4xl">
-            <span className="typing-dot">🍈</span>
-            <span className="typing-dot">🍈</span>
-            <span className="typing-dot">🍈</span>
+          <div className="flex gap-3">
+            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
+            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
+            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
           </div>
         </main>
       </PhoneShell>
@@ -149,7 +159,7 @@ export default function Analyze() {
         <Mascot size={44} />
         <div className="flex-1">
           <h1 className="text-xl font-extrabold leading-tight">
-            สวัสดีคุณ{user?.firstName} 👋
+            สวัสดีคุณ{user?.firstName}
           </h1>
           <p className="text-sm text-leaf-100">มาวิเคราะห์ทุเรียนกันเถอะ</p>
         </div>
@@ -163,8 +173,8 @@ export default function Analyze() {
       <main className="flex-1 space-y-4 px-4 py-4">
         {quota.blocked && (
           <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
-            <p className="text-xl font-extrabold text-red-600">
-              ⚠️ สิทธิ์วิเคราะห์ของคุณหมดแล้ว
+            <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-red-600">
+              <AlertTriangle size={24} /> สิทธิ์วิเคราะห์ของคุณหมดแล้ว
             </p>
             <p className="text-lg text-bark-700">
               {user?.plan === "trial"
@@ -172,7 +182,7 @@ export default function Analyze() {
                 : "สัปดาห์นี้ใช้ครบ 10 ลูกแล้ว รอเริ่มนับใหม่วันจันทร์ หรือดูประวัติเดิมได้"}
             </p>
             <BigButton variant="secondary" onClick={() => navigate("/app/profile")}>
-              ดูรายละเอียดที่โปรไฟล์ →
+              ดูรายละเอียดที่โปรไฟล์
             </BigButton>
           </Card>
         )}
@@ -199,24 +209,27 @@ export default function Analyze() {
             >
               <DurianGuide part={s.key} size={64} />
               <div className="min-w-0 flex-1">
-                <div className="text-lg font-extrabold">
-                  {s.no}. {s.title} {photos[s.key] && "✅"}
+                <div className="flex items-center gap-1.5 text-lg font-extrabold">
+                  {s.no}. {s.title}
+                  {photos[s.key] && (
+                    <Check size={20} className="text-leaf-600" strokeWidth={3} />
+                  )}
                 </div>
                 <div className="text-base text-bark-500">{s.hint}</div>
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
                     onClick={() => inputRefs.current[`${s.key}-cam`]?.click()}
-                    className="min-h-12 flex-1 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
+                    className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
                   >
-                    📷 ถ่ายรูป
+                    <Camera size={20} /> ถ่ายรูป
                   </button>
                   <button
                     type="button"
                     onClick={() => inputRefs.current[`${s.key}-gal`]?.click()}
-                    className="min-h-12 flex-1 rounded-xl bg-husk-300 px-2 text-base font-bold text-bark-800 active:bg-husk-400"
+                    className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-husk-300 px-2 text-base font-bold text-bark-800 active:bg-husk-400"
                   >
-                    🖼️ จากเครื่อง
+                    <ImagePlus size={20} /> จากเครื่อง
                   </button>
                 </div>
               </div>
@@ -256,7 +269,8 @@ export default function Analyze() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
               2
             </span>
-            อัดเสียงเคาะ {audio && "✅"}
+            อัดเสียงเคาะ
+            {audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
           </h2>
           <p className="text-lg text-bark-500">
             ใช้ด้ามมีดหรือนิ้วงอ เคาะกลางลูก 3–5 ครั้งใกล้ไมค์
@@ -264,16 +278,17 @@ export default function Analyze() {
 
           {recording ? (
             <div className="space-y-3 text-center">
-              <div className="text-2xl font-extrabold text-red-600">
-                ● กำลังอัด... {recSeconds} วินาที
+              <div className="flex items-center justify-center gap-2 text-2xl font-extrabold text-red-600">
+                <span className="h-4 w-4 animate-pulse rounded-full bg-red-600" />
+                กำลังอัด... {recSeconds} วินาที
               </div>
               <button
                 type="button"
                 onClick={stopRecording}
-                className="animate-rec mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-500 text-4xl text-white shadow-lg active:bg-red-600"
+                className="animate-rec mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-500 text-white shadow-lg active:bg-red-600"
                 aria-label="หยุดอัดเสียง"
               >
-                ⏹
+                <Square size={40} fill="currentColor" />
               </button>
               <p className="text-lg font-bold text-bark-500">แตะเพื่อหยุดอัด</p>
             </div>
@@ -281,8 +296,8 @@ export default function Analyze() {
             <>
               {audio && (
                 <div className="space-y-2 rounded-2xl bg-leaf-50 p-3">
-                  <p className="text-lg font-bold text-leaf-800">
-                    🎧 ฟังเสียงที่อัดไว้ — ชัดไหม?
+                  <p className="flex items-center gap-2 text-lg font-bold text-leaf-800">
+                    <Headphones size={20} /> ฟังเสียงที่อัดไว้ — ชัดไหม?
                   </p>
                   <audio src={audio} controls className="w-full" />
                 </div>
@@ -291,7 +306,10 @@ export default function Analyze() {
                 variant={audio ? "outline" : "primary"}
                 onClick={startRecording}
               >
-                {audio ? "อัดใหม่อีกครั้ง 🎙️" : "เริ่มอัดเสียงเคาะ 🎙️"}
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Mic size={22} />
+                  {audio ? "อัดใหม่อีกครั้ง" : "เริ่มอัดเสียงเคาะ"}
+                </span>
               </BigButton>
               <label className="block min-h-12 w-full cursor-pointer text-center text-lg font-bold text-leaf-700 underline">
                 หรืออัปโหลดไฟล์เสียงจากเครื่อง
@@ -303,8 +321,8 @@ export default function Analyze() {
                 />
               </label>
               {micError && (
-                <p className="rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
-                  ⚠️ {micError}
+                <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                  <AlertTriangle size={20} className="shrink-0" /> {micError}
                 </p>
               )}
             </>
@@ -317,7 +335,13 @@ export default function Analyze() {
           disabled={!ready || quota.blocked}
           className="min-h-20 text-2xl"
         >
-          {ready ? "ส่งให้ AI วิเคราะห์เลย! 🔍" : "ถ่ายรูปครบ 3 มุม + อัดเสียงก่อนนะ"}
+          {ready ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <ScanSearch size={28} /> ส่งให้ AI วิเคราะห์เลย!
+            </span>
+          ) : (
+            "ถ่ายรูปครบ 3 มุม + อัดเสียงก่อนนะ"
+          )}
         </BigButton>
         <div className="h-2" />
       </main>

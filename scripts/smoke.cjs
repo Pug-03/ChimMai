@@ -90,7 +90,7 @@ async function consumerFlow(browser) {
   await shot(page, "05-analyze-ready");
   await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
 
-  await page.getByText("ผลวิเคราะห์ทุเรียนของคุณ").waitFor({ timeout: 15000 });
+  await page.getByText(/ความสุกประมาณ/).waitFor({ timeout: 15000 });
   await shot(page, "06-ai-result");
 
   // Follow-up question

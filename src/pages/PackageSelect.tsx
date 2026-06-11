@@ -1,4 +1,5 @@
 import { Navigate, useNavigate } from "react-router-dom";
+import { Calendar, Flame, Gift, Star, type LucideIcon } from "lucide-react";
 import { PageHeader, PhoneShell } from "../components/ui";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
@@ -9,7 +10,7 @@ const PACKAGES: {
   title: string;
   price: string;
   detail: string;
-  icon: string;
+  Icon: LucideIcon;
   highlight?: boolean;
 }[] = [
   {
@@ -17,21 +18,21 @@ const PACKAGES: {
     title: "ทดลองใช้ฟรี",
     price: "0 บาท",
     detail: "วิเคราะห์ทุเรียนได้ 5 ลูก",
-    icon: "🎁",
+    Icon: Gift,
   },
   {
     plan: "month1",
     title: "แพ็กเกจ 1 เดือน",
     price: "299 บาท",
     detail: "วิเคราะห์ไม่จำกัด 30 วัน",
-    icon: "📅",
+    Icon: Calendar,
   },
   {
     plan: "month2",
     title: "แพ็กเกจ 2 เดือน",
     price: "499 บาท",
     detail: "วิเคราะห์ไม่จำกัด 60 วัน • เฉลี่ยเดือนละ 250 บาท",
-    icon: "⭐",
+    Icon: Star,
     highlight: true,
   },
 ];
@@ -75,7 +76,7 @@ export default function PackageSelect() {
       <PageHeader title="เลือกแพ็กเกจ" backTo={-1} />
       <main className="flex-1 space-y-4 px-4 py-5">
         <p className="text-center text-xl font-bold text-bark-700">
-          สวัสดีคุณ{draft.firstName} 👋 เลือกแพ็กเกจที่ใช่สำหรับร้านของคุณ
+          สวัสดีคุณ{draft.firstName} เลือกแพ็กเกจที่ใช่สำหรับร้านของคุณ
         </p>
         {PACKAGES.map((p) => (
           <button
@@ -87,13 +88,17 @@ export default function PackageSelect() {
             }`}
           >
             {p.highlight && (
-              <span className="absolute -top-4 right-4 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
-                🔥 โปรโมชั่นคุ้มสุด!
+              <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
+                <Flame size={18} /> โปรโมชั่นคุ้มสุด!
               </span>
             )}
             <div className="flex items-center gap-4">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-leaf-100 text-4xl">
-                {p.icon}
+              <span
+                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${
+                  p.highlight ? "bg-husk-200 text-husk-600" : "bg-leaf-100 text-leaf-700"
+                }`}
+              >
+                <p.Icon size={34} strokeWidth={1.8} />
               </span>
               <div className="flex-1">
                 <div className="text-2xl font-extrabold text-bark-800">

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { BigButton, PageHeader, PhoneShell } from "../components/ui";
+import { Clock, Gauge, Lightbulb, ScanSearch, Send, Volume2 } from "lucide-react";
+import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
-import { followUpReply } from "../lib/mockAi";
+import { followUpReply, ripenessDotClass } from "../lib/mockAi";
 
 export default function AnalysisChat() {
   const { id } = useParams();
@@ -57,10 +58,22 @@ export default function AnalysisChat() {
   }
 
   const QUICK_QUESTIONS = ["ขายราคาเท่าไหร่ดี?", "เก็บได้กี่วัน?", "ทำเมนูอะไรดี?"];
+  const { result } = record;
+
+  const facts: { Icon: typeof Gauge; label: string; value: string }[] = [
+    { Icon: Gauge, label: "ระดับความสุก", value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
+    { Icon: Volume2, label: "เสียงเคาะ", value: result.knockNote },
+    { Icon: Clock, label: "ช่วงเวลาทาน", value: result.daysToEat },
+    { Icon: Lightbulb, label: "คำแนะนำ", value: result.suggestion },
+  ];
 
   return (
     <PhoneShell>
-      <PageHeader title="ผลวิเคราะห์ + ถาม AI" backTo={-1} />
+      <PageHeader
+        title="ผลวิเคราะห์ + ถาม AI"
+        icon={<ScanSearch size={24} />}
+        backTo={-1}
+      />
 
       {/* Result summary strip */}
       <div className="flex items-center gap-3 bg-husk-100 px-4 py-3">
@@ -77,8 +90,15 @@ export default function AnalysisChat() {
             ))}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-lg font-extrabold">
-            {record.result.ripenessLabel} • {record.result.ripenessPercent}%
+          <div className="flex items-center gap-2 text-lg font-extrabold">
+            <span
+              className={`h-3.5 w-3.5 shrink-0 rounded-full ${ripenessDotClass(
+                result.ripenessPercent
+              )}`}
+            />
+            <span className="truncate">
+              {result.ripenessLabel} • {result.ripenessPercent}%
+            </span>
           </div>
           <div className="truncate text-base text-bark-500">
             {new Date(record.createdAt).toLocaleString("th-TH", {
@@ -96,6 +116,22 @@ export default function AnalysisChat() {
 
       {/* Chat area */}
       <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {/* Structured result card */}
+        <Card className="space-y-3 p-4">
+          <h2 className="text-lg font-extrabold text-leaf-800">ผลวิเคราะห์</h2>
+          {facts.map(({ Icon, label, value }) => (
+            <div key={label} className="flex gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
+                <Icon size={20} />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-bark-500">{label}</div>
+                <div className="text-base leading-snug text-bark-800">{value}</div>
+              </div>
+            </div>
+          ))}
+        </Card>
+
         {record.chat.map((m, i) =>
           m.from === "ai" ? (
             <div key={i} className="flex items-end gap-2">
@@ -153,9 +189,9 @@ export default function AnalysisChat() {
             onClick={send}
             disabled={!input.trim() || aiTyping}
             aria-label="ส่งคำถาม"
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-600 text-2xl text-white shadow-md active:bg-leaf-700 disabled:bg-leaf-200"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-600 text-white shadow-md active:bg-leaf-700 disabled:bg-leaf-200"
           >
-            ➤
+            <Send size={24} />
           </button>
         </div>
       </div>
