@@ -1,0 +1,48 @@
+import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { AppProvider, useApp } from "./context/AppContext";
+import Landing from "./pages/Landing";
+import RegisterMiddleman from "./pages/RegisterMiddleman";
+import RegisterConsumer from "./pages/RegisterConsumer";
+import PackageSelect from "./pages/PackageSelect";
+import Payment from "./pages/Payment";
+import Analyze from "./pages/Analyze";
+import AnalysisChat from "./pages/AnalysisChat";
+import History from "./pages/History";
+import Profile from "./pages/Profile";
+
+/** /app/* requires a registered user. */
+function RequireUser() {
+  const { user } = useApp();
+  return user ? <Outlet /> : <Navigate to="/" replace />;
+}
+
+/** Registration pages bounce already-registered users into the app. */
+function RequireGuest() {
+  const { user } = useApp();
+  return user ? <Navigate to="/app" replace /> : <Outlet />;
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <HashRouter>
+        <Routes>
+          <Route element={<RequireGuest />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/register/middleman" element={<RegisterMiddleman />} />
+            <Route path="/register/middleman/package" element={<PackageSelect />} />
+            <Route path="/register/middleman/payment" element={<Payment />} />
+            <Route path="/register/consumer" element={<RegisterConsumer />} />
+          </Route>
+          <Route element={<RequireUser />}>
+            <Route path="/app" element={<Analyze />} />
+            <Route path="/app/analysis/:id" element={<AnalysisChat />} />
+            <Route path="/app/history" element={<History />} />
+            <Route path="/app/profile" element={<Profile />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+    </AppProvider>
+  );
+}

@@ -1,0 +1,111 @@
+import { useNavigate } from "react-router-dom";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+/** Large, high-contrast primary button — sized for older users. */
+export function BigButton({
+  variant = "primary",
+  className = "",
+  children,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "danger" | "outline";
+}) {
+  const styles: Record<string, string> = {
+    primary:
+      "bg-leaf-600 text-white active:bg-leaf-700 disabled:bg-leaf-200 disabled:text-leaf-700/50",
+    secondary:
+      "bg-husk-300 text-bark-800 active:bg-husk-400 disabled:opacity-50",
+    danger: "bg-red-500 text-white active:bg-red-600 disabled:opacity-50",
+    outline:
+      "bg-white text-leaf-700 border-3 border-leaf-500 active:bg-leaf-50 disabled:opacity-50",
+  };
+  return (
+    <button
+      type="button"
+      className={`w-full min-h-16 rounded-2xl px-5 text-xl font-bold shadow-md transition-colors ${styles[variant]} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Page header with a large back button. */
+export function PageHeader({
+  title,
+  backTo,
+  right,
+}: {
+  title: string;
+  backTo?: string | -1;
+  right?: ReactNode;
+}) {
+  const navigate = useNavigate();
+  return (
+    <header className="sticky top-0 z-20 flex items-center gap-2 bg-leaf-600 px-3 py-3 text-white shadow-md">
+      {backTo !== undefined && (
+        <button
+          type="button"
+          aria-label="ย้อนกลับ"
+          onClick={() => (backTo === -1 ? navigate(-1) : navigate(backTo))}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl active:bg-white/35"
+        >
+          ←
+        </button>
+      )}
+      <h1 className="flex-1 truncate text-2xl font-extrabold">{title}</h1>
+      {right}
+    </header>
+  );
+}
+
+/** Card container with the app's rounded friendly look. */
+export function Card({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`rounded-3xl bg-white p-5 shadow-md ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+/** Labeled text input with big touch target. */
+export function Field({
+  label,
+  optional,
+  ...rest
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  optional?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-lg font-bold text-bark-700">
+        {label}
+        {optional && (
+          <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
+            ไม่บังคับ
+          </span>
+        )}
+      </span>
+      <input
+        className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-4 text-xl outline-none focus:border-leaf-500"
+        {...rest}
+      />
+    </label>
+  );
+}
+
+/** Centered max-width shell so the app looks like a phone on desktop too. */
+export function PhoneShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-cream shadow-2xl">
+      {children}
+    </div>
+  );
+}

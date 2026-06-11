@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { BigButton, PageHeader, PhoneShell } from "../components/ui";
+import Mascot from "../components/Mascot";
+import { useApp } from "../context/AppContext";
+import { followUpReply } from "../lib/mockAi";
+
+export default function AnalysisChat() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { history, updateRecord } = useApp();
+  const record = history.find((r) => r.id === id);
+  const [input, setInput] = useState("");
+  const [aiTyping, setAiTyping] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [record?.chat.length, aiTyping]);
+
+  if (!record) {
+    return (
+      <PhoneShell>
+        <PageHeader title="ไม่พบข้อมูล" backTo="/app/history" />
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+          <Mascot size={120} mood="thinking" />
+          <p className="text-xl text-bark-500">ไม่พบผลวิเคราะห์นี้ครับ</p>
+          <BigButton onClick={() => navigate("/app")}>กลับหน้าหลัก</BigButton>
+        </main>
+      </PhoneShell>
+    );
+  }
+
+  function send() {
+    const q = input.trim();
+    if (!q || aiTyping || !record) return;
+    setInput("");
+    updateRecord(record.id, (r) => ({
+      ...r,
+      chat: [...r.chat, { from: "user" as const, text: q, time: Date.now() }],
+    }));
+    setAiTyping(true);
+    setTimeout(() => {
+      updateRecord(record.id, (r) => ({
+        ...r,
+        chat: [
+          ...r.chat,
+          {
+            from: "ai" as const,
+            text: followUpReply(q, r.result),
+            time: Date.now(),
+          },
+        ],
+      }));
+      setAiTyping(false);
+    }, 1400);
+  }
+
+  const QUICK_QUESTIONS = ["ขายราคาเท่าไหร่ดี?", "เก็บได้กี่วัน?", "ทำเมนูอะไรดี?"];
+
+  return (
+    <PhoneShell>
+      <PageHeader title="ผลวิเคราะห์ + ถาม AI" backTo={-1} />
+
+      {/* Result summary strip */}
+      <div className="flex items-center gap-3 bg-husk-100 px-4 py-3">
+        <div className="flex gap-1.5">
+          {[record.photos.stem, record.photos.body, record.photos.bottom]
+            .filter(Boolean)
+            .map((src, i) => (
+              <img
+                key={i}
+                src={src}
+                alt={["ขั้ว", "กลางลูก", "ก้น"][i]}
+                className="h-14 w-14 rounded-xl border-2 border-white object-cover shadow"
+              />
+            ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-lg font-extrabold">
+            {record.result.ripenessLabel} • {record.result.ripenessPercent}%
+          </div>
+          <div className="truncate text-base text-bark-500">
+            {new Date(record.createdAt).toLocaleString("th-TH", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </div>
+        </div>
+      </div>
+      {record.audio && (
+        <div className="bg-husk-50 px-4 py-2">
+          <audio src={record.audio} controls className="h-10 w-full" />
+        </div>
+      )}
+
+      {/* Chat area */}
+      <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {record.chat.map((m, i) =>
+          m.from === "ai" ? (
+            <div key={i} className="flex items-end gap-2">
+              <Mascot size={40} className="shrink-0" />
+              <div className="max-w-[80%] whitespace-pre-line rounded-3xl rounded-bl-md bg-white px-4 py-3 text-lg leading-relaxed shadow-md">
+                {m.text}
+              </div>
+            </div>
+          ) : (
+            <div key={i} className="flex justify-end">
+              <div className="max-w-[80%] whitespace-pre-line rounded-3xl rounded-br-md bg-leaf-600 px-4 py-3 text-lg leading-relaxed text-white shadow-md">
+                {m.text}
+              </div>
+            </div>
+          )
+        )}
+        {aiTyping && (
+          <div className="flex items-end gap-2">
+            <Mascot size={40} mood="thinking" className="shrink-0" />
+            <div className="flex gap-1.5 rounded-3xl rounded-bl-md bg-white px-5 py-4 shadow-md">
+              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
+              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
+              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </main>
+
+      {/* Quick questions + input */}
+      <div className="border-t-2 border-leaf-100 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
+          {QUICK_QUESTIONS.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => setInput(q)}
+              className="min-h-11 shrink-0 rounded-full border-2 border-leaf-300 bg-leaf-50 px-4 text-base font-bold text-leaf-800 active:bg-leaf-100"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder="ถามต่อได้เลย เช่น ขายราคาเท่าไหร่ดี"
+            aria-label="พิมพ์คำถามถึง AI"
+            className="min-h-14 flex-1 rounded-2xl border-2 border-leaf-200 px-4 text-lg outline-none focus:border-leaf-500"
+          />
+          <button
+            type="button"
+            onClick={send}
+            disabled={!input.trim() || aiTyping}
+            aria-label="ส่งคำถาม"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-600 text-2xl text-white shadow-md active:bg-leaf-700 disabled:bg-leaf-200"
+          >
+            ➤
+          </button>
+        </div>
+      </div>
+    </PhoneShell>
+  );
+}

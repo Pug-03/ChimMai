@@ -1,0 +1,328 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { BigButton, Card, PhoneShell } from "../components/ui";
+import BottomNav from "../components/BottomNav";
+import Mascot from "../components/Mascot";
+import DurianGuide from "../components/DurianGuide";
+import { useApp } from "../context/AppContext";
+import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
+import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
+
+type PhotoKey = "stem" | "body" | "bottom";
+
+const PHOTO_STEPS: { key: PhotoKey; no: number; title: string; hint: string }[] = [
+  { key: "stem", no: 1, title: "ขั้ว (ด้านบน)", hint: "ถ่ายให้เห็นก้านชัด ๆ" },
+  { key: "body", no: 2, title: "กลางลูก (ทั้งลูก)", hint: "ถ่ายให้เห็นทั้งลูก" },
+  { key: "bottom", no: 3, title: "ก้น (ด้านล่าง)", hint: "ถ่ายให้เห็นปากปลิงก้นลูก" },
+];
+
+export default function Analyze() {
+  const navigate = useNavigate();
+  const { user, addRecord, quota } = useApp();
+  const [photos, setPhotos] = useState<Record<PhotoKey, string | null>>({
+    stem: null,
+    body: null,
+    bottom: null,
+  });
+  const [audio, setAudio] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [micError, setMicError] = useState("");
+  const [analyzing, setAnalyzing] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<number | undefined>(undefined);
+  // One hidden input per slot × source (camera / gallery)
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  useEffect(() => {
+    return () => {
+      window.clearInterval(timerRef.current);
+      recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  async function onPhotoPicked(key: PhotoKey, file: File | undefined) {
+    if (!file) return;
+    try {
+      const thumb = await fileToThumbnail(file);
+      setPhotos((p) => ({ ...p, [key]: thumb }));
+    } catch {
+      alert("อ่านรูปไม่สำเร็จ ลองใหม่อีกครั้งนะครับ");
+    }
+  }
+
+  async function startRecording() {
+    setMicError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        setAudio(await blobToDataUrl(blob));
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+      setRecSeconds(0);
+      timerRef.current = window.setInterval(
+        () => setRecSeconds((s) => s + 1),
+        1000
+      );
+    } catch {
+      setMicError(
+        "เปิดไมโครโฟนไม่ได้ กรุณาอนุญาตการใช้ไมค์ หรืออัปโหลดไฟล์เสียงแทน"
+      );
+    }
+  }
+
+  function stopRecording() {
+    recorderRef.current?.stop();
+    setRecording(false);
+    window.clearInterval(timerRef.current);
+  }
+
+  async function onAudioFile(file: File | undefined) {
+    if (!file) return;
+    setAudio(await blobToDataUrl(file));
+  }
+
+  const photosDone = PHOTO_STEPS.filter((s) => photos[s.key]).length;
+  const ready = photosDone === 3 && !!audio;
+
+  function submit() {
+    if (!ready || quota.blocked) return;
+    setAnalyzing(true);
+    // Simulate AI processing time
+    setTimeout(() => {
+      const result = analyzeDurian();
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      addRecord({
+        id,
+        createdAt: Date.now(),
+        photos: {
+          stem: photos.stem!,
+          body: photos.body!,
+          bottom: photos.bottom!,
+        },
+        audio: audio!,
+        result,
+        chat: [
+          { from: "ai", text: formatAnalysisMessage(result), time: Date.now() },
+        ],
+      });
+      navigate(`/app/analysis/${id}`);
+    }, 2200);
+  }
+
+  if (analyzing) {
+    return (
+      <PhoneShell>
+        <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+          <Mascot size={150} mood="thinking" className="animate-bob" />
+          <h2 className="text-3xl font-extrabold text-leaf-800">
+            น้องทุเรียนกำลังวิเคราะห์...
+          </h2>
+          <p className="text-xl text-bark-500">
+            ดูรูปขั้ว ผิว ก้นลูก และฟังเสียงเคาะอยู่ครับ 🔍🔊
+          </p>
+          <div className="flex gap-2 text-4xl">
+            <span className="typing-dot">🍈</span>
+            <span className="typing-dot">🍈</span>
+            <span className="typing-dot">🍈</span>
+          </div>
+        </main>
+      </PhoneShell>
+    );
+  }
+
+  return (
+    <PhoneShell>
+      <header className="sticky top-0 z-20 flex items-center gap-3 bg-leaf-600 px-4 py-3 text-white shadow-md">
+        <Mascot size={44} />
+        <div className="flex-1">
+          <h1 className="text-xl font-extrabold leading-tight">
+            สวัสดีคุณ{user?.firstName} 👋
+          </h1>
+          <p className="text-sm text-leaf-100">มาวิเคราะห์ทุเรียนกันเถอะ</p>
+        </div>
+        {quota.remaining !== null && (
+          <span className="rounded-full bg-white/20 px-3 py-1.5 text-base font-bold">
+            เหลือ {quota.remaining} ลูก
+          </span>
+        )}
+      </header>
+
+      <main className="flex-1 space-y-4 px-4 py-4">
+        {quota.blocked && (
+          <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
+            <p className="text-xl font-extrabold text-red-600">
+              ⚠️ สิทธิ์วิเคราะห์ของคุณหมดแล้ว
+            </p>
+            <p className="text-lg text-bark-700">
+              {user?.plan === "trial"
+                ? "แพ็กเกจทดลองใช้ครบ 5 ลูกแล้ว อัปเกรดเพื่อใช้งานต่อแบบไม่จำกัด"
+                : "สัปดาห์นี้ใช้ครบ 10 ลูกแล้ว รอเริ่มนับใหม่วันจันทร์ หรือดูประวัติเดิมได้"}
+            </p>
+            <BigButton variant="secondary" onClick={() => navigate("/app/profile")}>
+              ดูรายละเอียดที่โปรไฟล์ →
+            </BigButton>
+          </Card>
+        )}
+
+        {/* Step 1: photos */}
+        <Card className="space-y-3">
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
+              1
+            </span>
+            ถ่ายรูป 3 มุม ({photosDone}/3)
+          </h2>
+          <p className="text-lg text-bark-500">
+            ถ่ายตามลำดับ ดูภาพตัวอย่างวงสีแดงเป็นแนวทาง
+          </p>
+          {PHOTO_STEPS.map((s) => (
+            <div
+              key={s.key}
+              className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
+                photos[s.key]
+                  ? "border-leaf-400 bg-leaf-50"
+                  : "border-dashed border-bark-300/50 bg-husk-50"
+              }`}
+            >
+              <DurianGuide part={s.key} size={64} />
+              <div className="min-w-0 flex-1">
+                <div className="text-lg font-extrabold">
+                  {s.no}. {s.title} {photos[s.key] && "✅"}
+                </div>
+                <div className="text-base text-bark-500">{s.hint}</div>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => inputRefs.current[`${s.key}-cam`]?.click()}
+                    className="min-h-12 flex-1 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
+                  >
+                    📷 ถ่ายรูป
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => inputRefs.current[`${s.key}-gal`]?.click()}
+                    className="min-h-12 flex-1 rounded-xl bg-husk-300 px-2 text-base font-bold text-bark-800 active:bg-husk-400"
+                  >
+                    🖼️ จากเครื่อง
+                  </button>
+                </div>
+              </div>
+              {photos[s.key] && (
+                <img
+                  src={photos[s.key]!}
+                  alt={`รูป${s.title}`}
+                  className="h-20 w-20 shrink-0 rounded-xl border-2 border-leaf-400 object-cover"
+                />
+              )}
+              <input
+                ref={(el) => {
+                  inputRefs.current[`${s.key}-cam`] = el;
+                }}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
+              />
+              <input
+                ref={(el) => {
+                  inputRefs.current[`${s.key}-gal`] = el;
+                }}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
+              />
+            </div>
+          ))}
+        </Card>
+
+        {/* Step 2: knock sound */}
+        <Card className="space-y-3">
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
+              2
+            </span>
+            อัดเสียงเคาะ {audio && "✅"}
+          </h2>
+          <p className="text-lg text-bark-500">
+            ใช้ด้ามมีดหรือนิ้วงอ เคาะกลางลูก 3–5 ครั้งใกล้ไมค์
+          </p>
+
+          {recording ? (
+            <div className="space-y-3 text-center">
+              <div className="text-2xl font-extrabold text-red-600">
+                ● กำลังอัด... {recSeconds} วินาที
+              </div>
+              <button
+                type="button"
+                onClick={stopRecording}
+                className="animate-rec mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-500 text-4xl text-white shadow-lg active:bg-red-600"
+                aria-label="หยุดอัดเสียง"
+              >
+                ⏹
+              </button>
+              <p className="text-lg font-bold text-bark-500">แตะเพื่อหยุดอัด</p>
+            </div>
+          ) : (
+            <>
+              {audio && (
+                <div className="space-y-2 rounded-2xl bg-leaf-50 p-3">
+                  <p className="text-lg font-bold text-leaf-800">
+                    🎧 ฟังเสียงที่อัดไว้ — ชัดไหม?
+                  </p>
+                  <audio src={audio} controls className="w-full" />
+                </div>
+              )}
+              <BigButton
+                variant={audio ? "outline" : "primary"}
+                onClick={startRecording}
+              >
+                {audio ? "อัดใหม่อีกครั้ง 🎙️" : "เริ่มอัดเสียงเคาะ 🎙️"}
+              </BigButton>
+              <label className="block min-h-12 w-full cursor-pointer text-center text-lg font-bold text-leaf-700 underline">
+                หรืออัปโหลดไฟล์เสียงจากเครื่อง
+                <input
+                  type="file"
+                  accept="audio/*"
+                  className="hidden"
+                  onChange={(e) => onAudioFile(e.target.files?.[0])}
+                />
+              </label>
+              {micError && (
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                  ⚠️ {micError}
+                </p>
+              )}
+            </>
+          )}
+        </Card>
+
+        {/* Step 3: submit */}
+        <BigButton
+          onClick={submit}
+          disabled={!ready || quota.blocked}
+          className="min-h-20 text-2xl"
+        >
+          {ready ? "ส่งให้ AI วิเคราะห์เลย! 🔍" : "ถ่ายรูปครบ 3 มุม + อัดเสียงก่อนนะ"}
+        </BigButton>
+        <div className="h-2" />
+      </main>
+
+      <BottomNav />
+    </PhoneShell>
+  );
+}

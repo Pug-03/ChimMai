@@ -1,0 +1,190 @@
+/* End-to-end smoke test driving the app in headless Edge via playwright-core. */
+const { chromium } = require("playwright-core");
+const fs = require("fs");
+const path = require("path");
+
+const URL = "http://localhost:5173/";
+const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+const SHOTS = path.join(__dirname, "..", "smoke-shots");
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
+
+function makeWav() {
+  const sampleRate = 8000;
+  const seconds = 0.3;
+  const n = Math.floor(sampleRate * seconds);
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) {
+    data.writeInt16LE(Math.sin(i / 8) > 0 ? 8000 : -8000, i * 2);
+  }
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+const errors = [];
+
+async function shot(page, name) {
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
+  console.log(`  📸 ${name}.png`);
+}
+
+async function verifyEmail(page) {
+  await page.getByPlaceholder("______").fill("123456");
+  await page.getByRole("button", { name: /ยืนยันรหัส/ }).click();
+}
+
+async function consumerFlow(browser) {
+  console.log("— Consumer flow —");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`consumer: ${e.message}`));
+
+  await page.goto(URL, { waitUntil: "domcontentloaded" });
+  await page.getByText("คุณคือใคร?").waitFor();
+  await shot(page, "01-landing");
+
+  await page.getByText("ลูกค้าทั่วไป").click();
+  await page.getByText("ชื่อเล่น", { exact: false }).waitFor();
+  await page.getByPlaceholder("ป้าแดง").fill("ป้าทดสอบ");
+  await page.getByPlaceholder("dang@email.com").fill("test@demo.com");
+  await shot(page, "02-consumer-register");
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.getByText("ยืนยันอีเมลของคุณ").waitFor();
+  await shot(page, "03-email-verify");
+  await verifyEmail(page);
+
+  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+  await shot(page, "04-analyze-home");
+
+  // Upload 3 photos via the gallery inputs (the ones without capture attr)
+  const galInputs = page.locator('input[accept="image/*"]:not([capture])');
+  for (let i = 0; i < 3; i++) {
+    await galInputs.nth(i).setInputFiles({
+      name: `durian-${i}.png`,
+      mimeType: "image/png",
+      buffer: PNG,
+    });
+  }
+  // Upload knock audio
+  await page.locator('input[accept="audio/*"]').setInputFiles({
+    name: "knock.wav",
+    mimeType: "audio/wav",
+    buffer: makeWav(),
+  });
+  await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).waitFor();
+  await shot(page, "05-analyze-ready");
+  await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
+
+  await page.getByText("ผลวิเคราะห์ทุเรียนของคุณ").waitFor({ timeout: 15000 });
+  await shot(page, "06-ai-result");
+
+  // Follow-up question
+  await page.getByLabel("พิมพ์คำถามถึง AI").fill("เก็บได้กี่วัน");
+  await page.getByLabel("ส่งคำถาม").click();
+  await page.getByText(/เคล็ดลับ|ตู้เย็น|เก็บทั้งลูก|แช่แข็ง/).waitFor({ timeout: 10000 });
+  await shot(page, "07-ai-followup");
+
+  // Back to home, then History
+  await page.getByLabel("ย้อนกลับ").click();
+  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+  await page.getByRole("link", { name: /ประวัติ/ }).click();
+  await page.getByText(/ความสุก \d+%/).waitFor();
+  await shot(page, "08-history");
+
+  // Profile with quota
+  await page.getByRole("link", { name: /โปรไฟล์/ }).click();
+  await page.getByText("สแกนทั้งหมด").waitFor();
+  await page.getByText("1/10 ลูก").waitFor();
+  await shot(page, "09-profile");
+
+  await ctx.close();
+  console.log("  ✅ consumer flow OK");
+}
+
+async function middlemanFlow(browser) {
+  console.log("— Middleman flow —");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`middleman: ${e.message}`));
+
+  await page.goto(URL, { waitUntil: "domcontentloaded" });
+  await page.getByText("พ่อค้าแม่ค้าคนกลาง").click();
+  await page.getByPlaceholder("สมชาย", { exact: true }).fill("สมชาย");
+  await page.getByPlaceholder("ใจดี").fill("ใจดี");
+  await page.getByPlaceholder("ร้านทุเรียนลุงสมชาย").fill("ร้านทดสอบ");
+  await page.getByPlaceholder("somchai@email.com").fill("shop@demo.com");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "shop.png",
+    mimeType: "image/png",
+    buffer: PNG,
+  });
+  await page.getByAltText("รูปหน้าร้านของคุณ").waitFor();
+  await shot(page, "10-middleman-register");
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await verifyEmail(page);
+
+  await page.getByRole("heading", { name: "เลือกแพ็กเกจ" }).waitFor();
+  await page.getByText("โปรโมชั่นคุ้มสุด").waitFor();
+  await shot(page, "11-packages");
+
+  // Pick the 2-month promo → payment
+  await page.getByText("แพ็กเกจ 2 เดือน").click();
+  await page.getByText("เลือกธนาคารของคุณ").waitFor();
+  await shot(page, "12-payment-bank");
+  await page.getByText("กสิกรไทย").click();
+  await page.getByText("เลือกวิธีชำระเงิน").waitFor();
+  await shot(page, "13-payment-method");
+  await page.getByText("บัตรเครดิต / เดบิต").click();
+  await page.getByPlaceholder("1234 5678 9012 3456").fill("4111111111111111");
+  await page.getByPlaceholder("SOMCHAI JAIDEE").fill("SOMCHAI JAIDEE");
+  await page.getByPlaceholder("12/27").fill("1227");
+  await page.getByPlaceholder("•••").fill("123");
+  await shot(page, "14-payment-card");
+  await page.getByRole("button", { name: /จ่าย 499/ }).click();
+  await page.getByText("ชำระเงินสำเร็จ!").waitFor({ timeout: 15000 });
+  await shot(page, "15-payment-success");
+  await page.getByRole("button", { name: /เริ่มวิเคราะห์ทุเรียนเลย/ }).click();
+  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+
+  // Paid plan → unlimited (no quota chip in header)
+  await page.getByRole("link", { name: /โปรไฟล์/ }).click();
+  await page.getByText("ไม่จำกัดจำนวน").waitFor();
+  await shot(page, "16-middleman-profile");
+
+  await ctx.close();
+  console.log("  ✅ middleman flow OK");
+}
+
+(async () => {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+  try {
+    await consumerFlow(browser);
+    await middlemanFlow(browser);
+  } finally {
+    await browser.close();
+  }
+  if (errors.length) {
+    console.error("❌ Page errors:\n" + errors.join("\n"));
+    process.exit(1);
+  }
+  console.log("\n✅ All smoke checks passed");
+})().catch((e) => {
+  console.error("❌ Smoke test failed:", e.message);
+  process.exit(1);
+});

@@ -1,0 +1,183 @@
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import EmailVerify from "../components/EmailVerify";
+import { fileToThumbnail } from "../lib/storage";
+import { saveDraft } from "../lib/draft";
+
+export default function RegisterMiddleman() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [shopName, setShopName] = useState("");
+  const [email, setEmail] = useState("");
+  const [shopPhoto, setShopPhoto] = useState<string | undefined>();
+  const [shopLocation, setShopLocation] = useState("");
+  const [commercialRegNo, setCommercialRegNo] = useState("");
+  const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  async function onPhotoPicked(file: File | undefined) {
+    if (!file) return;
+    try {
+      setShopPhoto(await fileToThumbnail(file, 720));
+    } catch {
+      setError("ไม่สามารถอ่านรูปได้ ลองรูปอื่นนะครับ");
+    }
+  }
+
+  function submitForm() {
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("กรุณากรอกชื่อและนามสกุลครับ");
+      return;
+    }
+    if (!shopName.trim()) {
+      setError("กรุณากรอกชื่อร้านครับ");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("กรุณากรอกอีเมลให้ถูกต้องครับ");
+      return;
+    }
+    if (!shopPhoto) {
+      setError("กรุณาอัปโหลดรูปหน้าร้านครับ");
+      return;
+    }
+    setError("");
+    setStep("verify");
+  }
+
+  function onVerified() {
+    saveDraft({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      shopName: shopName.trim(),
+      email: email.trim(),
+      shopPhoto,
+      shopLocation: shopLocation.trim() || undefined,
+      commercialRegNo: commercialRegNo.trim() || undefined,
+    });
+    navigate("/register/middleman/package");
+  }
+
+  return (
+    <PhoneShell>
+      <PageHeader
+        title="สมัครสำหรับพ่อค้าคนกลาง"
+        backTo={step === "form" ? "/" : undefined}
+      />
+      <main className="flex-1 space-y-4 px-4 py-5">
+        {step === "verify" ? (
+          <>
+            <EmailVerify email={email} onVerified={onVerified} />
+            <button
+              type="button"
+              onClick={() => setStep("form")}
+              className="min-h-12 w-full text-lg font-bold text-bark-500 underline"
+            >
+              ← แก้ไขข้อมูล
+            </button>
+          </>
+        ) : (
+          <Card className="space-y-4">
+            <p className="text-lg text-bark-500">
+              กรอกข้อมูลร้านของคุณ ใช้เวลาไม่ถึง 2 นาที 🍈
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <Field
+                label="ชื่อ"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                placeholder="สมชาย"
+              />
+              <Field
+                label="นามสกุล"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                placeholder="ใจดี"
+              />
+            </div>
+            <Field
+              label="ชื่อร้าน"
+              value={shopName}
+              onChange={(e) => setShopName(e.target.value)}
+              placeholder="ร้านทุเรียนลุงสมชาย"
+            />
+            <Field
+              label="อีเมล"
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="somchai@email.com"
+            />
+
+            {/* Shop photo upload with preview */}
+            <div>
+              <span className="mb-1.5 block text-lg font-bold text-bark-700">
+                รูปหน้าร้าน
+              </span>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onPhotoPicked(e.target.files?.[0])}
+              />
+              {shopPhoto ? (
+                <div className="space-y-2">
+                  <img
+                    src={shopPhoto}
+                    alt="รูปหน้าร้านของคุณ"
+                    className="h-44 w-full rounded-2xl border-2 border-leaf-200 object-cover"
+                  />
+                  <BigButton
+                    variant="outline"
+                    className="min-h-12 text-lg"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    เปลี่ยนรูป 🔄
+                  </BigButton>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-3 border-dashed border-leaf-400 bg-leaf-50 text-lg font-bold text-leaf-700 active:bg-leaf-100"
+                >
+                  <span className="text-4xl">📷</span>
+                  แตะเพื่อถ่าย/เลือกรูปหน้าร้าน
+                </button>
+              )}
+            </div>
+
+            <Field
+              label="ที่ตั้งร้าน"
+              optional
+              value={shopLocation}
+              onChange={(e) => setShopLocation(e.target.value)}
+              placeholder="ตลาดไท จ.ปทุมธานี"
+            />
+            <Field
+              label="เลขทะเบียนพาณิชย์"
+              optional
+              inputMode="numeric"
+              value={commercialRegNo}
+              onChange={(e) => setCommercialRegNo(e.target.value)}
+              placeholder="0123456789012"
+            />
+
+            {error && (
+              <p className="rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                ⚠️ {error}
+              </p>
+            )}
+
+            <BigButton onClick={submitForm}>ถัดไป: ยืนยันอีเมล →</BigButton>
+          </Card>
+        )}
+      </main>
+    </PhoneShell>
+  );
+}
