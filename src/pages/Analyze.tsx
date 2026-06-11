@@ -14,6 +14,7 @@ import { BigButton, Card, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import DurianGuide from "../components/DurianGuide";
+import CameraCapture from "../components/CameraCapture";
 import { useApp } from "../context/AppContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
 import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
@@ -39,6 +40,7 @@ export default function Analyze() {
   const [recSeconds, setRecSeconds] = useState(0);
   const [micError, setMicError] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
+  const [cameraFor, setCameraFor] = useState<PhotoKey | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | undefined>(undefined);
@@ -198,6 +200,10 @@ export default function Analyze() {
           <p className="text-lg text-bark-500">
             ถ่ายตามลำดับ ดูภาพตัวอย่างวงสีแดงเป็นแนวทาง
           </p>
+          <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-2 text-base font-bold text-leaf-700">
+            <Camera size={18} className="shrink-0" />
+            กล้องจะเปิดในแอป ถ่ายแล้วอัปโหลดทันที ไม่บันทึกลงเครื่อง
+          </p>
           {PHOTO_STEPS.map((s) => (
             <div
               key={s.key}
@@ -219,7 +225,7 @@ export default function Analyze() {
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => inputRefs.current[`${s.key}-cam`]?.click()}
+                    onClick={() => setCameraFor(s.key)}
                     className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
                   >
                     <Camera size={20} /> ถ่ายรูป
@@ -240,16 +246,6 @@ export default function Analyze() {
                   className="h-20 w-20 shrink-0 rounded-xl border-2 border-leaf-400 object-cover"
                 />
               )}
-              <input
-                ref={(el) => {
-                  inputRefs.current[`${s.key}-cam`] = el;
-                }}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
-              />
               <input
                 ref={(el) => {
                   inputRefs.current[`${s.key}-gal`] = el;
@@ -345,6 +341,22 @@ export default function Analyze() {
         </BigButton>
         <div className="h-2" />
       </main>
+
+      {cameraFor && (
+        <CameraCapture
+          title={PHOTO_STEPS.find((s) => s.key === cameraFor)?.title ?? ""}
+          onCapture={(url) => {
+            setPhotos((p) => ({ ...p, [cameraFor]: url }));
+            setCameraFor(null);
+          }}
+          onPickFromDevice={() => {
+            const key = cameraFor;
+            setCameraFor(null);
+            setTimeout(() => inputRefs.current[`${key}-gal`]?.click(), 0);
+          }}
+          onClose={() => setCameraFor(null)}
+        />
+      )}
 
       <BottomNav />
     </PhoneShell>

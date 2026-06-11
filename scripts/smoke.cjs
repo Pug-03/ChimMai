@@ -51,6 +51,7 @@ async function verifyEmail(page) {
 async function consumerFlow(browser) {
   console.log("— Consumer flow —");
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.grantPermissions(["camera"]);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`consumer: ${e.message}`));
 
@@ -71,9 +72,16 @@ async function consumerFlow(browser) {
   await page.getByText("ถ่ายรูป 3 มุม").waitFor();
   await shot(page, "04-analyze-home");
 
-  // Upload 3 photos via the gallery inputs (the ones without capture attr)
-  const galInputs = page.locator('input[accept="image/*"]:not([capture])');
-  for (let i = 0; i < 3; i++) {
+  // Photo 1 (stem): in-app camera — open, shutter, capture a frame.
+  await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
+  await page.getByText("รูปจะไม่ถูกบันทึกลงเครื่อง").waitFor();
+  await shot(page, "04b-camera");
+  await page.getByLabel("กดถ่ายรูป").click();
+  await page.getByAltText("รูปขั้ว (ด้านบน)").waitFor();
+
+  // Photos 2 & 3 (body, bottom): gallery picker.
+  const galInputs = page.locator('input[accept="image/*"]');
+  for (const i of [1, 2]) {
     await galInputs.nth(i).setInputFiles({
       name: `durian-${i}.png`,
       mimeType: "image/png",
@@ -172,7 +180,14 @@ async function middlemanFlow(browser) {
 
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
-  const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+  const browser = await chromium.launch({
+    executablePath: EDGE,
+    headless: true,
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  });
   try {
     await consumerFlow(browser);
     await middlemanFlow(browser);
