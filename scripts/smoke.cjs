@@ -75,6 +75,10 @@ async function consumerFlow(browser) {
   // Photo 1 (stem): in-app camera — open, shutter, capture a frame.
   await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
   await page.getByText("รูปจะไม่ถูกบันทึกลงเครื่อง").waitFor();
+  await page
+    .getByText("กำลังเปิดกล้อง...")
+    .waitFor({ state: "hidden" })
+    .catch(() => {});
   await shot(page, "04b-camera");
   await page.getByLabel("กดถ่ายรูป").click();
   await page.getByAltText("รูปขั้ว (ด้านบน)").waitFor();

@@ -62,14 +62,21 @@ export default function CameraCapture({
   function capture() {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
-    const maxSize = 480;
-    const scale = Math.min(1, maxSize / Math.max(video.videoWidth, video.videoHeight));
+    // Capture the largest CENTERED SQUARE of the frame so the durian sits in
+    // the middle and nearly fills the shot (a top-down framing), regardless of
+    // the camera's native aspect ratio. This matches the on-screen guide.
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const side = Math.min(vw, vh);
+    const sx = (vw - side) / 2;
+    const sy = (vh - side) / 2;
+    const out = Math.min(side, 640);
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.width = out;
+    canvas.height = out;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, sx, sy, side, side, 0, 0, out, out);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
     stopCamera();
     onCapture(dataUrl);
@@ -126,9 +133,24 @@ export default function CameraCapture({
                 กำลังเปิดกล้อง...
               </div>
             )}
-            <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center">
+
+            {/* Centered square framing guide: place the whole durian inside,
+                shooting top-down so it nearly fills the frame. */}
+            {ready && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div
+                  className="aspect-square rounded-3xl border-4 border-white/85 shadow-[0_0_0_2000px_rgba(0,0,0,0.4)]"
+                  style={{ width: "min(88%, 60vh)" }}
+                />
+              </div>
+            )}
+
+            <div className="pointer-events-none absolute inset-x-0 top-4 flex flex-col items-center gap-2 px-4 text-center">
               <span className="rounded-full bg-black/55 px-4 py-2 text-base font-bold text-white">
                 รูปจะไม่ถูกบันทึกลงเครื่อง
+              </span>
+              <span className="rounded-full bg-black/55 px-4 py-1.5 text-sm font-bold text-white">
+                ถ่ายจากด้านบน วางทุเรียนให้อยู่กลางกรอบเกือบเต็มลูก
               </span>
             </div>
           </>

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans Thai", system-ui, sans-serif;
+  --font-sans: "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
 
   /* Durian palette — colors sampled from the durian mascot itself:
      warm flesh-cream background, golden-yellow flesh accent, and a
@@ -44,7 +44,11 @@ html {
 body {
   font-family: var(--font-sans);
   color: var(--color-bark-800);
+  line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Friendly bouncing mascot */
