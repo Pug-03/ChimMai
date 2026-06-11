@@ -3,30 +3,38 @@
 @theme {
   --font-sans: "Noto Sans Thai", system-ui, sans-serif;
 
-  /* Durian palette */
-  --color-cream: #fffbea;
-  --color-husk-50: #fdf6e3;
-  --color-husk-100: #fbeec6;
-  --color-husk-200: #f7e09a;
-  --color-husk-300: #f4d35e;
-  --color-husk-400: #f0c419;
-  --color-husk-500: #e0b000;
-  --color-husk-600: #b78900;
+  /* Durian palette — colors sampled from the durian mascot itself:
+     warm flesh-cream background, golden-yellow flesh accent, and a
+     golden-brown husk as the primary brand color (no green).
+     Token names are legacy: "leaf" = primary durian husk gold-brown,
+     "husk" = golden flesh accent, "bark" = deep durian brown. */
+  --color-cream: #fff8e6;
 
-  --color-leaf-50: #f1f8e9;
-  --color-leaf-100: #dcedc8;
-  --color-leaf-200: #c5e1a5;
-  --color-leaf-300: #aed581;
-  --color-leaf-400: #9ccc65;
-  --color-leaf-500: #7cb342;
-  --color-leaf-600: #689f38;
-  --color-leaf-700: #558b2f;
-  --color-leaf-800: #33691e;
+  /* husk-* = golden-yellow durian FLESH (accent / highlights) */
+  --color-husk-50: #fffae6;
+  --color-husk-100: #fdf1bd;
+  --color-husk-200: #fae08c;
+  --color-husk-300: #f6ce4d;
+  --color-husk-400: #ecbd1d;
+  --color-husk-500: #d6a700;
+  --color-husk-600: #a37f06;
 
-  --color-bark-300: #a1887f;
-  --color-bark-500: #795548;
-  --color-bark-700: #5d4037;
-  --color-bark-800: #4e342e;
+  /* leaf-* = golden-brown durian HUSK (primary brand color) */
+  --color-leaf-50: #fbf4dc;
+  --color-leaf-100: #f4e6b3;
+  --color-leaf-200: #e8d083;
+  --color-leaf-300: #d6b552;
+  --color-leaf-400: #c09a30;
+  --color-leaf-500: #a17d1d;
+  --color-leaf-600: #856312;
+  --color-leaf-700: #694c0e;
+  --color-leaf-800: #49340a;
+
+  /* bark-* = deep durian brown (text / outlines) */
+  --color-bark-300: #a08a62;
+  --color-bark-500: #6e5536;
+  --color-bark-700: #4d3a23;
+  --color-bark-800: #361f0c;
 }
 
 html {

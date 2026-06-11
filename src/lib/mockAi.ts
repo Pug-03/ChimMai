@@ -69,10 +69,11 @@ export function analyzeDurian(): AnalysisResult {
   };
 }
 
-/** Tailwind background class for a ripeness status dot — replaces emoji. */
+/** Tailwind background class for a ripeness status dot — its own
+ *  green→amber→orange→red scale, independent of the brand palette. */
 export function ripenessDotClass(p: number): string {
-  if (p < 60) return "bg-leaf-500";
-  if (p < 75) return "bg-husk-400";
+  if (p < 60) return "bg-green-600";
+  if (p < 75) return "bg-amber-400";
   if (p < 90) return "bg-orange-500";
   return "bg-red-500";
 }
