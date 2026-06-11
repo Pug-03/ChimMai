@@ -62,7 +62,7 @@ async function consumerFlow(browser) {
   await page.getByText("ลูกค้าทั่วไป").click();
   await page.getByText("ชื่อเล่น", { exact: false }).waitFor();
   await page.getByPlaceholder("ป้าแดง").fill("ป้าทดสอบ");
-  await page.getByPlaceholder("dang@email.com").fill("test@demo.com");
+  await page.getByPlaceholder("@email.com").fill("test@demo.com");
   await shot(page, "02-consumer-register");
   await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.getByText("ยืนยันอีเมลของคุณ").waitFor();
@@ -141,7 +141,7 @@ async function middlemanFlow(browser) {
   await page.getByPlaceholder("สมชาย", { exact: true }).fill("สมชาย");
   await page.getByPlaceholder("ใจดี").fill("ใจดี");
   await page.getByPlaceholder("ร้านทุเรียนลุงสมชาย").fill("ร้านทดสอบ");
-  await page.getByPlaceholder("somchai@email.com").fill("shop@demo.com");
+  await page.getByPlaceholder("@email.com").fill("shop@demo.com");
   await page.locator('input[type="file"]').setInputFiles({
     name: "shop.png",
     mimeType: "image/png",

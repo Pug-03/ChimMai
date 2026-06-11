@@ -57,7 +57,11 @@ export function PageHeader({
         </button>
       )}
       {icon && <span className="shrink-0">{icon}</span>}
-      <h1 className="flex-1 truncate text-2xl font-extrabold">{title}</h1>
+      {/* leading-[2.4rem] gives Thai stacked vowels (e.g. ◌ู) room so the
+          truncate overflow:hidden doesn't clip the bottom of the glyph. */}
+      <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold leading-[2.4rem]">
+        {title}
+      </h1>
       {right}
     </header>
   );

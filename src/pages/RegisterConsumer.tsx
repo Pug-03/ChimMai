@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import Stepper, { CONSUMER_STEPS } from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
@@ -42,6 +42,7 @@ export default function RegisterConsumer() {
     <PhoneShell>
       <PageHeader
         title="สมัครสำหรับลูกค้า"
+        icon={<ShoppingCart size={24} />}
         backTo={step === "form" ? "/" : undefined}
       />
       <Stepper steps={CONSUMER_STEPS} current={step === "form" ? 0 : 1} />
@@ -60,7 +61,7 @@ export default function RegisterConsumer() {
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              สมัครง่าย ๆ แค่ 2 ช่อง ใช้ฟรี 10 ลูกต่อสัปดาห์
+              สมัครง่ายๆ แค่ 2 ช่อง ใช้ฟรี 10 ลูกต่อสัปดาห์
             </p>
             <Field
               label="ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)"
@@ -74,7 +75,7 @@ export default function RegisterConsumer() {
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="dang@email.com"
+              placeholder="DurianSense@email.com"
             />
             {error && (
               <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">

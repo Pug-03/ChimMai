@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from "react-router-dom";
-import { Calendar, Flame, Gift, Star, type LucideIcon } from "lucide-react";
+import { Calendar, Flame, Gift, Package, Star, type LucideIcon } from "lucide-react";
 import { PageHeader, PhoneShell } from "../components/ui";
 import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft";
@@ -74,7 +74,7 @@ export default function PackageSelect() {
 
   return (
     <PhoneShell>
-      <PageHeader title="เลือกแพ็กเกจ" backTo={-1} />
+      <PageHeader title="เลือกแพ็กเกจ" icon={<Package size={24} />} backTo={-1} />
       <Stepper steps={MIDDLEMAN_STEPS} current={2} />
       <main className="flex-1 space-y-4 px-4 py-5">
         <p className="text-center text-xl font-bold text-bark-700">

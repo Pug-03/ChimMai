@@ -1,6 +1,13 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, Camera, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  RefreshCw,
+  Store,
+} from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
@@ -67,6 +74,7 @@ export default function RegisterMiddleman() {
     <PhoneShell>
       <PageHeader
         title="สมัครสำหรับพ่อค้าคนกลาง"
+        icon={<Store size={24} />}
         backTo={step === "form" ? "/" : undefined}
       />
       <Stepper steps={MIDDLEMAN_STEPS} current={step === "form" ? 0 : 1} />
@@ -113,7 +121,7 @@ export default function RegisterMiddleman() {
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="somchai@email.com"
+              placeholder="DurianSense@email.com"
             />
 
             {/* Shop photo upload with preview */}
@@ -181,7 +189,7 @@ export default function RegisterMiddleman() {
 
             <BigButton onClick={submitForm}>
               <span className="inline-flex items-center justify-center gap-2">
-                ถัดไป: ยืนยันอีเมล <ArrowRight size={22} />
+                ถัดไป : ยืนยันอีเมล <ArrowRight size={22} />
               </span>
             </BigButton>
           </Card>

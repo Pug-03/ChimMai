@@ -97,6 +97,7 @@ export default function Payment() {
     <PhoneShell>
       <PageHeader
         title="ชำระเงิน"
+        icon={<CreditCard size={24} />}
         backTo={step === "bank" ? -1 : undefined}
       />
       <Stepper steps={MIDDLEMAN_STEPS} current={3} />
