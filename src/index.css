@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans Thai", system-ui, sans-serif;
+
+  /* Durian palette */
+  --color-cream: #fffbea;
+  --color-husk-50: #fdf6e3;
+  --color-husk-100: #fbeec6;
+  --color-husk-200: #f7e09a;
+  --color-husk-300: #f4d35e;
+  --color-husk-400: #f0c419;
+  --color-husk-500: #e0b000;
+  --color-husk-600: #b78900;
+
+  --color-leaf-50: #f1f8e9;
+  --color-leaf-100: #dcedc8;
+  --color-leaf-200: #c5e1a5;
+  --color-leaf-300: #aed581;
+  --color-leaf-400: #9ccc65;
+  --color-leaf-500: #7cb342;
+  --color-leaf-600: #689f38;
+  --color-leaf-700: #558b2f;
+  --color-leaf-800: #33691e;
+
+  --color-bark-300: #a1887f;
+  --color-bark-500: #795548;
+  --color-bark-700: #5d4037;
+  --color-bark-800: #4e342e;
+}
+
+html {
+  background: var(--color-cream);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-bark-800);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Friendly bouncing mascot */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-bob {
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+/* Typing dots for AI chat */
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.typing-dot {
+  animation: blink 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Pulsing record button */
+@keyframes pulse-rec {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  50% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+}
+.animate-rec {
+  animation: pulse-rec 1.4s ease-out infinite;
+}

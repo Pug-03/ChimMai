@@ -1,0 +1,95 @@
+import type { AnalysisRecord, User } from "./types";
+
+const USER_KEY = "duriansense.user";
+const HISTORY_KEY = "duriansense.history";
+
+export function loadUser(): User | null {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveUser(user: User | null) {
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  else localStorage.removeItem(USER_KEY);
+}
+
+export function loadHistory(): AnalysisRecord[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? (JSON.parse(raw) as AnalysisRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(records: AnalysisRecord[]) {
+  // localStorage has a ~5MB quota; if a save fails, drop the oldest
+  // records' media until it fits so recent analyses are never lost.
+  const copy = [...records];
+  for (;;) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(copy));
+      return;
+    } catch {
+      const oldestWithMedia = [...copy]
+        .reverse()
+        .find((r) => r.audio || r.photos.stem);
+      if (!oldestWithMedia) {
+        if (copy.length === 0) return;
+        copy.pop();
+        continue;
+      }
+      oldestWithMedia.audio = undefined;
+      oldestWithMedia.photos = { stem: "", body: "", bottom: "" };
+    }
+  }
+}
+
+/** Scans counted in the current week (Monday-based) — for the free weekly limit. */
+export function scansThisWeek(records: AnalysisRecord[]): number {
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7; // Monday = 0
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+  return records.filter((r) => r.createdAt >= weekStart.getTime()).length;
+}
+
+/** Downscale an image file to a small JPEG data URL so history fits in localStorage. */
+export function fileToThumbnail(file: File, maxSize = 480): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        reject(new Error("canvas not supported"));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("cannot load image"));
+    };
+    img.src = url;
+  });
+}
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
