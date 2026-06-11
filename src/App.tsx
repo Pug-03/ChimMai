@@ -1,5 +1,6 @@
 import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppProvider, useApp } from "./context/AppContext";
+import { ToastProvider } from "./context/ToastContext";
 import Landing from "./pages/Landing";
 import RegisterMiddleman from "./pages/RegisterMiddleman";
 import RegisterConsumer from "./pages/RegisterConsumer";
@@ -25,8 +26,9 @@ function RequireGuest() {
 export default function App() {
   return (
     <AppProvider>
-      <HashRouter>
-        <Routes>
+      <ToastProvider>
+        <HashRouter>
+          <Routes>
           <Route element={<RequireGuest />}>
             <Route path="/" element={<Landing />} />
             <Route path="/register/middleman" element={<RegisterMiddleman />} />
@@ -41,8 +43,9 @@ export default function App() {
             <Route path="/app/profile" element={<Profile />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </HashRouter>
+          </Routes>
+        </HashRouter>
+      </ToastProvider>
     </AppProvider>
   );
 }

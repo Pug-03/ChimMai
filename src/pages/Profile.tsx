@@ -26,7 +26,7 @@ export default function Profile() {
   return (
     <PhoneShell>
       <PageHeader title="โปรไฟล์ของฉัน" icon={<User size={24} />} />
-      <main className="flex-1 space-y-4 px-4 py-4">
+      <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
         {/* Identity */}
         <Card className="flex items-center gap-4">
           {user.shopPhoto ? (
@@ -161,7 +161,6 @@ export default function Profile() {
         >
           ออกจากระบบ
         </BigButton>
-        <div className="h-2" />
       </main>
       <BottomNav />
     </PhoneShell>

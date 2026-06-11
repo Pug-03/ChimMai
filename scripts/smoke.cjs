@@ -40,7 +40,7 @@ const errors = [];
 
 async function shot(page, name) {
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
-  console.log(`  📸 ${name}.png`);
+  console.log(`  [shot] ${name}.png`);
 }
 
 async function verifyEmail(page) {
@@ -49,7 +49,7 @@ async function verifyEmail(page) {
 }
 
 async function consumerFlow(browser) {
-  console.log("— Consumer flow —");
+  console.log("- Consumer flow -");
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.grantPermissions(["camera"]);
   const page = await ctx.newPage();
@@ -69,10 +69,10 @@ async function consumerFlow(browser) {
   await shot(page, "03-email-verify");
   await verifyEmail(page);
 
-  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
   await shot(page, "04-analyze-home");
 
-  // Photo 1 (stem): in-app camera — open, shutter, capture a frame.
+  // Photo 1 (stem): in-app camera - open, shutter, capture a frame.
   await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
   await page.getByText("รูปจะไม่ถูกบันทึกลงเครื่อง").waitFor();
   await page
@@ -108,12 +108,14 @@ async function consumerFlow(browser) {
   // Follow-up question
   await page.getByLabel("พิมพ์คำถามถึง AI").fill("เก็บได้กี่วัน");
   await page.getByLabel("ส่งคำถาม").click();
-  await page.getByText(/เคล็ดลับ|ตู้เย็น|เก็บทั้งลูก|แช่แข็ง/).waitFor({ timeout: 10000 });
+  await page
+    .getByText(/เคล็ดลับ|ตู้เย็น|เก็บทั้งลูก|แช่แข็ง/)
+    .waitFor({ timeout: 10000 });
   await shot(page, "07-ai-followup");
 
   // Back to home, then History
   await page.getByLabel("ย้อนกลับ").click();
-  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
   await page.getByRole("link", { name: /ประวัติ/ }).click();
   await page.getByText(/ความสุก \d+%/).waitFor();
   await shot(page, "08-history");
@@ -125,11 +127,11 @@ async function consumerFlow(browser) {
   await shot(page, "09-profile");
 
   await ctx.close();
-  console.log("  ✅ consumer flow OK");
+  console.log("  OK consumer flow");
 }
 
 async function middlemanFlow(browser) {
-  console.log("— Middleman flow —");
+  console.log("- Middleman flow -");
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`middleman: ${e.message}`));
@@ -154,7 +156,7 @@ async function middlemanFlow(browser) {
   await page.getByText("โปรโมชั่นคุ้มสุด").waitFor();
   await shot(page, "11-packages");
 
-  // Pick the 2-month promo → payment
+  // Pick the 2-month promo -> payment
   await page.getByText("แพ็กเกจ 2 เดือน").click();
   await page.getByText("เลือกธนาคารของคุณ").waitFor();
   await shot(page, "12-payment-bank");
@@ -171,15 +173,15 @@ async function middlemanFlow(browser) {
   await page.getByText("ชำระเงินสำเร็จ!").waitFor({ timeout: 15000 });
   await shot(page, "15-payment-success");
   await page.getByRole("button", { name: /เริ่มวิเคราะห์ทุเรียนเลย/ }).click();
-  await page.getByText("ถ่ายรูป 3 มุม").waitFor();
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
 
-  // Paid plan → unlimited (no quota chip in header)
+  // Paid plan -> unlimited (no quota chip in header)
   await page.getByRole("link", { name: /โปรไฟล์/ }).click();
   await page.getByText("ไม่จำกัดจำนวน").waitFor();
   await shot(page, "16-middleman-profile");
 
   await ctx.close();
-  console.log("  ✅ middleman flow OK");
+  console.log("  OK middleman flow");
 }
 
 (async () => {
@@ -199,11 +201,11 @@ async function middlemanFlow(browser) {
     await browser.close();
   }
   if (errors.length) {
-    console.error("❌ Page errors:\n" + errors.join("\n"));
+    console.error("FAIL Page errors:\n" + errors.join("\n"));
     process.exit(1);
   }
-  console.log("\n✅ All smoke checks passed");
+  console.log("\nAll smoke checks passed");
 })().catch((e) => {
-  console.error("❌ Smoke test failed:", e.message);
+  console.error("FAIL Smoke test failed:", e.message);
   process.exit(1);
 });

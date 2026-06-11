@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import Stepper, { CONSUMER_STEPS } from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
 
@@ -43,6 +44,7 @@ export default function RegisterConsumer() {
         title="สมัครสำหรับลูกค้า"
         backTo={step === "form" ? "/" : undefined}
       />
+      <Stepper steps={CONSUMER_STEPS} current={step === "form" ? 0 : 1} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>

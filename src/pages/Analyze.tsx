@@ -16,6 +16,7 @@ import Mascot from "../components/Mascot";
 import DurianGuide from "../components/DurianGuide";
 import CameraCapture from "../components/CameraCapture";
 import { useApp } from "../context/AppContext";
+import { useToast } from "../context/ToastContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
 import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
 
@@ -30,6 +31,7 @@ const PHOTO_STEPS: { key: PhotoKey; no: number; title: string; hint: string }[] 
 export default function Analyze() {
   const navigate = useNavigate();
   const { user, addRecord, quota } = useApp();
+  const toast = useToast();
   const [photos, setPhotos] = useState<Record<PhotoKey, string | null>>({
     stem: null,
     body: null,
@@ -59,6 +61,7 @@ export default function Analyze() {
     try {
       const thumb = await fileToThumbnail(file);
       setPhotos((p) => ({ ...p, [key]: thumb }));
+      toast.show(`ถ่ายรูป${PHOTO_STEPS.find((s) => s.key === key)?.title} แล้ว`);
     } catch {
       alert("อ่านรูปไม่สำเร็จ ลองใหม่อีกครั้งนะครับ");
     }
@@ -79,6 +82,7 @@ export default function Analyze() {
           type: recorder.mimeType || "audio/webm",
         });
         setAudio(await blobToDataUrl(blob));
+        toast.show("บันทึกเสียงเคาะแล้ว");
       };
       recorder.start();
       recorderRef.current = recorder;
@@ -104,10 +108,12 @@ export default function Analyze() {
   async function onAudioFile(file: File | undefined) {
     if (!file) return;
     setAudio(await blobToDataUrl(file));
+    toast.show("อัปโหลดเสียงแล้ว");
   }
 
   const photosDone = PHOTO_STEPS.filter((s) => photos[s.key]).length;
   const ready = photosDone === 3 && !!audio;
+  const readyCount = photosDone + (audio ? 1 : 0);
 
   function submit() {
     if (!ready || quota.blocked) return;
@@ -172,7 +178,33 @@ export default function Analyze() {
         )}
       </header>
 
-      <main className="flex-1 space-y-4 px-4 py-4">
+      <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
+        {!quota.blocked && (
+          <Card className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-extrabold">ความพร้อม</span>
+              <span
+                className={`text-lg font-extrabold ${
+                  ready ? "text-leaf-700" : "text-bark-500"
+                }`}
+              >
+                {ready ? "พร้อมส่งแล้ว!" : `${readyCount}/4 อย่าง`}
+              </span>
+            </div>
+            <div className="h-4 overflow-hidden rounded-full bg-leaf-100">
+              <div
+                className="h-full rounded-full bg-leaf-600 transition-all"
+                style={{ width: `${(readyCount / 4) * 100}%` }}
+              />
+            </div>
+            <p className="text-base text-bark-500">
+              {ready
+                ? "กดปุ่มสีน้ำตาลด้านล่างเพื่อให้ AI วิเคราะห์ได้เลย"
+                : "ถ่ายรูป 3 มุม และอัดเสียงเคาะ 1 ครั้ง"}
+            </p>
+          </Card>
+        )}
+
         {quota.blocked && (
           <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
             <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-red-600">
@@ -339,7 +371,6 @@ export default function Analyze() {
             "ถ่ายรูปครบ 3 มุม + อัดเสียงก่อนนะ"
           )}
         </BigButton>
-        <div className="h-2" />
       </main>
 
       {cameraFor && (
@@ -347,6 +378,9 @@ export default function Analyze() {
           title={PHOTO_STEPS.find((s) => s.key === cameraFor)?.title ?? ""}
           onCapture={(url) => {
             setPhotos((p) => ({ ...p, [cameraFor]: url }));
+            toast.show(
+              `ถ่ายรูป${PHOTO_STEPS.find((s) => s.key === cameraFor)?.title} แล้ว`
+            );
             setCameraFor(null);
           }}
           onPickFromDevice={() => {

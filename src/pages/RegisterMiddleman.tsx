@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, Camera, RefreshCw } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
 import { fileToThumbnail } from "../lib/storage";
 import { saveDraft } from "../lib/draft";
@@ -68,6 +69,7 @@ export default function RegisterMiddleman() {
         title="สมัครสำหรับพ่อค้าคนกลาง"
         backTo={step === "form" ? "/" : undefined}
       />
+      <Stepper steps={MIDDLEMAN_STEPS} current={step === "form" ? 0 : 1} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>

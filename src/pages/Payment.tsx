@@ -11,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
 import Mascot from "../components/Mascot";
 import { clearDraft, loadDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
@@ -98,6 +99,7 @@ export default function Payment() {
         title="ชำระเงิน"
         backTo={step === "bank" ? -1 : undefined}
       />
+      <Stepper steps={MIDDLEMAN_STEPS} current={3} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step !== "processing" && step !== "success" && summary}
 
