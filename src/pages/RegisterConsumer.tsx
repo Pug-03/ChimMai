@@ -5,6 +5,7 @@ import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui
 import Stepper, { CONSUMER_STEPS } from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
+import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 export default function RegisterConsumer() {
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ export default function RegisterConsumer() {
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              สมัครง่ายๆ แค่ 2 ช่อง ใช้ฟรี 10 ลูกต่อสัปดาห์
+              สมัครง่ายๆ แค่ 2 ช่อง ใช้ฟรี {FREE_WEEKLY_LIMIT} ลูกต่อสัปดาห์
             </p>
             <Field
               label="ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)"

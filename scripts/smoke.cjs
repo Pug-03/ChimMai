@@ -3,7 +3,7 @@ const { chromium } = require("playwright-core");
 const fs = require("fs");
 const path = require("path");
 
-const URL = "http://localhost:5173/";
+const URL = process.env.SMOKE_URL || "http://localhost:5173/";
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const SHOTS = path.join(__dirname, "..", "smoke-shots");
 
@@ -123,7 +123,7 @@ async function consumerFlow(browser) {
   // Profile with quota
   await page.getByRole("link", { name: /โปรไฟล์/ }).click();
   await page.getByText("สแกนทั้งหมด").waitFor();
-  await page.getByText("1/10 ลูก").waitFor();
+  await page.getByText("1/4 ลูก").waitFor();
   await shot(page, "09-profile");
 
   await ctx.close();

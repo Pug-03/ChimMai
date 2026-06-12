@@ -17,7 +17,7 @@ const PACKAGES: {
   {
     plan: "trial",
     title: "ทดลองใช้ฟรี",
-    price: "0 บาท",
+    price: "ทดลองใช้ฟรี",
     detail: "วิเคราะห์ทุเรียนได้ 5 ลูก",
     Icon: Gift,
   },

@@ -120,7 +120,7 @@ export default function Profile() {
                   <AlertTriangle size={20} className="shrink-0" />
                   {user.plan === "trial"
                     ? "ใช้สิทธิ์ทดลองครบแล้ว อัปเกรดเพื่อวิเคราะห์ต่อ"
-                    : "ครบ 10 ลูกแล้ว เริ่มนับใหม่ทุกวันจันทร์"}
+                    : `ครบ ${FREE_WEEKLY_LIMIT} ลูกแล้ว เริ่มนับใหม่ทุกวันจันทร์`}
                 </p>
               ) : (
                 <p className="text-lg text-bark-500">

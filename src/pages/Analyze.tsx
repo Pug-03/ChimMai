@@ -19,6 +19,7 @@ import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
 import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
+import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 type PhotoKey = "stem" | "body" | "bottom";
 
@@ -213,7 +214,7 @@ export default function Analyze() {
             <p className="text-lg text-bark-700">
               {user?.plan === "trial"
                 ? "แพ็กเกจทดลองใช้ครบ 5 ลูกแล้ว อัปเกรดเพื่อใช้งานต่อแบบไม่จำกัด"
-                : "สัปดาห์นี้ใช้ครบ 10 ลูกแล้ว รอเริ่มนับใหม่วันจันทร์ หรือดูประวัติเดิมได้"}
+                : `สัปดาห์นี้ใช้ครบ ${FREE_WEEKLY_LIMIT} ลูกแล้ว รอเริ่มนับใหม่วันจันทร์ หรือดูประวัติเดิมได้`}
             </p>
             <BigButton variant="secondary" onClick={() => navigate("/app/profile")}>
               ดูรายละเอียดที่โปรไฟล์
