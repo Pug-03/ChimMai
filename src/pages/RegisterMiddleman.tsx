@@ -49,10 +49,6 @@ export default function RegisterMiddleman() {
       setError("กรุณากรอกอีเมลให้ถูกต้องครับ");
       return;
     }
-    if (!shopPhoto) {
-      setError("กรุณาอัปโหลดรูปหน้าร้านครับ");
-      return;
-    }
     setError("");
     setStep("verify");
   }
@@ -128,7 +124,13 @@ export default function RegisterMiddleman() {
             <div>
               <span className="mb-1.5 block text-lg font-bold text-bark-700">
                 รูปหน้าร้าน
+                <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
+                  ไม่บังคับ
+                </span>
               </span>
+              <p className="mb-1.5 text-base text-bark-500">
+                ถ้าไม่มีหน้าร้าน ไม่ต้องอัปโหลดก็ได้ครับ
+              </p>
               <input
                 ref={fileRef}
                 type="file"

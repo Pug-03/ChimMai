@@ -23,7 +23,7 @@ import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
 type PhotoKey = "stem" | "body" | "bottom";
 
 const PHOTO_STEPS: { key: PhotoKey; no: number; title: string; hint: string }[] = [
-  { key: "stem", no: 1, title: "ขั้ว (ด้านบน)", hint: "ถ่ายให้เห็นก้านชัด ๆ" },
+  { key: "stem", no: 1, title: "ขั้ว (ด้านบน)", hint: "ถ่ายให้เห็นก้านชัดๆ" },
   { key: "body", no: 2, title: "กลางลูก (ทั้งลูก)", hint: "ถ่ายให้เห็นทั้งลูก" },
   { key: "bottom", no: 3, title: "ก้น (ด้านล่าง)", hint: "ถ่ายให้เห็นปากปลิงก้นลูก" },
 ];
