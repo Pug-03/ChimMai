@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Wrench } from "lucide-react";
 import { BigButton, Card } from "./ui";
 import Mascot from "./Mascot";
 
+const LEN = 6;
+
 /**
  * Mocked email verification: any 6-digit code is accepted
- * (the demo code 123456 is shown on screen).
+ * (the demo code 123456 is shown on screen). The code is entered as six
+ * single-digit boxes that auto-advance, support backspace, and accept a paste.
  */
 export default function EmailVerify({
   email,
@@ -14,9 +17,68 @@ export default function EmailVerify({
   email: string;
   onVerified: () => void;
 }) {
-  const [code, setCode] = useState("");
+  const [digits, setDigits] = useState<string[]>(() => Array(LEN).fill(""));
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
+  const inputs = useRef<Array<HTMLInputElement | null>>([]);
+
+  const code = digits.join("");
+
+  function focusBox(i: number) {
+    inputs.current[Math.max(0, Math.min(LEN - 1, i))]?.focus();
+  }
+
+  function setAt(i: number, value: string) {
+    setDigits((prev) => {
+      const next = [...prev];
+      next[i] = value;
+      return next;
+    });
+  }
+
+  function handleChange(i: number, raw: string) {
+    const clean = raw.replace(/\D/g, "");
+    if (!clean) {
+      setAt(i, "");
+      return;
+    }
+    setError("");
+    // A single keystroke fills this box; multiple digits (autofill) spill over.
+    setDigits((prev) => {
+      const next = [...prev];
+      for (let k = 0; k < clean.length && i + k < LEN; k++) next[i + k] = clean[k];
+      return next;
+    });
+    focusBox(i + clean.length);
+  }
+
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace") {
+      if (digits[i]) {
+        setAt(i, "");
+      } else if (i > 0) {
+        focusBox(i - 1);
+        setAt(i - 1, "");
+      }
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      focusBox(i - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      focusBox(i + 1);
+    }
+  }
+
+  function handlePaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    const clean = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, LEN);
+    if (!clean) return;
+    e.preventDefault();
+    setError("");
+    const next = Array(LEN).fill("");
+    for (let k = 0; k < clean.length; k++) next[k] = clean[k];
+    setDigits(next);
+    focusBox(clean.length);
+  }
 
   function submit() {
     if (!/^\d{6}$/.test(code)) {
@@ -41,21 +103,33 @@ export default function EmailVerify({
         <br />
         <span className="font-bold text-bark-700 break-all">{email}</span>
       </p>
-      <input
-        inputMode="numeric"
-        maxLength={6}
-        value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-        placeholder="______"
-        aria-label="รหัสยืนยัน 6 หลัก"
-        className="w-full rounded-2xl border-2 border-leaf-300 bg-leaf-50 py-4 text-center text-4xl font-extrabold tracking-[0.4em] outline-none focus:border-leaf-600"
-      />
+      <div className="flex justify-center gap-2">
+        {digits.map((d, i) => (
+          <input
+            key={i}
+            ref={(el) => {
+              inputs.current[i] = el;
+            }}
+            inputMode="numeric"
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            maxLength={1}
+            value={d}
+            autoFocus={i === 0}
+            onChange={(e) => handleChange(i, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(i, e)}
+            onPaste={handlePaste}
+            onFocus={(e) => e.target.select()}
+            aria-label={`รหัสหลักที่ ${i + 1}`}
+            className="h-16 w-full min-w-0 rounded-xl border-2 border-leaf-300 bg-leaf-50 text-center text-3xl font-extrabold outline-none focus:border-leaf-600 focus:bg-white"
+          />
+        ))}
+      </div>
       {error && <p className="text-lg font-bold text-red-600">{error}</p>}
       <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
         <Wrench size={16} className="shrink-0" />
         โหมดทดลอง: ใช้รหัส <span className="font-extrabold">123456</span> ได้เลย
       </p>
-      <BigButton onClick={submit} disabled={checking || code.length < 6}>
+      <BigButton onClick={submit} disabled={checking || code.length < LEN}>
         <span className="inline-flex items-center justify-center gap-2">
           {checking ? "กำลังตรวจสอบ..." : "ยืนยันรหัส"}
           {!checking && <Check size={22} strokeWidth={3} />}

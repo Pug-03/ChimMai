@@ -44,7 +44,10 @@ async function shot(page, name) {
 }
 
 async function verifyEmail(page) {
-  await page.getByPlaceholder("______").fill("123456");
+  const code = "123456";
+  for (let i = 0; i < code.length; i++) {
+    await page.getByLabel(`รหัสหลักที่ ${i + 1}`).fill(code[i]);
+  }
   await page.getByRole("button", { name: /ยืนยันรหัส/ }).click();
 }
 

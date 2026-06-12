@@ -39,11 +39,24 @@
 
 html {
   background: var(--color-cream);
+  /* Fit narrow/older phones: the whole UI is rem-based, so scaling the root
+     font-size scales type AND spacing together. The 390px design baseline is
+     preserved (capped at 16px); below it the UI shrinks proportionally with a
+     14px floor so nothing overflows or gets cramped on ~320px screens. */
+  font-size: clamp(14px, 4.1vw, 16px);
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-bark-800);
+  /* Branded backdrop behind the centered app column. On phones the column is
+     full-bleed so this is hidden; on iPad/desktop it fills the side gutters so
+     the layout looks intentional instead of a narrow strip on blank space. */
+  background:
+    radial-gradient(1100px circle at 50% -15%, var(--color-husk-100), transparent 55%),
+    linear-gradient(180deg, var(--color-cream) 0%, #f1e3bd 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
   line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;

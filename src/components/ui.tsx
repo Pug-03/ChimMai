@@ -109,10 +109,11 @@ export function Field({
   );
 }
 
-/** Centered max-width shell so the app looks like a phone on desktop too. */
+/** Centered max-width shell so the app looks like a framed app panel on
+    iPad/desktop and full-bleed on phones. */
 export function PhoneShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-cream shadow-2xl">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-cream shadow-2xl md:my-6 md:h-[calc(100dvh-3rem)] md:min-h-0 md:overflow-y-auto md:rounded-[2rem] md:ring-1 md:ring-bark-800/10">
       {children}
     </div>
   );
