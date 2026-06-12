@@ -63,7 +63,7 @@ export default function Landing() {
                 ลูกค้าทั่วไป
               </span>
               <span className="mt-1 block text-lg text-bark-500">
-                อยากซื้อ–ขายทุเรียนให้ได้ลูกที่ใช่
+                อยากซื้อทุเรียนให้ได้ลูกที่ใช่
               </span>
             </span>
             <ChevronRight className="shrink-0 text-husk-500" size={28} />
