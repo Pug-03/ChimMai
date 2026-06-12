@@ -10,11 +10,13 @@ import {
   ScanSearch,
   Square,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import DurianGuide from "../components/DurianGuide";
 import CameraCapture from "../components/CameraCapture";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
@@ -23,14 +25,15 @@ import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 type PhotoKey = "stem" | "body" | "bottom";
 
-const PHOTO_STEPS: { key: PhotoKey; no: number; title: string; hint: string }[] = [
-  { key: "stem", no: 1, title: "ขั้ว (ด้านบน)", hint: "ถ่ายให้เห็นก้านชัดๆ" },
-  { key: "body", no: 2, title: "กลางลูก (ทั้งลูก)", hint: "ถ่ายให้เห็นทั้งลูก" },
-  { key: "bottom", no: 3, title: "ก้น (ด้านล่าง)", hint: "ถ่ายให้เห็นปากปลิงก้นลูก" },
+const PHOTO_STEPS: { key: PhotoKey; no: number; titleKey: string; hintKey: string }[] = [
+  { key: "stem", no: 1, titleKey: "analyze.photoStem", hintKey: "analyze.photoStemHint" },
+  { key: "body", no: 2, titleKey: "analyze.photoBody", hintKey: "analyze.photoBodyHint" },
+  { key: "bottom", no: 3, titleKey: "analyze.photoBottom", hintKey: "analyze.photoBottomHint" },
 ];
 
 export default function Analyze() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, addRecord, quota } = useApp();
   const toast = useToast();
   const [photos, setPhotos] = useState<Record<PhotoKey, string | null>>({
@@ -62,9 +65,10 @@ export default function Analyze() {
     try {
       const thumb = await fileToThumbnail(file);
       setPhotos((p) => ({ ...p, [key]: thumb }));
-      toast.show(`ถ่ายรูป${PHOTO_STEPS.find((s) => s.key === key)?.title} แล้ว`);
+      const stepKey = PHOTO_STEPS.find((s) => s.key === key)?.titleKey;
+      toast.show(t("analyze.photoTakenToast", { title: stepKey ? t(stepKey) : "" }));
     } catch {
-      alert("อ่านรูปไม่สำเร็จ ลองใหม่อีกครั้งนะครับ");
+      alert(t("analyze.readImgError"));
     }
   }
 
@@ -83,7 +87,7 @@ export default function Analyze() {
           type: recorder.mimeType || "audio/webm",
         });
         setAudio(await blobToDataUrl(blob));
-        toast.show("บันทึกเสียงเคาะแล้ว");
+        toast.show(t("analyze.recordedToast"));
       };
       recorder.start();
       recorderRef.current = recorder;
@@ -94,9 +98,7 @@ export default function Analyze() {
         1000
       );
     } catch {
-      setMicError(
-        "เปิดไมโครโฟนไม่ได้ กรุณาอนุญาตการใช้ไมค์ หรืออัปโหลดไฟล์เสียงแทน"
-      );
+      setMicError(t("analyze.micError"));
     }
   }
 
@@ -109,7 +111,7 @@ export default function Analyze() {
   async function onAudioFile(file: File | undefined) {
     if (!file) return;
     setAudio(await blobToDataUrl(file));
-    toast.show("อัปโหลดเสียงแล้ว");
+    toast.show(t("analyze.uploadedToast"));
   }
 
   const photosDone = PHOTO_STEPS.filter((s) => photos[s.key]).length;
@@ -147,10 +149,10 @@ export default function Analyze() {
         <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
           <Mascot size={150} mood="thinking" className="animate-bob" />
           <h2 className="text-3xl font-extrabold text-leaf-800">
-            น้องทุเรียนกำลังวิเคราะห์...
+            {t("analyze.analyzingTitle")}
           </h2>
           <p className="text-xl text-bark-500">
-            ดูรูปขั้ว ผิว ก้นลูก และฟังเสียงเคาะอยู่ครับ
+            {t("analyze.analyzingSub")}
           </p>
           <div className="flex gap-3">
             <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
@@ -168,28 +170,29 @@ export default function Analyze() {
         <Mascot size={44} />
         <div className="flex-1">
           <h1 className="text-xl font-extrabold leading-tight">
-            สวัสดีคุณ{user?.firstName}
+            {t("analyze.greeting", { name: user?.firstName ?? "" })}
           </h1>
-          <p className="text-sm text-leaf-100">มาวิเคราะห์ทุเรียนกันเถอะ</p>
+          <p className="text-sm text-leaf-100">{t("analyze.subtitle")}</p>
         </div>
         {quota.remaining !== null && (
           <span className="rounded-full bg-white/20 px-3 py-1.5 text-base font-bold">
-            เหลือ {quota.remaining} ลูก
+            {t("analyze.remaining", { count: quota.remaining })}
           </span>
         )}
+        <LanguageSwitcher tone="dark" />
       </header>
 
       <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
         {!quota.blocked && (
           <Card className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-lg font-extrabold">ความพร้อม</span>
+              <span className="text-lg font-extrabold">{t("analyze.readiness")}</span>
               <span
                 className={`text-lg font-extrabold ${
                   ready ? "text-leaf-700" : "text-bark-500"
                 }`}
               >
-                {ready ? "พร้อมส่งแล้ว!" : `${readyCount}/4 อย่าง`}
+                {ready ? t("analyze.ready") : t("analyze.readyCount", { count: readyCount })}
               </span>
             </div>
             <div className="h-4 overflow-hidden rounded-full bg-leaf-100">
@@ -199,9 +202,7 @@ export default function Analyze() {
               />
             </div>
             <p className="text-base text-bark-500">
-              {ready
-                ? "กดปุ่มสีน้ำตาลด้านล่างเพื่อให้ AI วิเคราะห์ได้เลย"
-                : "ถ่ายรูป 3 มุม และอัดเสียงเคาะ 1 ครั้ง"}
+              {ready ? t("analyze.readyHint") : t("analyze.notReadyHint")}
             </p>
           </Card>
         )}
@@ -209,15 +210,15 @@ export default function Analyze() {
         {quota.blocked && (
           <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
             <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-red-600">
-              <AlertTriangle size={24} /> สิทธิ์วิเคราะห์ของคุณหมดแล้ว
+              <AlertTriangle size={24} /> {t("analyze.quotaTitle")}
             </p>
             <p className="text-lg text-bark-700">
               {user?.plan === "trial"
-                ? "แพ็กเกจทดลองใช้ครบ 5 ลูกแล้ว อัปเกรดเพื่อใช้งานต่อแบบไม่จำกัด"
-                : `สัปดาห์นี้ใช้ครบ ${FREE_WEEKLY_LIMIT} ลูกแล้ว รอเริ่มนับใหม่วันจันทร์ หรือดูประวัติเดิมได้`}
+                ? t("analyze.quotaTrial")
+                : t("analyze.quotaWeekly", { count: FREE_WEEKLY_LIMIT })}
             </p>
             <BigButton variant="secondary" onClick={() => navigate("/app/profile")}>
-              ดูรายละเอียดที่โปรไฟล์
+              {t("analyze.quotaCta")}
             </BigButton>
           </Card>
         )}
@@ -228,14 +229,14 @@ export default function Analyze() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
               1
             </span>
-            ถ่ายรูป 3 มุม ({photosDone}/3)
+            {t("analyze.step1Title", { done: photosDone })}
           </h2>
           <p className="text-lg text-bark-500">
-            ถ่ายตามลำดับ ดูภาพตัวอย่างวงสีแดงเป็นแนวทาง
+            {t("analyze.step1Desc")}
           </p>
           <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-2 text-base font-bold text-leaf-700">
             <Camera size={18} className="shrink-0" />
-            กล้องจะเปิดในแอป ถ่ายแล้วอัปโหลดทันที ไม่บันทึกลงเครื่อง
+            {t("analyze.step1Note")}
           </p>
           {PHOTO_STEPS.map((s) => (
             <div
@@ -249,33 +250,33 @@ export default function Analyze() {
               <DurianGuide part={s.key} size={64} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 text-lg font-extrabold">
-                  {s.no}. {s.title}
+                  {s.no}. {t(s.titleKey)}
                   {photos[s.key] && (
                     <Check size={20} className="text-leaf-600" strokeWidth={3} />
                   )}
                 </div>
-                <div className="text-base text-bark-500">{s.hint}</div>
+                <div className="text-base text-bark-500">{t(s.hintKey)}</div>
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
                     onClick={() => setCameraFor(s.key)}
                     className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
                   >
-                    <Camera size={20} /> ถ่ายรูป
+                    <Camera size={20} /> {t("analyze.takePhoto")}
                   </button>
                   <button
                     type="button"
                     onClick={() => inputRefs.current[`${s.key}-gal`]?.click()}
                     className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-husk-300 px-2 text-base font-bold text-bark-800 active:bg-husk-400"
                   >
-                    <ImagePlus size={20} /> จากเครื่อง
+                    <ImagePlus size={20} /> {t("analyze.fromDevice")}
                   </button>
                 </div>
               </div>
               {photos[s.key] && (
                 <img
                   src={photos[s.key]!}
-                  alt={`รูป${s.title}`}
+                  alt={t("analyze.photoAlt", { title: t(s.titleKey) })}
                   className="h-20 w-20 shrink-0 rounded-xl border-2 border-leaf-400 object-cover"
                 />
               )}
@@ -298,35 +299,35 @@ export default function Analyze() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
               2
             </span>
-            อัดเสียงเคาะ
+            {t("analyze.step2Title")}
             {audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
           </h2>
           <p className="text-lg text-bark-500">
-            ใช้ด้ามมีดหรือนิ้วงอ เคาะกลางลูก 3–5 ครั้งใกล้ไมค์
+            {t("analyze.step2Desc")}
           </p>
 
           {recording ? (
             <div className="space-y-3 text-center">
               <div className="flex items-center justify-center gap-2 text-2xl font-extrabold text-red-600">
                 <span className="h-4 w-4 animate-pulse rounded-full bg-red-600" />
-                กำลังอัด... {recSeconds} วินาที
+                {t("analyze.recording", { sec: recSeconds })}
               </div>
               <button
                 type="button"
                 onClick={stopRecording}
                 className="animate-rec mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-500 text-white shadow-lg active:bg-red-600"
-                aria-label="หยุดอัดเสียง"
+                aria-label={t("analyze.stopRec")}
               >
                 <Square size={40} fill="currentColor" />
               </button>
-              <p className="text-lg font-bold text-bark-500">แตะเพื่อหยุดอัด</p>
+              <p className="text-lg font-bold text-bark-500">{t("analyze.tapToStop")}</p>
             </div>
           ) : (
             <>
               {audio && (
                 <div className="space-y-2 rounded-2xl bg-leaf-50 p-3">
                   <p className="flex items-center gap-2 text-lg font-bold text-leaf-800">
-                    <Headphones size={20} /> ฟังเสียงที่อัดไว้ — ชัดไหม?
+                    <Headphones size={20} /> {t("analyze.listen")}
                   </p>
                   <audio src={audio} controls className="w-full" />
                 </div>
@@ -337,11 +338,11 @@ export default function Analyze() {
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   <Mic size={22} />
-                  {audio ? "อัดใหม่อีกครั้ง" : "เริ่มอัดเสียงเคาะ"}
+                  {audio ? t("analyze.recordAgain") : t("analyze.startRec")}
                 </span>
               </BigButton>
               <label className="block min-h-12 w-full cursor-pointer text-center text-lg font-bold text-leaf-700 underline">
-                หรืออัปโหลดไฟล์เสียงจากเครื่อง
+                {t("analyze.uploadAudio")}
                 <input
                   type="file"
                   accept="audio/*"
@@ -366,22 +367,24 @@ export default function Analyze() {
         >
           {ready ? (
             <span className="inline-flex items-center justify-center gap-2">
-              <ScanSearch size={28} /> ส่งให้ AI วิเคราะห์เลย!
+              <ScanSearch size={28} /> {t("analyze.submitReady")}
             </span>
           ) : (
-            "ถ่ายรูปครบ 3 มุม + อัดเสียงก่อนนะ"
+            t("analyze.submitNotReady")
           )}
         </BigButton>
       </main>
 
       {cameraFor && (
         <CameraCapture
-          title={PHOTO_STEPS.find((s) => s.key === cameraFor)?.title ?? ""}
+          title={(() => {
+            const k = PHOTO_STEPS.find((s) => s.key === cameraFor)?.titleKey;
+            return k ? t(k) : "";
+          })()}
           onCapture={(url) => {
+            const k = PHOTO_STEPS.find((s) => s.key === cameraFor)?.titleKey;
             setPhotos((p) => ({ ...p, [cameraFor]: url }));
-            toast.show(
-              `ถ่ายรูป${PHOTO_STEPS.find((s) => s.key === cameraFor)?.title} แล้ว`
-            );
+            toast.show(t("analyze.photoTakenToast", { title: k ? t(k) : "" }));
             setCameraFor(null);
           }}
           onPickFromDevice={() => {

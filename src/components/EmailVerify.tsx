@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Check, Wrench } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card } from "./ui";
 import Mascot from "./Mascot";
 
@@ -17,6 +18,7 @@ export default function EmailVerify({
   email: string;
   onVerified: () => void;
 }) {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(() => Array(LEN).fill(""));
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -82,7 +84,7 @@ export default function EmailVerify({
 
   function submit() {
     if (!/^\d{6}$/.test(code)) {
-      setError("กรุณากรอกรหัส 6 หลักครับ");
+      setError(t("emailVerify.err"));
       return;
     }
     setError("");
@@ -97,9 +99,9 @@ export default function EmailVerify({
   return (
     <Card className="space-y-4 text-center">
       <Mascot size={90} className="mx-auto" />
-      <h2 className="text-2xl font-extrabold">ยืนยันอีเมลของคุณ</h2>
+      <h2 className="text-2xl font-extrabold">{t("emailVerify.title")}</h2>
       <p className="text-lg text-bark-500">
-        เราส่งรหัส 6 หลักไปที่
+        {t("emailVerify.sentTo")}
         <br />
         <span className="font-bold text-bark-700 break-all">{email}</span>
       </p>
@@ -119,7 +121,7 @@ export default function EmailVerify({
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
-            aria-label={`รหัสหลักที่ ${i + 1}`}
+            aria-label={t("emailVerify.boxLabel", { n: i + 1 })}
             className="h-16 w-full min-w-0 rounded-xl border-2 border-leaf-300 bg-leaf-50 text-center text-3xl font-extrabold outline-none focus:border-leaf-600 focus:bg-white"
           />
         ))}
@@ -127,20 +129,21 @@ export default function EmailVerify({
       {error && <p className="text-lg font-bold text-red-600">{error}</p>}
       <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
         <Wrench size={16} className="shrink-0" />
-        โหมดทดลอง: ใช้รหัส <span className="font-extrabold">123456</span> ได้เลย
+        {t("emailVerify.demoPre")}{" "}
+        <span className="font-extrabold">123456</span> {t("emailVerify.demoPost")}
       </p>
       <BigButton onClick={submit} disabled={checking || code.length < LEN}>
         <span className="inline-flex items-center justify-center gap-2">
-          {checking ? "กำลังตรวจสอบ..." : "ยืนยันรหัส"}
+          {checking ? t("emailVerify.checking") : t("emailVerify.confirm")}
           {!checking && <Check size={22} strokeWidth={3} />}
         </span>
       </BigButton>
       <button
         type="button"
         className="min-h-12 w-full text-lg font-bold text-leaf-700 underline"
-        onClick={() => alert("ส่งรหัสใหม่แล้ว (โหมดทดลอง: ใช้ 123456)")}
+        onClick={() => alert(t("emailVerify.resendAlert"))}
       >
-        ส่งรหัสอีกครั้ง
+        {t("emailVerify.resend")}
       </button>
     </Card>
   );

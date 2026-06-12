@@ -10,25 +10,27 @@ import {
   Smartphone,
   Wrench,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
-import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
+import Stepper from "../components/Stepper";
 import Mascot from "../components/Mascot";
 import { clearDraft, loadDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
 
 const BANKS = [
-  { id: "kbank", name: "กสิกรไทย", color: "#138f2d", initial: "K" },
-  { id: "scb", name: "ไทยพาณิชย์", color: "#4e2e7f", initial: "S" },
-  { id: "bbl", name: "กรุงเทพ", color: "#1e4598", initial: "B" },
-  { id: "ktb", name: "กรุงไทย", color: "#04a6e7", initial: "K" },
-  { id: "bay", name: "กรุงศรี", color: "#fec43b", initial: "ก" },
-  { id: "ttb", name: "ทีทีบี", color: "#0050f0", initial: "t" },
+  { id: "kbank", nameKey: "payment.bankKbank", color: "#138f2d", initial: "K" },
+  { id: "scb", nameKey: "payment.bankScb", color: "#4e2e7f", initial: "S" },
+  { id: "bbl", nameKey: "payment.bankBbl", color: "#1e4598", initial: "B" },
+  { id: "ktb", nameKey: "payment.bankKtb", color: "#04a6e7", initial: "K" },
+  { id: "bay", nameKey: "payment.bankBay", color: "#fec43b", initial: "ก" },
+  { id: "ttb", nameKey: "payment.bankTtb", color: "#0050f0", initial: "t" },
 ];
 
 type Step = "bank" | "method" | "card" | "bankapp" | "processing" | "success";
 
 export default function Payment() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { setUser } = useApp();
   const draft = loadDraft();
   const [step, setStep] = useState<Step>("bank");
@@ -43,9 +45,9 @@ export default function Payment() {
     return <Navigate to="/register/middleman/package" replace />;
   }
 
-  const price = draft.plan === "month2" ? "499 บาท" : "299 บาท";
+  const price = draft.plan === "month2" ? t("payment.price2") : t("payment.price1");
   const planLabel =
-    draft.plan === "month2" ? "แพ็กเกจ 2 เดือน" : "แพ็กเกจ 1 เดือน";
+    draft.plan === "month2" ? t("payment.planMonth2") : t("payment.planMonth1");
 
   function finishPayment() {
     setStep("processing");
@@ -72,11 +74,11 @@ export default function Payment() {
 
   function submitCard() {
     if (cardNo.replace(/\s/g, "").length < 15) {
-      setCardError("กรุณากรอกเลขบัตรให้ครบครับ");
+      setCardError(t("payment.errCardNo"));
       return;
     }
     if (!cardName.trim() || !/^\d{2}\/\d{2}$/.test(cardExp) || cardCvv.length < 3) {
-      setCardError("กรุณากรอกข้อมูลบัตรให้ครบถ้วนครับ");
+      setCardError(t("payment.errCard"));
       return;
     }
     setCardError("");
@@ -96,17 +98,17 @@ export default function Payment() {
   return (
     <PhoneShell>
       <PageHeader
-        title="ชำระเงิน"
+        title={t("payment.title")}
         icon={<CreditCard size={24} />}
         backTo={step === "bank" ? -1 : undefined}
       />
-      <Stepper steps={MIDDLEMAN_STEPS} current={3} />
+      <Stepper variant="middleman" current={3} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step !== "processing" && step !== "success" && summary}
 
         {step === "bank" && (
           <Card className="space-y-4">
-            <h2 className="text-2xl font-extrabold">1. เลือกธนาคารของคุณ</h2>
+            <h2 className="text-2xl font-extrabold">{t("payment.step1")}</h2>
             <div className="grid grid-cols-2 gap-3">
               {BANKS.map((b) => (
                 <button
@@ -124,7 +126,7 @@ export default function Payment() {
                   >
                     {b.initial}
                   </span>
-                  <span className="text-lg font-bold">{b.name}</span>
+                  <span className="text-lg font-bold">{t(b.nameKey)}</span>
                 </button>
               ))}
             </div>
@@ -133,15 +135,16 @@ export default function Payment() {
 
         {step === "method" && bank && (
           <Card className="space-y-4">
-            <h2 className="text-2xl font-extrabold">2. เลือกวิธีชำระเงิน</h2>
+            <h2 className="text-2xl font-extrabold">{t("payment.step2")}</h2>
             <p className="text-lg text-bark-500">
-              ธนาคาร: <span className="font-bold">{bank.name}</span>{" "}
+              {t("payment.bankLabel")}{" "}
+              <span className="font-bold">{t(bank.nameKey)}</span>{" "}
               <button
                 type="button"
                 onClick={() => setStep("bank")}
                 className="ml-1 font-bold text-leaf-700 underline"
               >
-                เปลี่ยน
+                {t("payment.change")}
               </button>
             </p>
             <button
@@ -152,10 +155,10 @@ export default function Payment() {
               <Smartphone className="shrink-0 text-leaf-700" size={36} strokeWidth={1.8} />
               <span>
                 <span className="block text-xl font-extrabold">
-                  จ่ายผ่านแอปธนาคาร
+                  {t("payment.payViaApp")}
                 </span>
                 <span className="text-base text-bark-500">
-                  เปิดแอป {bank.name} บนเครื่องนี้เพื่อจ่าย
+                  {t("payment.payViaAppDesc", { bank: t(bank.nameKey) })}
                 </span>
               </span>
             </button>
@@ -167,10 +170,10 @@ export default function Payment() {
               <CreditCard className="shrink-0 text-husk-600" size={36} strokeWidth={1.8} />
               <span>
                 <span className="block text-xl font-extrabold">
-                  บัตรเครดิต / เดบิต
+                  {t("payment.card")}
                 </span>
                 <span className="text-base text-bark-500">
-                  กรอกข้อมูลบัตรเพื่อชำระเงิน
+                  {t("payment.cardDesc")}
                 </span>
               </span>
             </button>
@@ -185,27 +188,30 @@ export default function Payment() {
             >
               {bank.initial}
             </span>
-            <h2 className="text-2xl font-extrabold">เปิดแอป {bank.name}</h2>
+            <h2 className="text-2xl font-extrabold">
+              {t("payment.openBankApp", { bank: t(bank.nameKey) })}
+            </h2>
             <p className="text-lg leading-relaxed text-bark-500">
-              ระบบจะพาไปที่แอปธนาคารของคุณ
+              {t("payment.bankAppInstr1")}
               <br />
-              ยอดชำระ <span className="font-extrabold text-bark-800">{price}</span>
+              {t("payment.bankAppInstr2")}{" "}
+              <span className="font-extrabold text-bark-800">{price}</span>
             </p>
             <BigButton onClick={finishPayment}>
               <span className="inline-flex items-center justify-center gap-2">
-                เปิดแอปธนาคารแล้วจ่ายเลย <ArrowRight size={22} />
+                {t("payment.payNow")} <ArrowRight size={22} />
               </span>
             </BigButton>
             <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
               <Wrench size={16} className="shrink-0" />
-              โหมดทดลอง: กดปุ่มด้านบนเพื่อจำลองการจ่ายสำเร็จ
+              {t("payment.demoBankApp")}
             </p>
             <button
               type="button"
               onClick={() => setStep("method")}
               className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              <ArrowLeft size={20} /> เลือกวิธีอื่น
+              <ArrowLeft size={20} /> {t("payment.pickOther")}
             </button>
           </Card>
         )}
@@ -213,10 +219,10 @@ export default function Payment() {
         {step === "card" && (
           <Card className="space-y-4">
             <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-              <CreditCard size={26} /> ข้อมูลบัตร
+              <CreditCard size={26} /> {t("payment.cardTitle")}
             </h2>
             <Field
-              label="หมายเลขบัตร"
+              label={t("payment.cardNo")}
               inputMode="numeric"
               value={cardNo}
               onChange={(e) =>
@@ -230,14 +236,14 @@ export default function Payment() {
               placeholder="1234 5678 9012 3456"
             />
             <Field
-              label="ชื่อบนบัตร"
+              label={t("payment.cardName")}
               value={cardName}
               onChange={(e) => setCardName(e.target.value)}
               placeholder="SOMCHAI JAIDEE"
             />
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="หมดอายุ"
+                label={t("payment.cardExp")}
                 inputMode="numeric"
                 value={cardExp}
                 onChange={(e) => {
@@ -247,7 +253,7 @@ export default function Payment() {
                 placeholder="12/27"
               />
               <Field
-                label="CVV"
+                label={t("payment.cvv")}
                 inputMode="numeric"
                 type="password"
                 value={cardCvv}
@@ -264,19 +270,19 @@ export default function Payment() {
             )}
             <BigButton onClick={submitCard}>
               <span className="inline-flex items-center justify-center gap-2">
-                <Lock size={20} /> จ่าย {price}
+                <Lock size={20} /> {t("payment.pay", { price })}
               </span>
             </BigButton>
             <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
               <Wrench size={16} className="shrink-0" />
-              โหมดทดลอง: ใส่เลขอะไรก็ได้ ระบบจะจำลองการจ่ายสำเร็จ
+              {t("payment.demoCard")}
             </p>
             <button
               type="button"
               onClick={() => setStep("method")}
               className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              <ArrowLeft size={20} /> เลือกวิธีอื่น
+              <ArrowLeft size={20} /> {t("payment.pickOther")}
             </button>
           </Card>
         )}
@@ -284,8 +290,8 @@ export default function Payment() {
         {step === "processing" && (
           <Card className="space-y-4 py-12 text-center">
             <Mascot size={110} mood="thinking" className="mx-auto animate-bob" />
-            <h2 className="text-2xl font-extrabold">กำลังดำเนินการชำระเงิน...</h2>
-            <p className="text-lg text-bark-500">รอสักครู่นะครับ</p>
+            <h2 className="text-2xl font-extrabold">{t("payment.processing")}</h2>
+            <p className="text-lg text-bark-500">{t("payment.processingWait")}</p>
           </Card>
         )}
 
@@ -295,15 +301,15 @@ export default function Payment() {
               <CheckCircle2 size={72} strokeWidth={1.8} />
             </span>
             <h2 className="text-3xl font-extrabold text-leaf-700">
-              ชำระเงินสำเร็จ!
+              {t("payment.success")}
             </h2>
             <p className="text-xl text-bark-700">
               {planLabel} • {price}
             </p>
             <p className="text-lg text-bark-500">
-              ยินดีต้อนรับสู่ DurianSense คุณ{draft.firstName}
+              {t("payment.welcome", { name: draft.firstName })}
             </p>
-            <BigButton onClick={enterApp}>เริ่มวิเคราะห์ทุเรียนเลย</BigButton>
+            <BigButton onClick={enterApp}>{t("payment.startAnalyze")}</BigButton>
           </Card>
         )}
       </main>

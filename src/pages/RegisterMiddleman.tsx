@@ -8,14 +8,16 @@ import {
   RefreshCw,
   Store,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
-import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
+import Stepper from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
 import { fileToThumbnail } from "../lib/storage";
 import { saveDraft } from "../lib/draft";
 
 export default function RegisterMiddleman() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [step, setStep] = useState<"form" | "verify">("form");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -32,21 +34,21 @@ export default function RegisterMiddleman() {
     try {
       setShopPhoto(await fileToThumbnail(file, 720));
     } catch {
-      setError("ไม่สามารถอ่านรูปได้ ลองรูปอื่นนะครับ");
+      setError(t("registerMiddleman.readError"));
     }
   }
 
   function submitForm() {
     if (!firstName.trim() || !lastName.trim()) {
-      setError("กรุณากรอกชื่อและนามสกุลครับ");
+      setError(t("registerMiddleman.errName"));
       return;
     }
     if (!shopName.trim()) {
-      setError("กรุณากรอกชื่อร้านครับ");
+      setError(t("registerMiddleman.errShop"));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("กรุณากรอกอีเมลให้ถูกต้องครับ");
+      setError(t("registerMiddleman.errEmail"));
       return;
     }
     setError("");
@@ -69,11 +71,11 @@ export default function RegisterMiddleman() {
   return (
     <PhoneShell>
       <PageHeader
-        title="สมัครสำหรับพ่อค้าคนกลาง"
+        title={t("registerMiddleman.title")}
         icon={<Store size={24} />}
         backTo={step === "form" ? "/" : undefined}
       />
-      <Stepper steps={MIDDLEMAN_STEPS} current={step === "form" ? 0 : 1} />
+      <Stepper variant="middleman" current={step === "form" ? 0 : 1} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
@@ -83,53 +85,53 @@ export default function RegisterMiddleman() {
               onClick={() => setStep("form")}
               className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              <ArrowLeft size={20} /> แก้ไขข้อมูล
+              <ArrowLeft size={20} /> {t("registerMiddleman.editInfo")}
             </button>
           </>
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              กรอกข้อมูลร้านของคุณ ใช้เวลาไม่ถึง 2 นาที
+              {t("registerMiddleman.intro")}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="ชื่อ"
+                label={t("registerMiddleman.firstName")}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="สมชาย"
+                placeholder={t("registerMiddleman.firstNamePlaceholder")}
               />
               <Field
-                label="นามสกุล"
+                label={t("registerMiddleman.lastName")}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="ใจดี"
+                placeholder={t("registerMiddleman.lastNamePlaceholder")}
               />
             </div>
             <Field
-              label="ชื่อร้าน"
+              label={t("registerMiddleman.shopName")}
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
-              placeholder="ร้านทุเรียนลุงสมชาย"
+              placeholder={t("registerMiddleman.shopNamePlaceholder")}
             />
             <Field
-              label="อีเมล"
+              label={t("registerMiddleman.email")}
               type="email"
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="DurianSense@email.com"
+              placeholder={t("registerMiddleman.emailPlaceholder")}
             />
 
             {/* Shop photo upload with preview */}
             <div>
               <span className="mb-1.5 block text-lg font-bold text-bark-700">
-                รูปหน้าร้าน
+                {t("registerMiddleman.shopPhoto")}
                 <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
-                  ไม่บังคับ
+                  {t("ui.optional")}
                 </span>
               </span>
               <p className="mb-1.5 text-base text-bark-500">
-                ถ้าไม่มีหน้าร้าน ไม่ต้องอัปโหลดก็ได้ครับ
+                {t("registerMiddleman.shopPhotoHint")}
               </p>
               <input
                 ref={fileRef}
@@ -142,7 +144,7 @@ export default function RegisterMiddleman() {
                 <div className="space-y-2">
                   <img
                     src={shopPhoto}
-                    alt="รูปหน้าร้านของคุณ"
+                    alt={t("registerMiddleman.shopPhotoAlt")}
                     className="h-44 w-full rounded-2xl border-2 border-leaf-200 object-cover"
                   />
                   <BigButton
@@ -151,7 +153,7 @@ export default function RegisterMiddleman() {
                     onClick={() => fileRef.current?.click()}
                   >
                     <span className="inline-flex items-center justify-center gap-2">
-                      <RefreshCw size={20} /> เปลี่ยนรูป
+                      <RefreshCw size={20} /> {t("registerMiddleman.changePhoto")}
                     </span>
                   </BigButton>
                 </div>
@@ -162,25 +164,25 @@ export default function RegisterMiddleman() {
                   className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-3 border-dashed border-leaf-400 bg-leaf-50 text-lg font-bold text-leaf-700 active:bg-leaf-100"
                 >
                   <Camera size={44} strokeWidth={1.8} />
-                  แตะเพื่อถ่าย/เลือกรูปหน้าร้าน
+                  {t("registerMiddleman.pickPhoto")}
                 </button>
               )}
             </div>
 
             <Field
-              label="ที่ตั้งร้าน"
+              label={t("registerMiddleman.shopLocation")}
               optional
               value={shopLocation}
               onChange={(e) => setShopLocation(e.target.value)}
-              placeholder="ตลาดไท จ.ปทุมธานี"
+              placeholder={t("registerMiddleman.shopLocationPlaceholder")}
             />
             <Field
-              label="เลขทะเบียนพาณิชย์"
+              label={t("registerMiddleman.commercialReg")}
               optional
               inputMode="numeric"
               value={commercialRegNo}
               onChange={(e) => setCommercialRegNo(e.target.value)}
-              placeholder="0123456789012"
+              placeholder={t("registerMiddleman.commercialRegPlaceholder")}
             />
 
             {error && (
@@ -191,7 +193,7 @@ export default function RegisterMiddleman() {
 
             <BigButton onClick={submitForm}>
               <span className="inline-flex items-center justify-center gap-2">
-                ถัดไป : ยืนยันอีเมล <ArrowRight size={22} />
+                {t("registerMiddleman.next")} <ArrowRight size={22} />
               </span>
             </BigButton>
           </Card>

@@ -1,33 +1,39 @@
 import { useNavigate } from "react-router-dom";
 import { Camera, ChevronRight, ShoppingCart, Store, Volume2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Mascot from "../components/Mascot";
 import { PhoneShell } from "../components/ui";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <PhoneShell>
-      <main className="flex flex-1 flex-col items-center px-5 pb-8 pt-10 text-center">
+      <main className="flex flex-1 flex-col items-center px-5 pb-8 pt-6 text-center">
+        <div className="flex w-full justify-end">
+          <LanguageSwitcher />
+        </div>
         <Mascot size={280} className="animate-bob" />
         <h1 className="mt-4 text-4xl font-extrabold text-leaf-800">
           DurianSense
         </h1>
         <p className="mt-3 text-xl leading-relaxed text-bark-700">
-          ผู้ช่วยตรวจความสุกทุเรียน
+          {t("landing.tagline")}
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg font-bold text-leaf-700">
           <span className="inline-flex items-center gap-1.5">
-            <Camera size={22} /> ถ่ายรูป
+            <Camera size={22} /> {t("landing.photo")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Volume2 size={22} /> เคาะฟังเสียง
+            <Volume2 size={22} /> {t("landing.knock")}
           </span>
-          <span className="text-bark-500">รู้ผลทันที</span>
+          <span className="text-bark-500">{t("landing.instant")}</span>
         </div>
 
         <h2 className="mb-4 mt-10 text-2xl font-extrabold text-bark-800">
-          คุณคือใคร?
+          {t("landing.whoAreYou")}
         </h2>
 
         <div className="w-full space-y-4">
@@ -41,10 +47,10 @@ export default function Landing() {
             </span>
             <span className="flex-1">
               <span className="block text-2xl font-extrabold text-leaf-800">
-                พ่อค้าแม่ค้าคนกลาง
+                {t("landing.middleman")}
               </span>
               <span className="mt-1 block text-lg text-bark-500">
-                รับซื้อ–ขายส่งทุเรียนจากสวน
+                {t("landing.middlemanDesc")}
               </span>
             </span>
             <ChevronRight className="shrink-0 text-leaf-400" size={28} />
@@ -60,10 +66,10 @@ export default function Landing() {
             </span>
             <span className="flex-1">
               <span className="block text-2xl font-extrabold text-bark-700">
-                ลูกค้าทั่วไป
+                {t("landing.consumer")}
               </span>
               <span className="mt-1 block text-lg text-bark-500">
-                อยากซื้อทุเรียนให้ได้ลูกที่ใช่
+                {t("landing.consumerDesc")}
               </span>
             </span>
             <ChevronRight className="shrink-0 text-husk-500" size={28} />
@@ -71,7 +77,7 @@ export default function Landing() {
         </div>
 
         <p className="mt-8 text-base text-bark-300">
-          เลือกบทบาทเพื่อเริ่มต้นใช้งาน
+          {t("landing.pickRole")}
         </p>
       </main>
     </PhoneShell>

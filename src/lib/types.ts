@@ -40,12 +40,7 @@ export interface AnalysisRecord {
   chat: ChatMessage[];
 }
 
-export const PLAN_INFO: Record<Plan, { label: string; limitText: string }> = {
-  trial: { label: "ทดลองใช้ฟรี", limitText: "วิเคราะห์ได้ 5 ลูก" },
-  month1: { label: "แพ็กเกจ 1 เดือน", limitText: "ไม่จำกัดจำนวน" },
-  month2: { label: "แพ็กเกจ 2 เดือน (โปรโมชั่น)", limitText: "ไม่จำกัดจำนวน" },
-  consumer: { label: "ผู้ใช้ทั่วไป (ฟรี)", limitText: "4 ลูกต่อสัปดาห์" },
-};
+// Plan display text now lives in the i18n `plans.*` keys (see src/i18n).
 
 export const TRIAL_LIMIT = 5;
 export const FREE_WEEKLY_LIMIT = 4;

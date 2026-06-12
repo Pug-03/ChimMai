@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 /** Large, high-contrast primary button — sized for older users. */
 export function BigButton({
@@ -44,12 +46,13 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 bg-leaf-600 px-3 py-3 text-white shadow-md">
       {backTo !== undefined && (
         <button
           type="button"
-          aria-label="ย้อนกลับ"
+          aria-label={t("ui.back")}
           onClick={() => (backTo === -1 ? navigate(-1) : navigate(backTo))}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 active:bg-white/35"
         >
@@ -62,7 +65,7 @@ export function PageHeader({
       <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold leading-[2.4rem]">
         {title}
       </h1>
-      {right}
+      <span className="shrink-0">{right ?? <LanguageSwitcher tone="dark" />}</span>
     </header>
   );
 }
@@ -91,13 +94,14 @@ export function Field({
   label: string;
   optional?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <label className="block">
       <span className="mb-1.5 block text-lg font-bold text-bark-700">
         {label}
         {optional && (
           <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
-            ไม่บังคับ
+            {t("ui.optional")}
           </span>
         )}
       </span>

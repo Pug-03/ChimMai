@@ -1,17 +1,24 @@
 import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-export const MIDDLEMAN_STEPS = ["ข้อมูลร้าน", "ยืนยันอีเมล", "แพ็กเกจ", "ชำระเงิน"];
-export const CONSUMER_STEPS = ["กรอกข้อมูล", "ยืนยันอีเมล"];
+export type StepperVariant = "consumer" | "middleman";
+
+const STEP_KEYS: Record<StepperVariant, string[]> = {
+  middleman: ["stepper.shop", "stepper.email", "stepper.package", "stepper.payment"],
+  consumer: ["stepper.fill", "stepper.email"],
+};
 
 /** Horizontal progress stepper so users always know where they are
  *  in a multi-step flow and how many steps remain. */
 export default function Stepper({
-  steps,
+  variant,
   current,
 }: {
-  steps: string[];
+  variant: StepperVariant;
   current: number;
 }) {
+  const { t } = useTranslation();
+  const steps = STEP_KEYS[variant].map((k) => t(k));
   return (
     <ol className="flex items-start bg-cream px-3 pb-2 pt-3">
       {steps.map((label, i) => {

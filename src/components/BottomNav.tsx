@@ -1,16 +1,18 @@
 import { NavLink } from "react-router-dom";
 import { ClipboardList, ScanSearch, User, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-const TABS: { to: string; label: string; Icon: LucideIcon; end: boolean }[] = [
-  { to: "/app", label: "วิเคราะห์", Icon: ScanSearch, end: true },
-  { to: "/app/history", label: "ประวัติ", Icon: ClipboardList, end: false },
-  { to: "/app/profile", label: "โปรไฟล์", Icon: User, end: false },
+const TABS: { to: string; labelKey: string; Icon: LucideIcon; end: boolean }[] = [
+  { to: "/app", labelKey: "nav.analyze", Icon: ScanSearch, end: true },
+  { to: "/app/history", labelKey: "nav.history", Icon: ClipboardList, end: false },
+  { to: "/app/profile", labelKey: "nav.profile", Icon: User, end: false },
 ];
 
 export default function BottomNav() {
+  const { t } = useTranslation();
   return (
     <nav className="sticky bottom-0 z-20 grid grid-cols-3 border-t-2 border-leaf-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
-      {TABS.map(({ to, label, Icon, end }) => (
+      {TABS.map(({ to, labelKey, Icon, end }) => (
         <NavLink
           key={to}
           to={to}
@@ -30,7 +32,7 @@ export default function BottomNav() {
               >
                 <Icon size={26} strokeWidth={isActive ? 2.5 : 2} />
               </span>
-              {label}
+              {t(labelKey)}
             </>
           )}
         </NavLink>

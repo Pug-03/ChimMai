@@ -1,19 +1,25 @@
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, MapPin, Star, Store, User } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
-import { FREE_WEEKLY_LIMIT, PLAN_INFO, TRIAL_LIMIT } from "../lib/types";
+import { FREE_WEEKLY_LIMIT, TRIAL_LIMIT } from "../lib/types";
 import { scansThisWeek } from "../lib/storage";
 
 export default function Profile() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { user, history, quota, logout } = useApp();
   if (!user) return null;
 
   const weekly = scansThisWeek(history);
-  const plan = PLAN_INFO[user.plan];
+  const planLabel = t(`plans.${user.plan}Label`);
+  const planLimit =
+    user.plan === "consumer"
+      ? t("plans.consumerLimit", { count: FREE_WEEKLY_LIMIT })
+      : t(`plans.${user.plan}Limit`);
 
   const limitTotal =
     user.plan === "trial"
@@ -25,14 +31,14 @@ export default function Profile() {
 
   return (
     <PhoneShell>
-      <PageHeader title="โปรไฟล์ของฉัน" icon={<User size={24} />} />
+      <PageHeader title={t("profile.title")} icon={<User size={24} />} />
       <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
         {/* Identity */}
         <Card className="flex items-center gap-4">
           {user.shopPhoto ? (
             <img
               src={user.shopPhoto}
-              alt="รูปหน้าร้าน"
+              alt={t("profile.shopAlt")}
               className="h-20 w-20 shrink-0 rounded-2xl border-2 border-leaf-300 object-cover"
             />
           ) : (
@@ -40,7 +46,7 @@ export default function Profile() {
           )}
           <div className="min-w-0">
             <div className="text-2xl font-extrabold">
-              คุณ{user.firstName} {user.lastName ?? ""}
+              {t("profile.name", { first: user.firstName, last: user.lastName ?? "" })}
             </div>
             {user.shopName && (
               <div className="flex items-center gap-1.5 text-lg text-bark-700">
@@ -53,23 +59,21 @@ export default function Profile() {
 
         {/* Plan */}
         <Card className="space-y-2">
-          <h2 className="text-xl font-extrabold">แพ็กเกจปัจจุบัน</h2>
+          <h2 className="text-xl font-extrabold">{t("profile.planTitle")}</h2>
           <div className="flex items-center justify-between rounded-2xl bg-leaf-50 px-4 py-3">
-            <span className="text-xl font-bold text-leaf-800">{plan.label}</span>
+            <span className="text-xl font-bold text-leaf-800">{planLabel}</span>
             <span className="rounded-full bg-leaf-600 px-3 py-1 text-base font-bold text-white">
-              {plan.limitText}
+              {planLimit}
             </span>
           </div>
           {(user.plan === "trial" || user.plan === "consumer") && (
             <BigButton
               variant="secondary"
               className="min-h-13 text-lg"
-              onClick={() =>
-                alert("โหมดทดลอง: ระบบอัปเกรดแพ็กเกจจะเปิดให้ใช้เร็ว ๆ นี้")
-              }
+              onClick={() => alert(t("profile.upgradeAlert"))}
             >
               <span className="inline-flex items-center justify-center gap-2">
-                <Star size={20} /> อัปเกรดแพ็กเกจ
+                <Star size={20} /> {t("profile.upgrade")}
               </span>
             </BigButton>
           )}
@@ -77,19 +81,19 @@ export default function Profile() {
 
         {/* Usage stats */}
         <Card className="space-y-3">
-          <h2 className="text-xl font-extrabold">สถิติการใช้งาน</h2>
+          <h2 className="text-xl font-extrabold">{t("profile.statsTitle")}</h2>
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-husk-100 p-4">
               <div className="text-4xl font-extrabold text-bark-800">
                 {history.length}
               </div>
-              <div className="text-lg text-bark-500">สแกนทั้งหมด</div>
+              <div className="text-lg text-bark-500">{t("profile.totalScans")}</div>
             </div>
             <div className="rounded-2xl bg-leaf-100 p-4">
               <div className="text-4xl font-extrabold text-leaf-800">
                 {weekly}
               </div>
-              <div className="text-lg text-bark-500">สัปดาห์นี้</div>
+              <div className="text-lg text-bark-500">{t("profile.thisWeek")}</div>
             </div>
           </div>
 
@@ -98,11 +102,14 @@ export default function Profile() {
               <div className="flex justify-between text-lg font-bold">
                 <span>
                   {user.plan === "trial"
-                    ? "โควต้าทดลองใช้"
-                    : "โควต้าสัปดาห์นี้"}
+                    ? t("profile.quotaTrialLabel")
+                    : t("profile.quotaWeeklyLabel")}
                 </span>
                 <span className={quota.blocked ? "text-red-600" : "text-leaf-700"}>
-                  {Math.min(limitUsed, limitTotal)}/{limitTotal} ลูก
+                  {t("profile.quotaCount", {
+                    used: Math.min(limitUsed, limitTotal),
+                    total: limitTotal,
+                  })}
                 </span>
               </div>
               <div className="h-5 overflow-hidden rounded-full bg-leaf-100">
@@ -119,16 +126,17 @@ export default function Profile() {
                 <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
                   <AlertTriangle size={20} className="shrink-0" />
                   {user.plan === "trial"
-                    ? "ใช้สิทธิ์ทดลองครบแล้ว อัปเกรดเพื่อวิเคราะห์ต่อ"
-                    : `ครบ ${FREE_WEEKLY_LIMIT} ลูกแล้ว เริ่มนับใหม่ทุกวันจันทร์`}
+                    ? t("profile.quotaBlockedTrial")
+                    : t("profile.quotaBlockedWeekly", { count: FREE_WEEKLY_LIMIT })}
                 </p>
               ) : (
                 <p className="text-lg text-bark-500">
-                  เหลืออีก{" "}
+                  {t("profile.remainingPre")}{" "}
                   <span className="font-extrabold text-leaf-700">
                     {quota.remaining}
                   </span>{" "}
-                  ลูก{user.plan === "consumer" ? " ในสัปดาห์นี้" : ""}
+                  {t("profile.remainingPost")}
+                  {user.plan === "consumer" ? t("profile.remainingWeek") : ""}
                 </p>
               )}
             </div>
@@ -138,12 +146,12 @@ export default function Profile() {
         {user.shopLocation && (
           <Card>
             <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <MapPin size={22} /> ที่ตั้งร้าน
+              <MapPin size={22} /> {t("profile.shopLocationTitle")}
             </h2>
             <p className="mt-1 text-lg text-bark-700">{user.shopLocation}</p>
             {user.commercialRegNo && (
               <p className="mt-1 text-base text-bark-300">
-                ทะเบียนพาณิชย์: {user.commercialRegNo}
+                {t("profile.commercialReg", { no: user.commercialRegNo })}
               </p>
             )}
           </Card>
@@ -153,13 +161,13 @@ export default function Profile() {
           variant="danger"
           className="min-h-14 text-lg"
           onClick={() => {
-            if (confirm("ออกจากระบบและล้างข้อมูลทดลองทั้งหมด?")) {
+            if (confirm(t("profile.logoutConfirm"))) {
               logout();
               navigate("/", { replace: true });
             }
           }}
         >
-          ออกจากระบบ
+          {t("profile.logout")}
         </BigButton>
       </main>
       <BottomNav />

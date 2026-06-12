@@ -1,29 +1,32 @@
 import { Link } from "react-router-dom";
 import { ChevronRight, ClipboardList } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
 import { ripenessDotClass } from "../lib/mockAi";
+import { dateLocale } from "../i18n";
 
 export default function History() {
+  const { t, i18n } = useTranslation();
   const { history } = useApp();
 
   return (
     <PhoneShell>
-      <PageHeader title="ประวัติการวิเคราะห์" icon={<ClipboardList size={24} />} />
+      <PageHeader title={t("history.title")} icon={<ClipboardList size={24} />} />
       <main className="flex-1 space-y-3 px-4 pb-28 pt-4">
         {history.length === 0 ? (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <Mascot size={130} mood="thinking" />
             <p className="text-xl font-bold text-bark-500">
-              ยังไม่มีประวัติเลยครับ
+              {t("history.empty")}
             </p>
             <Link
               to="/app"
               className="rounded-2xl bg-leaf-600 px-6 py-4 text-xl font-bold text-white shadow-md active:bg-leaf-700"
             >
-              ไปวิเคราะห์ลูกแรกกัน
+              {t("history.goAnalyze")}
             </Link>
           </div>
         ) : (
@@ -36,7 +39,7 @@ export default function History() {
               {r.photos.body ? (
                 <img
                   src={r.photos.body}
-                  alt="รูปทุเรียน"
+                  alt={t("history.durianAlt")}
                   className="h-20 w-20 shrink-0 rounded-2xl border-2 border-leaf-200 object-cover"
                 />
               ) : (
@@ -54,10 +57,10 @@ export default function History() {
                   {r.result.ripenessLabel}
                 </div>
                 <div className="text-lg text-bark-700">
-                  ความสุก {r.result.ripenessPercent}%
+                  {t("history.ripeness", { percent: r.result.ripenessPercent })}
                 </div>
                 <div className="text-base text-bark-300">
-                  {new Date(r.createdAt).toLocaleString("th-TH", {
+                  {new Date(r.createdAt).toLocaleString(dateLocale(i18n.language), {
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}

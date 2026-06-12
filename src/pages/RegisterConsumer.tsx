@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
-import Stepper, { CONSUMER_STEPS } from "../components/Stepper";
+import Stepper from "../components/Stepper";
 import EmailVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
 import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 export default function RegisterConsumer() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { setUser } = useApp();
   const [step, setStep] = useState<"form" | "verify">("form");
   const [nickname, setNickname] = useState("");
@@ -17,11 +19,11 @@ export default function RegisterConsumer() {
 
   function submitForm() {
     if (!nickname.trim()) {
-      setError("กรุณากรอกชื่อเล่นครับ");
+      setError(t("registerConsumer.errNickname"));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("กรุณากรอกอีเมลให้ถูกต้องครับ");
+      setError(t("registerConsumer.errEmail"));
       return;
     }
     setError("");
@@ -42,11 +44,11 @@ export default function RegisterConsumer() {
   return (
     <PhoneShell>
       <PageHeader
-        title="สมัครสำหรับลูกค้า"
+        title={t("registerConsumer.title")}
         icon={<ShoppingCart size={24} />}
         backTo={step === "form" ? "/" : undefined}
       />
-      <Stepper steps={CONSUMER_STEPS} current={step === "form" ? 0 : 1} />
+      <Stepper variant="consumer" current={step === "form" ? 0 : 1} />
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
@@ -56,27 +58,27 @@ export default function RegisterConsumer() {
               onClick={() => setStep("form")}
               className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 text-lg font-bold text-bark-500 underline"
             >
-              <ArrowLeft size={20} /> แก้ไขข้อมูล
+              <ArrowLeft size={20} /> {t("registerConsumer.editInfo")}
             </button>
           </>
         ) : (
           <Card className="space-y-4">
             <p className="text-lg text-bark-500">
-              สมัครง่ายๆ แค่ 2 ช่อง ใช้ฟรี {FREE_WEEKLY_LIMIT} ลูกต่อสัปดาห์
+              {t("registerConsumer.intro", { count: FREE_WEEKLY_LIMIT })}
             </p>
             <Field
-              label="ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)"
+              label={t("registerConsumer.nicknameLabel")}
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              placeholder="ป้าแดง"
+              placeholder={t("registerConsumer.nicknamePlaceholder")}
             />
             <Field
-              label="อีเมล"
+              label={t("registerConsumer.emailLabel")}
               type="email"
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="DurianSense@email.com"
+              placeholder={t("registerConsumer.emailPlaceholder")}
             />
             {error && (
               <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
@@ -85,7 +87,7 @@ export default function RegisterConsumer() {
             )}
             <BigButton onClick={submitForm}>
               <span className="inline-flex items-center justify-center gap-2">
-                ถัดไป: ยืนยันอีเมล <ArrowRight size={22} />
+                {t("registerConsumer.next")} <ArrowRight size={22} />
               </span>
             </BigButton>
           </Card>

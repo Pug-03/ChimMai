@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Clock, Gauge, Lightbulb, ScanSearch, Send, Volume2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
 import { followUpReply, ripenessDotClass } from "../lib/mockAi";
+import { dateLocale } from "../i18n";
 
 export default function AnalysisChat() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const { history, updateRecord } = useApp();
   const record = history.find((r) => r.id === id);
   const [input, setInput] = useState("");
@@ -22,11 +25,11 @@ export default function AnalysisChat() {
   if (!record) {
     return (
       <PhoneShell>
-        <PageHeader title="ไม่พบข้อมูล" backTo="/app/history" />
+        <PageHeader title={t("analysisChat.notFoundTitle")} backTo="/app/history" />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           <Mascot size={120} mood="thinking" />
-          <p className="text-xl text-bark-500">ไม่พบผลวิเคราะห์นี้ครับ</p>
-          <BigButton onClick={() => navigate("/app")}>กลับหน้าหลัก</BigButton>
+          <p className="text-xl text-bark-500">{t("analysisChat.notFound")}</p>
+          <BigButton onClick={() => navigate("/app")}>{t("analysisChat.backHome")}</BigButton>
         </main>
       </PhoneShell>
     );
@@ -57,20 +60,24 @@ export default function AnalysisChat() {
     }, 1400);
   }
 
-  const QUICK_QUESTIONS = ["ขายราคาเท่าไหร่ดี?", "เก็บได้กี่วัน?", "ทำเมนูอะไรดี?"];
+  const QUICK_QUESTIONS = [
+    t("analysisChat.quick1"),
+    t("analysisChat.quick2"),
+    t("analysisChat.quick3"),
+  ];
   const { result } = record;
 
   const facts: { Icon: typeof Gauge; label: string; value: string }[] = [
-    { Icon: Gauge, label: "ระดับความสุก", value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
-    { Icon: Volume2, label: "เสียงเคาะ", value: result.knockNote },
-    { Icon: Clock, label: "ช่วงเวลาทาน", value: result.daysToEat },
-    { Icon: Lightbulb, label: "คำแนะนำ", value: result.suggestion },
+    { Icon: Gauge, label: t("analysisChat.factRipeness"), value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
+    { Icon: Volume2, label: t("analysisChat.factKnock"), value: result.knockNote },
+    { Icon: Clock, label: t("analysisChat.factTiming"), value: result.daysToEat },
+    { Icon: Lightbulb, label: t("analysisChat.factAdvice"), value: result.suggestion },
   ];
 
   return (
     <PhoneShell>
       <PageHeader
-        title="ผลวิเคราะห์ + ถาม AI"
+        title={t("analysisChat.title")}
         icon={<ScanSearch size={24} />}
         backTo={-1}
       />
@@ -84,7 +91,7 @@ export default function AnalysisChat() {
               <img
                 key={i}
                 src={src}
-                alt={["ขั้ว", "กลางลูก", "ก้น"][i]}
+                alt={[t("analysisChat.altStem"), t("analysisChat.altBody"), t("analysisChat.altBottom")][i]}
                 className="h-14 w-14 rounded-xl border-2 border-white object-cover shadow"
               />
             ))}
@@ -101,7 +108,7 @@ export default function AnalysisChat() {
             </span>
           </div>
           <div className="truncate text-base text-bark-500">
-            {new Date(record.createdAt).toLocaleString("th-TH", {
+            {new Date(record.createdAt).toLocaleString(dateLocale(i18n.language), {
               dateStyle: "medium",
               timeStyle: "short",
             })}
@@ -118,7 +125,7 @@ export default function AnalysisChat() {
       <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {/* Structured result card */}
         <Card className="space-y-3 p-4">
-          <h2 className="text-lg font-extrabold text-leaf-800">ผลวิเคราะห์</h2>
+          <h2 className="text-lg font-extrabold text-leaf-800">{t("analysisChat.resultTitle")}</h2>
           {facts.map(({ Icon, label, value }) => (
             <div key={label} className="flex gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
@@ -180,15 +187,15 @@ export default function AnalysisChat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
-            placeholder="ถามต่อได้เลย เช่น ขายราคาเท่าไหร่ดี"
-            aria-label="พิมพ์คำถามถึง AI"
+            placeholder={t("analysisChat.inputPlaceholder")}
+            aria-label={t("analysisChat.inputLabel")}
             className="min-h-14 flex-1 rounded-2xl border-2 border-leaf-200 px-4 text-lg outline-none focus:border-leaf-500"
           />
           <button
             type="button"
             onClick={send}
             disabled={!input.trim() || aiTyping}
-            aria-label="ส่งคำถาม"
+            aria-label={t("analysisChat.send")}
             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-600 text-white shadow-md active:bg-leaf-700 disabled:bg-leaf-200"
           >
             <Send size={24} />

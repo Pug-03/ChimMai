@@ -1,38 +1,39 @@
 import { Navigate, useNavigate } from "react-router-dom";
 import { Calendar, Flame, Gift, Package, Star, type LucideIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
-import Stepper, { MIDDLEMAN_STEPS } from "../components/Stepper";
+import Stepper from "../components/Stepper";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
 import type { Plan } from "../lib/types";
 
 const PACKAGES: {
   plan: Plan;
-  title: string;
-  price: string;
-  detail: string;
+  titleKey: string;
+  priceKey: string;
+  detailKey: string;
   Icon: LucideIcon;
   highlight?: boolean;
 }[] = [
   {
     plan: "trial",
-    title: "ทดลองใช้ฟรี",
-    price: "ทดลองใช้ฟรี",
-    detail: "วิเคราะห์ทุเรียนได้ 5 ลูก",
+    titleKey: "packages.trialTitle",
+    priceKey: "packages.trialPrice",
+    detailKey: "packages.trialDetail",
     Icon: Gift,
   },
   {
     plan: "month1",
-    title: "แพ็กเกจ 1 เดือน",
-    price: "299 บาท",
-    detail: "วิเคราะห์ไม่จำกัด 30 วัน",
+    titleKey: "packages.month1Title",
+    priceKey: "packages.month1Price",
+    detailKey: "packages.month1Detail",
     Icon: Calendar,
   },
   {
     plan: "month2",
-    title: "แพ็กเกจ 2 เดือน",
-    price: "499 บาท",
-    detail: "วิเคราะห์ไม่จำกัด 60 วัน • เฉลี่ยเดือนละ 250 บาท",
+    titleKey: "packages.month2Title",
+    priceKey: "packages.month2Price",
+    detailKey: "packages.month2Detail",
     Icon: Star,
     highlight: true,
   },
@@ -40,6 +41,7 @@ const PACKAGES: {
 
 export default function PackageSelect() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { setUser } = useApp();
   const draft = loadDraft();
 
@@ -74,11 +76,11 @@ export default function PackageSelect() {
 
   return (
     <PhoneShell>
-      <PageHeader title="เลือกแพ็กเกจ" icon={<Package size={24} />} backTo={-1} />
-      <Stepper steps={MIDDLEMAN_STEPS} current={2} />
+      <PageHeader title={t("packages.title")} icon={<Package size={24} />} backTo={-1} />
+      <Stepper variant="middleman" current={2} />
       <main className="flex-1 space-y-4 px-4 py-5">
         <p className="text-center text-xl font-bold text-bark-700">
-          สวัสดีคุณ{draft.firstName} เลือกแพ็กเกจที่ใช่สำหรับร้านของคุณ
+          {t("packages.greeting", { name: draft.firstName })}
         </p>
         {PACKAGES.map((p) => (
           <button
@@ -91,7 +93,7 @@ export default function PackageSelect() {
           >
             {p.highlight && (
               <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
-                <Flame size={18} /> โปรโมชั่นคุ้มสุด!
+                <Flame size={18} /> {t("packages.promo")}
               </span>
             )}
             <div className="flex items-center gap-4">
@@ -104,9 +106,9 @@ export default function PackageSelect() {
               </span>
               <div className="flex-1">
                 <div className="text-2xl font-extrabold text-bark-800">
-                  {p.title}
+                  {t(p.titleKey)}
                 </div>
-                <div className="mt-0.5 text-lg text-bark-500">{p.detail}</div>
+                <div className="mt-0.5 text-lg text-bark-500">{t(p.detailKey)}</div>
               </div>
             </div>
             <div
@@ -116,7 +118,7 @@ export default function PackageSelect() {
                   : "bg-leaf-600 text-white"
               }`}
             >
-              {p.price}
+              {t(p.priceKey)}
             </div>
           </button>
         ))}

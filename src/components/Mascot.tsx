@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import durianMascot from "../assets/durian-mascot.png";
 
 interface MascotProps {
@@ -10,10 +11,11 @@ interface MascotProps {
 
 /** App mascot — a cute cartoon durian illustration (transparent PNG). */
 export default function Mascot({ size = 160, className = "" }: MascotProps) {
+  const { t } = useTranslation();
   return (
     <img
       src={durianMascot}
-      alt="น้องทุเรียน มาสคอตของแอป"
+      alt={t("mascot.alt")}
       width={size}
       style={{ width: size, height: "auto" }}
       className={`block max-w-none select-none ${className}`}
