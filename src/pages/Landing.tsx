@@ -12,9 +12,6 @@ export default function Landing() {
   return (
     <PhoneShell>
       <main className="flex flex-1 flex-col items-center px-5 pb-8 pt-6 text-center">
-        <div className="flex w-full justify-end">
-          <LanguageSwitcher />
-        </div>
         <Mascot size={280} className="animate-bob" />
         <h1 className="mt-4 text-4xl font-extrabold text-leaf-800">
           DurianSense
@@ -79,6 +76,9 @@ export default function Landing() {
         <p className="mt-8 text-base text-bark-300">
           {t("landing.pickRole")}
         </p>
+        <div className="mt-6 flex justify-center opacity-60 hover:opacity-100 transition-opacity duration-200">
+          <LanguageSwitcher />
+        </div>
       </main>
     </PhoneShell>
   );
