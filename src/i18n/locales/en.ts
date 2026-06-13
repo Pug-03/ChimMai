@@ -23,7 +23,7 @@ const en: Resources = {
     knock: "Tap & listen",
     instant: "Instant result",
     whoAreYou: "Who are you?",
-    middleman: "Trader / wholesaler",
+    middleman: "Trader/wholesaler",
     middlemanDesc: "Buy and wholesale durian from orchards",
     consumer: "General customer",
     consumerDesc: "Want to pick the perfect durian",
