@@ -28,23 +28,23 @@ export default function Stepper({
           <li key={label} className="flex flex-1 flex-col items-center gap-1">
             <div className="flex w-full items-center">
               <span
-                className={`h-1.5 flex-1 rounded-full ${
+                className={`h-1.5 flex-1 ${
                   i === 0 ? "opacity-0" : done || active ? "bg-leaf-500" : "bg-leaf-100"
                 }`}
               />
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-extrabold ${
+                className={`mx-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-extrabold ${
                   done
                     ? "bg-leaf-600 text-white"
                     : active
-                      ? "bg-leaf-600 text-white ring-4 ring-leaf-200"
+                      ? "bg-leaf-600 text-white ring-2 ring-leaf-400 ring-offset-2"
                       : "bg-leaf-100 text-bark-300"
                 }`}
               >
                 {done ? <Check size={18} strokeWidth={3} /> : i + 1}
               </span>
               <span
-                className={`h-1.5 flex-1 rounded-full ${
+                className={`h-1.5 flex-1 ${
                   i === steps.length - 1
                     ? "opacity-0"
                     : done
