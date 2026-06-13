@@ -16,7 +16,6 @@ import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import DurianGuide from "../components/DurianGuide";
 import CameraCapture from "../components/CameraCapture";
-import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
@@ -179,7 +178,6 @@ export default function Analyze() {
             {t("analyze.remaining", { count: quota.remaining })}
           </span>
         )}
-        <LanguageSwitcher tone="dark" />
       </header>
 
       <main className="flex-1 space-y-4 px-4 pb-28 pt-4">

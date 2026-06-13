@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { AlertTriangle, MapPin, Star, Store, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import BottomNav from "../components/BottomNav";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
@@ -31,7 +32,7 @@ export default function Profile() {
 
   return (
     <PhoneShell>
-      <PageHeader title={t("profile.title")} icon={<User size={24} />} />
+      <PageHeader title={t("profile.title")} icon={<User size={24} />} right={<LanguageSwitcher tone="dark" />} />
       <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
         {/* Identity */}
         <Card className="flex items-center gap-4">

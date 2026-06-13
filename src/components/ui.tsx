@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 /** Large, high-contrast primary button — sized for older users. */
 export function BigButton({
@@ -65,7 +64,7 @@ export function PageHeader({
       <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold leading-[2.4rem]">
         {title}
       </h1>
-      <span className="shrink-0">{right ?? <LanguageSwitcher tone="dark" />}</span>
+      {right && <span className="shrink-0">{right}</span>}
     </header>
   );
 }
