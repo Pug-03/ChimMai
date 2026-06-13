@@ -55,6 +55,9 @@ export default function Profile() {
               </div>
             )}
             <div className="truncate text-base text-bark-300">{user.phone}</div>
+            {user.email && (
+              <div className="truncate text-base text-bark-300">{user.email}</div>
+            )}
           </div>
         </Card>
 

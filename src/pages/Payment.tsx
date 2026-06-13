@@ -35,6 +35,8 @@ export default function Payment() {
   const draft = loadDraft();
   const [step, setStep] = useState<Step>("bank");
   const [bank, setBank] = useState<(typeof BANKS)[number] | null>(null);
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [cardNo, setCardNo] = useState("");
   const [cardName, setCardName] = useState("");
   const [cardExp, setCardExp] = useState("");
@@ -62,6 +64,7 @@ export default function Payment() {
       lastName: d.lastName,
       shopName: d.shopName,
       phone: d.phone,
+      email: email.trim(),
       shopPhoto: d.shopPhoto,
       shopLocation: d.shopLocation,
       commercialRegNo: d.commercialRegNo,
@@ -108,6 +111,20 @@ export default function Payment() {
 
         {step === "bank" && (
           <Card className="space-y-4">
+            <Field
+              label={t("payment.emailLabel")}
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setEmailError(""); }}
+              placeholder={t("payment.emailPlaceholder")}
+            />
+            {emailError && (
+              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+                <AlertTriangle size={20} className="shrink-0" /> {emailError}
+              </p>
+            )}
+            <p className="text-sm text-bark-500">{t("payment.emailHint")}</p>
             <h2 className="text-2xl font-extrabold">{t("payment.step1")}</h2>
             <div className="grid grid-cols-2 gap-3">
               {BANKS.map((b) => (
@@ -115,6 +132,11 @@ export default function Payment() {
                   key={b.id}
                   type="button"
                   onClick={() => {
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                      setEmailError(t("payment.errEmail"));
+                      return;
+                    }
+                    setEmailError("");
                     setBank(b);
                     setStep("method");
                   }}
@@ -308,6 +330,9 @@ export default function Payment() {
             </p>
             <p className="text-lg text-bark-500">
               {t("payment.welcome", { name: draft.firstName })}
+            </p>
+            <p className="text-base text-bark-400">
+              {t("payment.emailReceipt", { email: email.trim() })}
             </p>
             <BigButton onClick={enterApp}>{t("payment.startAnalyze")}</BigButton>
           </Card>
