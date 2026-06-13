@@ -6,7 +6,7 @@ export interface RegistrationDraft {
   firstName: string;
   lastName: string;
   shopName: string;
-  email: string;
+  phone: string;
   shopPhoto?: string;
   shopLocation?: string;
   commercialRegNo?: string;

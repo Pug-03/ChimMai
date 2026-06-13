@@ -61,7 +61,7 @@ export default function Payment() {
       firstName: d.firstName,
       lastName: d.lastName,
       shopName: d.shopName,
-      email: d.email,
+      phone: d.phone,
       shopPhoto: d.shopPhoto,
       shopLocation: d.shopLocation,
       commercialRegNo: d.commercialRegNo,

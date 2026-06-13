@@ -12,7 +12,7 @@ const th = {
 
   stepper: {
     shop: "ข้อมูลร้าน",
-    email: "ยืนยันอีเมล",
+    email: "ยืนยันเบอร์โทร",
     package: "แพ็กเกจ",
     payment: "ชำระเงิน",
     fill: "กรอกข้อมูล",
@@ -34,21 +34,21 @@ const th = {
   registerConsumer: {
     title: "สมัครสำหรับลูกค้า",
     errNickname: "กรุณากรอกชื่อเล่นครับ",
-    errEmail: "กรุณากรอกอีเมลให้ถูกต้องครับ",
+    errPhone: "กรุณากรอกเบอร์โทรให้ถูกต้องครับ",
     editInfo: "แก้ไขข้อมูล",
     intro: "สมัครง่ายๆ แค่ 2 ช่อง ใช้ฟรี {{count}} ลูกต่อสัปดาห์",
     nicknameLabel: "ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)",
     nicknamePlaceholder: "ป้าแดง",
-    emailLabel: "อีเมล",
-    emailPlaceholder: "DurianSense@email.com",
-    next: "ถัดไป: ยืนยันอีเมล",
+    phoneLabel: "เบอร์โทรศัพท์",
+    phonePlaceholder: "081-234-5678",
+    next: "ถัดไป: ยืนยันเบอร์โทร",
   },
 
   registerMiddleman: {
     title: "สมัครสำหรับพ่อค้าคนกลาง",
     errName: "กรุณากรอกชื่อและนามสกุลครับ",
     errShop: "กรุณากรอกชื่อร้านครับ",
-    errEmail: "กรุณากรอกอีเมลให้ถูกต้องครับ",
+    errPhone: "กรุณากรอกเบอร์โทรให้ถูกต้องครับ",
     editInfo: "แก้ไขข้อมูล",
     intro: "กรอกข้อมูลร้านของคุณ ใช้เวลาไม่ถึง 2 นาที",
     firstName: "ชื่อ",
@@ -57,8 +57,8 @@ const th = {
     lastNamePlaceholder: "ใจดี",
     shopName: "ชื่อร้าน",
     shopNamePlaceholder: "ร้านทุเรียนลุงสมชาย",
-    email: "อีเมล",
-    emailPlaceholder: "DurianSense@email.com",
+    phone: "เบอร์โทรศัพท์",
+    phonePlaceholder: "081-234-5678",
     shopPhoto: "รูปหน้าร้าน",
     shopPhotoHint: "ถ้าไม่มีหน้าร้าน ไม่ต้องอัปโหลดก็ได้ครับ",
     shopPhotoAlt: "รูปหน้าร้านของคุณ",
@@ -69,11 +69,11 @@ const th = {
     shopLocationPlaceholder: "ตลาดไท จ.ปทุมธานี",
     commercialReg: "เลขทะเบียนพาณิชย์",
     commercialRegPlaceholder: "0123456789012",
-    next: "ถัดไป : ยืนยันอีเมล",
+    next: "ถัดไป : ยืนยันเบอร์โทร",
   },
 
-  emailVerify: {
-    title: "ยืนยันอีเมลของคุณ",
+  phoneVerify: {
+    title: "ยืนยันเบอร์โทรของคุณ",
     sentTo: "เราส่งรหัส 6 หลักไปที่",
     boxLabel: "รหัสหลักที่ {{n}}",
     err: "กรุณากรอกรหัส 6 หลักครับ",

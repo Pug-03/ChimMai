@@ -11,7 +11,7 @@ const en: Resources = {
 
   stepper: {
     shop: "Shop info",
-    email: "Verify email",
+    email: "Verify phone",
     package: "Package",
     payment: "Payment",
     fill: "Your info",
@@ -33,21 +33,21 @@ const en: Resources = {
   registerConsumer: {
     title: "Sign up as a customer",
     errNickname: "Please enter a nickname.",
-    errEmail: "Please enter a valid email.",
+    errPhone: "Please enter a valid phone number.",
     editInfo: "Edit info",
     intro: "Sign up in just 2 fields — {{count}} free durians per week.",
     nicknameLabel: "Nickname (what should the app call you?)",
     nicknamePlaceholder: "Aunt Daeng",
-    emailLabel: "Email",
-    emailPlaceholder: "DurianSense@email.com",
-    next: "Next: verify email",
+    phoneLabel: "Phone number",
+    phonePlaceholder: "081-234-5678",
+    next: "Next: verify phone",
   },
 
   registerMiddleman: {
     title: "Sign up as a trader",
     errName: "Please enter your first and last name.",
     errShop: "Please enter your shop name.",
-    errEmail: "Please enter a valid email.",
+    errPhone: "Please enter a valid phone number.",
     editInfo: "Edit info",
     intro: "Fill in your shop details — takes less than 2 minutes.",
     firstName: "First name",
@@ -56,8 +56,8 @@ const en: Resources = {
     lastNamePlaceholder: "Jaidee",
     shopName: "Shop name",
     shopNamePlaceholder: "Uncle Somchai's Durian Shop",
-    email: "Email",
-    emailPlaceholder: "DurianSense@email.com",
+    phone: "Phone number",
+    phonePlaceholder: "081-234-5678",
     shopPhoto: "Storefront photo",
     shopPhotoHint: "No storefront? You don't have to upload one.",
     shopPhotoAlt: "Your storefront photo",
@@ -68,11 +68,11 @@ const en: Resources = {
     shopLocationPlaceholder: "Talaad Thai, Pathum Thani",
     commercialReg: "Commercial registration no.",
     commercialRegPlaceholder: "0123456789012",
-    next: "Next: verify email",
+    next: "Next: verify phone",
   },
 
-  emailVerify: {
-    title: "Verify your email",
+  phoneVerify: {
+    title: "Verify your phone",
     sentTo: "We sent a 6-digit code to",
     boxLabel: "Code digit {{n}}",
     err: "Please enter the 6-digit code.",

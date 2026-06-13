@@ -11,7 +11,7 @@ const zh: Resources = {
 
   stepper: {
     shop: "店铺信息",
-    email: "验证邮箱",
+    email: "验证手机号",
     package: "套餐",
     payment: "付款",
     fill: "填写信息",
@@ -33,21 +33,21 @@ const zh: Resources = {
   registerConsumer: {
     title: "注册为顾客",
     errNickname: "请输入昵称。",
-    errEmail: "请输入正确的邮箱。",
+    errPhone: "请输入正确的手机号码。",
     editInfo: "修改信息",
     intro: "只需 2 项即可注册——每周免费 {{count}} 颗榴莲。",
     nicknameLabel: "昵称（希望应用怎么称呼您？）",
     nicknamePlaceholder: "红阿姨",
-    emailLabel: "邮箱",
-    emailPlaceholder: "DurianSense@email.com",
-    next: "下一步：验证邮箱",
+    phoneLabel: "手机号码",
+    phonePlaceholder: "081-234-5678",
+    next: "下一步：验证手机号",
   },
 
   registerMiddleman: {
     title: "注册为中间商",
     errName: "请输入姓和名。",
     errShop: "请输入店铺名称。",
-    errEmail: "请输入正确的邮箱。",
+    errPhone: "请输入正确的手机号码。",
     editInfo: "修改信息",
     intro: "填写您的店铺信息——不到 2 分钟。",
     firstName: "名字",
@@ -56,8 +56,8 @@ const zh: Resources = {
     lastNamePlaceholder: "猜迪",
     shopName: "店铺名称",
     shopNamePlaceholder: "宋猜大叔榴莲店",
-    email: "邮箱",
-    emailPlaceholder: "DurianSense@email.com",
+    phone: "手机号码",
+    phonePlaceholder: "081-234-5678",
     shopPhoto: "店面照片",
     shopPhotoHint: "没有实体店？可以不上传。",
     shopPhotoAlt: "您的店面照片",
@@ -68,11 +68,11 @@ const zh: Resources = {
     shopLocationPlaceholder: "泰国市场，巴吞他尼府",
     commercialReg: "商业登记号",
     commercialRegPlaceholder: "0123456789012",
-    next: "下一步：验证邮箱",
+    next: "下一步：验证手机号",
   },
 
-  emailVerify: {
-    title: "验证您的邮箱",
+  phoneVerify: {
+    title: "验证您的手机号",
     sentTo: "我们已将 6 位验证码发送至",
     boxLabel: "第 {{n}} 位验证码",
     err: "请输入 6 位验证码。",

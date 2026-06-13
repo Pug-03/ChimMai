@@ -8,7 +8,7 @@ export interface User {
   firstName: string;
   lastName?: string;
   shopName?: string;
-  email: string;
+  phone: string;
   shopPhoto?: string; // data URL
   shopLocation?: string;
   commercialRegNo?: string;

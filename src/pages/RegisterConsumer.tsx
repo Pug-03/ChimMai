@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import Stepper from "../components/Stepper";
-import EmailVerify from "../components/EmailVerify";
+import PhoneVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
 import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
@@ -14,7 +14,7 @@ export default function RegisterConsumer() {
   const { setUser } = useApp();
   const [step, setStep] = useState<"form" | "verify">("form");
   const [nickname, setNickname] = useState("");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
 
   function submitForm() {
@@ -22,8 +22,8 @@ export default function RegisterConsumer() {
       setError(t("registerConsumer.errNickname"));
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError(t("registerConsumer.errEmail"));
+    if (!/^\d{9,10}$/.test(phone.replace(/\D/g, ""))) {
+      setError(t("registerConsumer.errPhone"));
       return;
     }
     setError("");
@@ -34,7 +34,7 @@ export default function RegisterConsumer() {
     setUser({
       role: "consumer",
       firstName: nickname.trim(),
-      email: email.trim(),
+      phone: phone.trim(),
       plan: "consumer",
       createdAt: Date.now(),
     });
@@ -52,7 +52,7 @@ export default function RegisterConsumer() {
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
-            <EmailVerify email={email} onVerified={onVerified} />
+            <PhoneVerify phone={phone} onVerified={onVerified} />
             <button
               type="button"
               onClick={() => setStep("form")}
@@ -73,12 +73,12 @@ export default function RegisterConsumer() {
               placeholder={t("registerConsumer.nicknamePlaceholder")}
             />
             <Field
-              label={t("registerConsumer.emailLabel")}
-              type="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("registerConsumer.emailPlaceholder")}
+              label={t("registerConsumer.phoneLabel")}
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder={t("registerConsumer.phonePlaceholder")}
             />
             {error && (
               <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">

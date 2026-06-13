@@ -11,7 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
 import Stepper from "../components/Stepper";
-import EmailVerify from "../components/EmailVerify";
+import PhoneVerify from "../components/EmailVerify";
 import { fileToThumbnail } from "../lib/storage";
 import { saveDraft } from "../lib/draft";
 
@@ -22,7 +22,7 @@ export default function RegisterMiddleman() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [shopName, setShopName] = useState("");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [shopPhoto, setShopPhoto] = useState<string | undefined>();
   const [shopLocation, setShopLocation] = useState("");
   const [commercialRegNo, setCommercialRegNo] = useState("");
@@ -47,8 +47,8 @@ export default function RegisterMiddleman() {
       setError(t("registerMiddleman.errShop"));
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError(t("registerMiddleman.errEmail"));
+    if (!/^\d{9,10}$/.test(phone.replace(/\D/g, ""))) {
+      setError(t("registerMiddleman.errPhone"));
       return;
     }
     setError("");
@@ -60,7 +60,7 @@ export default function RegisterMiddleman() {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       shopName: shopName.trim(),
-      email: email.trim(),
+      phone: phone.trim(),
       shopPhoto,
       shopLocation: shopLocation.trim() || undefined,
       commercialRegNo: commercialRegNo.trim() || undefined,
@@ -79,7 +79,7 @@ export default function RegisterMiddleman() {
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
-            <EmailVerify email={email} onVerified={onVerified} />
+            <PhoneVerify phone={phone} onVerified={onVerified} />
             <button
               type="button"
               onClick={() => setStep("form")}
@@ -114,12 +114,12 @@ export default function RegisterMiddleman() {
               placeholder={t("registerMiddleman.shopNamePlaceholder")}
             />
             <Field
-              label={t("registerMiddleman.email")}
-              type="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t("registerMiddleman.emailPlaceholder")}
+              label={t("registerMiddleman.phone")}
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder={t("registerMiddleman.phonePlaceholder")}
             />
 
             {/* Shop photo upload with preview */}

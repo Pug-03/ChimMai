@@ -54,7 +54,7 @@ export default function Profile() {
                 <Store size={18} className="shrink-0" /> {user.shopName}
               </div>
             )}
-            <div className="truncate text-base text-bark-300">{user.email}</div>
+            <div className="truncate text-base text-bark-300">{user.phone}</div>
           </div>
         </Card>
 
