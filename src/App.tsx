@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppProvider, useApp } from "./context/AppContext";
 import { ToastProvider } from "./context/ToastContext";
 import Landing from "./pages/Landing";
+import Login from "./pages/Login";
 import RegisterMiddleman from "./pages/RegisterMiddleman";
 import RegisterConsumer from "./pages/RegisterConsumer";
 import PackageSelect from "./pages/PackageSelect";
@@ -31,6 +32,7 @@ export default function App() {
           <Routes>
           <Route element={<RequireGuest />}>
             <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
             <Route path="/register/middleman" element={<RegisterMiddleman />} />
             <Route path="/register/middleman/package" element={<PackageSelect />} />
             <Route path="/register/middleman/payment" element={<Payment />} />

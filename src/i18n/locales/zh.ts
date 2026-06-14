@@ -43,6 +43,21 @@ const zh: Resources = {
     consumer: "普通顾客",
     consumerDesc: "想挑到心仪的那一颗榴莲",
     pickRole: "请选择身份开始使用",
+    haveAccount: "已经有账号了？",
+    login: "登录",
+  },
+
+  login: {
+    title: "登录",
+    intro: "输入您注册时使用的手机号码即可登录。",
+    phoneLabel: "手机号码",
+    phonePlaceholder: "0XX-XXX-XXXX",
+    errPhone: "请输入正确的手机号码。",
+    errNoAccount: "未找到该号码的账号，请先注册。",
+    next: "下一步：验证手机",
+    editPhone: "修改手机号码",
+    noAccount: "还没有账号？",
+    signUp: "注册",
   },
 
   registerConsumer: {

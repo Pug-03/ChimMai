@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Camera, ChevronRight, ShoppingCart, Store, Volume2 } from "lucide-react";
+import { Camera, ChevronRight, LogIn, ShoppingCart, Store, Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Mascot from "../components/Mascot";
 import { PhoneShell } from "../components/ui";
@@ -76,6 +76,17 @@ export default function Landing() {
         <p className="mt-8 text-base text-bark-300">
           {t("landing.pickRole")}
         </p>
+
+        <div className="mt-6 w-full border-t border-husk-200 pt-5">
+          <p className="text-lg text-bark-500">{t("landing.haveAccount")}</p>
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-3 border-leaf-500 bg-white px-6 py-2.5 text-xl font-bold text-leaf-700 shadow-sm active:bg-leaf-50"
+          >
+            <LogIn size={22} /> {t("landing.login")}
+          </button>
+        </div>
         <div className="mt-6 flex justify-center opacity-60 hover:opacity-100 transition-opacity duration-200">
           <LanguageSwitcher />
         </div>

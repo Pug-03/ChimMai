@@ -11,6 +11,7 @@ import { FREE_WEEKLY_LIMIT, TRIAL_LIMIT } from "../lib/types";
 import {
   loadHistory,
   loadUser,
+  saveAccount,
   saveHistory,
   saveUser,
   scansThisWeek,
@@ -42,6 +43,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setUser = useCallback((u: User | null) => {
     setUserState(u);
     saveUser(u);
+    // Remember the account so a returning user can log back in after logout.
+    if (u) saveAccount(u);
   }, []);
 
   const addRecord = useCallback((r: AnalysisRecord) => {

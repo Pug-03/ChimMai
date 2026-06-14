@@ -2,6 +2,44 @@ import type { AnalysisRecord, User } from "./types";
 
 const USER_KEY = "duriansense.user";
 const HISTORY_KEY = "duriansense.history";
+const ACCOUNTS_KEY = "duriansense.accounts";
+
+/** Registry of users who have registered, kept separately from the active
+ *  session so a returning user can log back in after logging out. Keyed by
+ *  the phone number's digits, so formatting/country-code spacing don't matter. */
+function phoneDigits(phone: string): string {
+  return phone.replace(/\D/g, "");
+}
+
+export function loadAccounts(): User[] {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as User[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Add or update the account for this phone number. */
+export function saveAccount(user: User) {
+  const key = phoneDigits(user.phone);
+  if (!key) return;
+  const accounts = loadAccounts();
+  const idx = accounts.findIndex((a) => phoneDigits(a.phone) === key);
+  if (idx >= 0) accounts[idx] = user;
+  else accounts.push(user);
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    /* registry is best-effort; ignore quota failures */
+  }
+}
+
+export function findAccountByPhone(phone: string): User | null {
+  const key = phoneDigits(phone);
+  if (!key) return null;
+  return loadAccounts().find((a) => phoneDigits(a.phone) === key) ?? null;
+}
 
 export function loadUser(): User | null {
   try {

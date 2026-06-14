@@ -43,6 +43,21 @@ const en: Resources = {
     consumer: "General customer",
     consumerDesc: "Want to pick the perfect durian",
     pickRole: "Choose a role to get started",
+    haveAccount: "Already have an account?",
+    login: "Log in",
+  },
+
+  login: {
+    title: "Log in",
+    intro: "Enter the phone number you signed up with to log in.",
+    phoneLabel: "Phone number",
+    phonePlaceholder: "081-234-5678",
+    errPhone: "Please enter a valid phone number.",
+    errNoAccount: "No account found for this number. Please sign up first.",
+    next: "Next: verify phone",
+    editPhone: "Edit phone number",
+    noAccount: "Don't have an account?",
+    signUp: "Sign up",
   },
 
   registerConsumer: {
