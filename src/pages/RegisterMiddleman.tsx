@@ -10,10 +10,12 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import PhoneField from "../components/PhoneField";
 import Stepper from "../components/Stepper";
 import PhoneVerify from "../components/EmailVerify";
 import { fileToThumbnail } from "../lib/storage";
 import { saveDraft } from "../lib/draft";
+import { DEFAULT_COUNTRY, dialOf } from "../lib/countries";
 
 export default function RegisterMiddleman() {
   const navigate = useNavigate();
@@ -22,12 +24,15 @@ export default function RegisterMiddleman() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [shopName, setShopName] = useState("");
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [phone, setPhone] = useState("");
   const [shopPhoto, setShopPhoto] = useState<string | undefined>();
   const [shopLocation, setShopLocation] = useState("");
   const [commercialRegNo, setCommercialRegNo] = useState("");
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const fullPhone = `${dialOf(country)} ${phone.trim()}`;
 
   async function onPhotoPicked(file: File | undefined) {
     if (!file) return;
@@ -60,7 +65,7 @@ export default function RegisterMiddleman() {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       shopName: shopName.trim(),
-      phone: phone.trim(),
+      phone: fullPhone,
       shopPhoto,
       shopLocation: shopLocation.trim() || undefined,
       commercialRegNo: commercialRegNo.trim() || undefined,
@@ -79,7 +84,7 @@ export default function RegisterMiddleman() {
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
-            <PhoneVerify phone={phone} onVerified={onVerified} />
+            <PhoneVerify phone={fullPhone} onVerified={onVerified} />
             <button
               type="button"
               onClick={() => setStep("form")}
@@ -113,10 +118,10 @@ export default function RegisterMiddleman() {
               onChange={(e) => setShopName(e.target.value)}
               placeholder={t("registerMiddleman.shopNamePlaceholder")}
             />
-            <Field
+            <PhoneField
               label={t("registerMiddleman.phone")}
-              type="tel"
-              inputMode="tel"
+              country={country}
+              onCountryChange={setCountry}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t("registerMiddleman.phonePlaceholder")}

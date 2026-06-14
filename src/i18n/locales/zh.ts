@@ -7,6 +7,21 @@ const zh: Resources = {
 
   ui: { optional: "选填", back: "返回" },
 
+  phoneField: { countryAria: "选择国家代码" },
+
+  countries: {
+    TH: "泰国",
+    CN: "中国",
+    MY: "马来西亚",
+    VN: "越南",
+    SG: "新加坡",
+    ID: "印度尼西亚",
+    PH: "菲律宾",
+    MM: "缅甸",
+    LA: "老挝",
+    KH: "柬埔寨",
+  },
+
   mascot: { alt: "榴莲宝宝，应用吉祥物" },
 
   stepper: {

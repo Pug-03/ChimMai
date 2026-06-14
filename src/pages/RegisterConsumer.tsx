@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import PhoneField from "../components/PhoneField";
 import Stepper from "../components/Stepper";
 import PhoneVerify from "../components/EmailVerify";
 import { useApp } from "../context/AppContext";
+import { DEFAULT_COUNTRY, dialOf } from "../lib/countries";
 import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 export default function RegisterConsumer() {
@@ -14,8 +16,11 @@ export default function RegisterConsumer() {
   const { setUser } = useApp();
   const [step, setStep] = useState<"form" | "verify">("form");
   const [nickname, setNickname] = useState("");
+  const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+
+  const fullPhone = `${dialOf(country)} ${phone.trim()}`;
 
   function submitForm() {
     if (!nickname.trim()) {
@@ -34,7 +39,7 @@ export default function RegisterConsumer() {
     setUser({
       role: "consumer",
       firstName: nickname.trim(),
-      phone: phone.trim(),
+      phone: fullPhone,
       plan: "consumer",
       createdAt: Date.now(),
     });
@@ -52,7 +57,7 @@ export default function RegisterConsumer() {
       <main className="flex-1 space-y-4 px-4 py-5">
         {step === "verify" ? (
           <>
-            <PhoneVerify phone={phone} onVerified={onVerified} />
+            <PhoneVerify phone={fullPhone} onVerified={onVerified} />
             <button
               type="button"
               onClick={() => setStep("form")}
@@ -72,10 +77,10 @@ export default function RegisterConsumer() {
               onChange={(e) => setNickname(e.target.value)}
               placeholder={t("registerConsumer.nicknamePlaceholder")}
             />
-            <Field
+            <PhoneField
               label={t("registerConsumer.phoneLabel")}
-              type="tel"
-              inputMode="tel"
+              country={country}
+              onCountryChange={setCountry}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder={t("registerConsumer.phonePlaceholder")}

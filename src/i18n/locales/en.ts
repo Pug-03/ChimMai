@@ -7,6 +7,21 @@ const en: Resources = {
 
   ui: { optional: "Optional", back: "Back" },
 
+  phoneField: { countryAria: "Select country code" },
+
+  countries: {
+    TH: "Thailand",
+    CN: "China",
+    MY: "Malaysia",
+    VN: "Vietnam",
+    SG: "Singapore",
+    ID: "Indonesia",
+    PH: "Philippines",
+    MM: "Myanmar",
+    LA: "Laos",
+    KH: "Cambodia",
+  },
+
   mascot: { alt: "Durian buddy, the app mascot" },
 
   stepper: {
