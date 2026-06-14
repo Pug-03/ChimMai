@@ -106,11 +106,11 @@ export default function Payment() {
         backTo={step === "bank" ? -1 : undefined}
       />
       <Stepper variant="middleman" current={3} />
-      <main className="flex-1 space-y-4 px-4 py-5">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         {step !== "processing" && step !== "success" && summary}
 
         {step === "bank" && (
-          <Card className="space-y-4">
+          <Card className="space-y-3">
             <Field
               label={t("payment.emailLabel")}
               type="email"
@@ -140,7 +140,7 @@ export default function Payment() {
                     setBank(b);
                     setStep("method");
                   }}
-                  className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-leaf-200 bg-white p-3 shadow-sm active:bg-leaf-50"
+                  className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-leaf-200 bg-white p-2.5 shadow-sm active:bg-leaf-50"
                 >
                   <span
                     className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-extrabold text-white"

@@ -15,7 +15,7 @@ export default function History() {
   return (
     <PhoneShell>
       <PageHeader title={t("history.title")} icon={<ClipboardList size={24} />} />
-      <main className="flex-1 space-y-3 px-4 pb-28 pt-4">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
         {history.length === 0 ? (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <Mascot size={130} mood="thinking" />

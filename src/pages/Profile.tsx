@@ -33,17 +33,17 @@ export default function Profile() {
   return (
     <PhoneShell>
       <PageHeader title={t("profile.title")} icon={<User size={24} />} right={<LanguageSwitcher tone="dark" />} />
-      <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
+      <main className="flex-1 min-h-0 space-y-2.5 overflow-y-auto px-4 pb-2 pt-3">
         {/* Identity */}
-        <Card className="flex items-center gap-4">
+        <Card className="flex items-center gap-3">
           {user.shopPhoto ? (
             <img
               src={user.shopPhoto}
               alt={t("profile.shopAlt")}
-              className="h-20 w-20 shrink-0 rounded-2xl border-2 border-leaf-300 object-cover"
+              className="h-16 w-16 shrink-0 rounded-2xl border-2 border-leaf-300 object-cover"
             />
           ) : (
-            <Mascot size={72} className="shrink-0" />
+            <Mascot size={56} className="shrink-0" />
           )}
           <div className="min-w-0">
             <div className="text-2xl font-extrabold">
@@ -58,13 +58,23 @@ export default function Profile() {
             {user.email && (
               <div className="truncate text-base text-bark-300">{user.email}</div>
             )}
+            {user.shopLocation && (
+              <div className="flex items-center gap-1.5 text-base text-bark-300">
+                <MapPin size={16} className="shrink-0" /> {user.shopLocation}
+              </div>
+            )}
+            {user.commercialRegNo && (
+              <div className="truncate text-base text-bark-300">
+                {t("profile.commercialReg", { no: user.commercialRegNo })}
+              </div>
+            )}
           </div>
         </Card>
 
         {/* Plan */}
         <Card className="space-y-2">
           <h2 className="text-xl font-extrabold">{t("profile.planTitle")}</h2>
-          <div className="flex items-center justify-between rounded-2xl bg-leaf-50 px-4 py-3">
+          <div className="flex items-center justify-between rounded-2xl bg-leaf-50 px-4 py-2.5">
             <span className="text-xl font-bold text-leaf-800">{planLabel}</span>
             <span className="rounded-full bg-leaf-600 px-3 py-1 text-base font-bold text-white">
               {planLimit}
@@ -73,7 +83,7 @@ export default function Profile() {
           {(user.plan === "trial" || user.plan === "consumer") && (
             <BigButton
               variant="secondary"
-              className="min-h-13 text-lg"
+              className="min-h-12 text-lg"
               onClick={() => alert(t("profile.upgradeAlert"))}
             >
               <span className="inline-flex items-center justify-center gap-2">
@@ -84,20 +94,20 @@ export default function Profile() {
         </Card>
 
         {/* Usage stats */}
-        <Card className="space-y-3">
+        <Card className="space-y-2">
           <h2 className="text-xl font-extrabold">{t("profile.statsTitle")}</h2>
           <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-husk-100 p-4">
-              <div className="text-4xl font-extrabold text-bark-800">
+            <div className="rounded-2xl bg-husk-100 px-3 py-2">
+              <div className="text-2xl font-extrabold text-bark-800">
                 {history.length}
               </div>
-              <div className="text-lg text-bark-500">{t("profile.totalScans")}</div>
+              <div className="text-base text-bark-500">{t("profile.totalScans")}</div>
             </div>
-            <div className="rounded-2xl bg-leaf-100 p-4">
-              <div className="text-4xl font-extrabold text-leaf-800">
+            <div className="rounded-2xl bg-leaf-100 px-3 py-2">
+              <div className="text-2xl font-extrabold text-leaf-800">
                 {weekly}
               </div>
-              <div className="text-lg text-bark-500">{t("profile.thisWeek")}</div>
+              <div className="text-base text-bark-500">{t("profile.thisWeek")}</div>
             </div>
           </div>
 
@@ -116,7 +126,7 @@ export default function Profile() {
                   })}
                 </span>
               </div>
-              <div className="h-5 overflow-hidden rounded-full bg-leaf-100">
+              <div className="h-4 overflow-hidden rounded-full bg-leaf-100">
                 <div
                   className={`h-full rounded-full transition-all ${
                     quota.blocked ? "bg-red-500" : "bg-leaf-600"
@@ -147,23 +157,9 @@ export default function Profile() {
           )}
         </Card>
 
-        {user.shopLocation && (
-          <Card>
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <MapPin size={22} /> {t("profile.shopLocationTitle")}
-            </h2>
-            <p className="mt-1 text-lg text-bark-700">{user.shopLocation}</p>
-            {user.commercialRegNo && (
-              <p className="mt-1 text-base text-bark-300">
-                {t("profile.commercialReg", { no: user.commercialRegNo })}
-              </p>
-            )}
-          </Card>
-        )}
-
         <BigButton
           variant="danger"
-          className="min-h-14 text-lg"
+          className="min-h-12 text-lg"
           onClick={() => {
             if (confirm(t("profile.logoutConfirm"))) {
               logout();

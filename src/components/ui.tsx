@@ -78,7 +78,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <div className={`rounded-3xl bg-white p-5 shadow-md ${className}`}>
+    <div className={`rounded-3xl bg-white p-4 shadow-md ${className}`}>
       {children}
     </div>
   );
@@ -96,7 +96,7 @@ export function Field({
   const { t } = useTranslation();
   return (
     <label className="block">
-      <span className="mb-1.5 block text-lg font-bold text-bark-700">
+      <span className="mb-1 block text-lg font-bold text-bark-700">
         {label}
         {optional && (
           <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
@@ -105,18 +105,19 @@ export function Field({
         )}
       </span>
       <input
-        className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-4 text-xl outline-none focus:border-leaf-500"
+        className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-500"
         {...rest}
       />
     </label>
   );
 }
 
-/** Centered max-width shell so the app looks like a framed app panel on
-    iPad/desktop and full-bleed on phones. */
+/** Centered max-width shell that behaves as a fixed phone frame: it fills the
+    viewport height and clips overflow so the header and bottom nav stay pinned
+    while only the page's <main> scrolls (and only when content can't fit). */
 export function PhoneShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-cream shadow-2xl md:my-6 md:h-[calc(100dvh-3rem)] md:min-h-0 md:overflow-y-auto md:rounded-[2rem] md:ring-1 md:ring-bark-800/10">
+    <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-cream shadow-2xl md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-[2rem] md:ring-1 md:ring-bark-800/10">
       {children}
     </div>
   );

@@ -51,7 +51,7 @@ export default function Login() {
         icon={<LogIn size={24} />}
         backTo={step === "form" ? "/" : undefined}
       />
-      <main className="flex-1 space-y-4 px-4 py-5">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         {step === "verify" ? (
           <>
             <PhoneVerify phone={fullPhone} onVerified={onVerified} />

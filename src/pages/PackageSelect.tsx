@@ -78,7 +78,7 @@ export default function PackageSelect() {
     <PhoneShell>
       <PageHeader title={t("packages.title")} icon={<Package size={24} />} backTo={-1} />
       <Stepper variant="middleman" current={2} />
-      <main className="flex-1 space-y-4 px-4 py-5">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         <p className="text-center text-xl font-bold text-bark-700">
           {t("packages.greeting", { name: draft.firstName })}
         </p>

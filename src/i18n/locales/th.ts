@@ -150,6 +150,7 @@ const th = {
     photoBottom: "ก้น (ด้านล่าง)",
     photoBottomHint: "ถ่ายให้เห็นปากปลิงก้นลูก",
     takePhoto: "ถ่ายรูป",
+    retake: "ถ่ายใหม่",
     fromDevice: "จากเครื่อง",
     photoAlt: "รูป{{title}}",
     photoTakenToast: "ถ่ายรูป{{title}} แล้ว",

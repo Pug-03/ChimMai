@@ -18,7 +18,7 @@ export default function BottomNav() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex min-h-18 flex-col items-center justify-center gap-0.5 py-2 text-base font-bold ${
+            `flex min-h-16 flex-col items-center justify-center gap-0.5 py-1.5 text-base font-bold ${
               isActive ? "text-leaf-700" : "text-bark-300"
             }`
           }

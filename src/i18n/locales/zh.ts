@@ -148,6 +148,7 @@ const zh: Resources = {
     photoBottom: "果底（底部）",
     photoBottomHint: "拍清楚底部的花脐",
     takePhoto: "拍照",
+    retake: "重拍",
     fromDevice: "从设备选择",
     photoAlt: "{{title}}照片",
     photoTakenToast: "已拍摄{{title}}照片",

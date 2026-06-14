@@ -151,6 +151,7 @@ const en: Resources = {
     photoBottom: "Bottom (underside)",
     photoBottomHint: "Show the blossom end at the bottom",
     takePhoto: "Take photo",
+    retake: "Retake",
     fromDevice: "From device",
     photoAlt: "{{title}} photo",
     photoTakenToast: "{{title}} photo taken",

@@ -81,7 +81,7 @@ export default function RegisterMiddleman() {
         backTo={step === "form" ? "/" : undefined}
       />
       <Stepper variant="middleman" current={step === "form" ? 0 : 1} />
-      <main className="flex-1 space-y-4 px-4 py-5">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3">
         {step === "verify" ? (
           <>
             <PhoneVerify phone={fullPhone} onVerified={onVerified} />
@@ -94,8 +94,8 @@ export default function RegisterMiddleman() {
             </button>
           </>
         ) : (
-          <Card className="space-y-4">
-            <p className="text-lg text-bark-500">
+          <Card className="space-y-2">
+            <p className="text-base text-bark-500">
               {t("registerMiddleman.intro")}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -129,15 +129,12 @@ export default function RegisterMiddleman() {
 
             {/* Shop photo upload with preview */}
             <div>
-              <span className="mb-1.5 block text-lg font-bold text-bark-700">
+              <span className="mb-1 block text-lg font-bold text-bark-700">
                 {t("registerMiddleman.shopPhoto")}
                 <span className="ml-2 rounded-full bg-husk-100 px-2 py-0.5 text-sm font-semibold text-bark-500">
                   {t("ui.optional")}
                 </span>
               </span>
-              <p className="mb-1.5 text-base text-bark-500">
-                {t("registerMiddleman.shopPhotoHint")}
-              </p>
               <input
                 ref={fileRef}
                 type="file"
@@ -150,7 +147,7 @@ export default function RegisterMiddleman() {
                   <img
                     src={shopPhoto}
                     alt={t("registerMiddleman.shopPhotoAlt")}
-                    className="h-44 w-full rounded-2xl border-2 border-leaf-200 object-cover"
+                    className="h-32 w-full rounded-2xl border-2 border-leaf-200 object-cover"
                   />
                   <BigButton
                     variant="outline"
@@ -166,29 +163,31 @@ export default function RegisterMiddleman() {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-3 border-dashed border-leaf-400 bg-leaf-50 text-lg font-bold text-leaf-700 active:bg-leaf-100"
+                  className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl border-3 border-dashed border-leaf-400 bg-leaf-50 px-4 text-left text-base font-bold text-leaf-700 active:bg-leaf-100"
                 >
-                  <Camera size={44} strokeWidth={1.8} />
+                  <Camera size={34} strokeWidth={1.8} className="shrink-0" />
                   {t("registerMiddleman.pickPhoto")}
                 </button>
               )}
             </div>
 
-            <Field
-              label={t("registerMiddleman.shopLocation")}
-              optional
-              value={shopLocation}
-              onChange={(e) => setShopLocation(e.target.value)}
-              placeholder={t("registerMiddleman.shopLocationPlaceholder")}
-            />
-            <Field
-              label={t("registerMiddleman.commercialReg")}
-              optional
-              inputMode="numeric"
-              value={commercialRegNo}
-              onChange={(e) => setCommercialRegNo(e.target.value)}
-              placeholder={t("registerMiddleman.commercialRegPlaceholder")}
-            />
+            <div className="grid grid-cols-2 gap-3">
+              <Field
+                label={t("registerMiddleman.shopLocation")}
+                optional
+                value={shopLocation}
+                onChange={(e) => setShopLocation(e.target.value)}
+                placeholder={t("registerMiddleman.shopLocationPlaceholder")}
+              />
+              <Field
+                label={t("registerMiddleman.commercialReg")}
+                optional
+                inputMode="numeric"
+                value={commercialRegNo}
+                onChange={(e) => setCommercialRegNo(e.target.value)}
+                placeholder={t("registerMiddleman.commercialRegPlaceholder")}
+              />
+            </div>
 
             {error && (
               <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">

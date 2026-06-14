@@ -5,7 +5,6 @@ import {
   Camera,
   Check,
   Headphones,
-  ImagePlus,
   Mic,
   ScanSearch,
   Square,
@@ -180,29 +179,22 @@ export default function Analyze() {
         )}
       </header>
 
-      <main className="flex-1 space-y-4 px-4 pb-28 pt-4">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
         {!quota.blocked && (
-          <Card className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-lg font-extrabold">{t("analyze.readiness")}</span>
-              <span
-                className={`text-lg font-extrabold ${
-                  ready ? "text-leaf-700" : "text-bark-500"
-                }`}
-              >
+          <div className="space-y-1.5 px-1">
+            <div className="flex items-center justify-between text-base font-extrabold">
+              <span>{t("analyze.readiness")}</span>
+              <span className={ready ? "text-leaf-700" : "text-bark-500"}>
                 {ready ? t("analyze.ready") : t("analyze.readyCount", { count: readyCount })}
               </span>
             </div>
-            <div className="h-4 overflow-hidden rounded-full bg-leaf-100">
+            <div className="h-3 overflow-hidden rounded-full bg-leaf-100">
               <div
                 className="h-full rounded-full bg-leaf-600 transition-all"
                 style={{ width: `${(readyCount / 4) * 100}%` }}
               />
             </div>
-            <p className="text-base text-bark-500">
-              {ready ? t("analyze.readyHint") : t("analyze.notReadyHint")}
-            </p>
-          </Card>
+          </div>
         )}
 
         {quota.blocked && (
@@ -222,85 +214,88 @@ export default function Analyze() {
         )}
 
         {/* Step 1: photos */}
-        <Card className="space-y-3">
-          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
+        <Card className="space-y-2">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-leaf-600 text-base text-white">
               1
             </span>
             {t("analyze.step1Title", { done: photosDone })}
           </h2>
-          <p className="text-lg text-bark-500">
-            {t("analyze.step1Desc")}
-          </p>
-          <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-2 text-base font-bold text-leaf-700">
+          <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-1.5 text-base font-bold text-leaf-700">
             <Camera size={18} className="shrink-0" />
             {t("analyze.step1Note")}
           </p>
+          {/* Compact 3-up grid: each tile opens the camera/gallery chooser. */}
+          <div className="grid grid-cols-3 gap-2">
+            {PHOTO_STEPS.map((s) => {
+              const done = !!photos[s.key];
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => setCameraFor(s.key)}
+                  className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 text-center active:scale-[0.98] ${
+                    done
+                      ? "border-leaf-400 bg-leaf-50"
+                      : "border-dashed border-bark-300/50 bg-husk-50"
+                  }`}
+                >
+                  <span className="relative">
+                    {done ? (
+                      <img
+                        src={photos[s.key]!}
+                        alt={t("analyze.photoAlt", { title: t(s.titleKey) })}
+                        className="h-16 w-16 rounded-xl border-2 border-leaf-400 object-cover"
+                      />
+                    ) : (
+                      <DurianGuide part={s.key} size={56} />
+                    )}
+                    {done && (
+                      <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-leaf-600 text-white ring-2 ring-white">
+                        <Check size={15} strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-sm font-extrabold leading-tight">
+                    {s.no}. {t(s.titleKey)}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-bold ${
+                      done ? "text-leaf-700" : "text-bark-500"
+                    }`}
+                  >
+                    <Camera size={14} /> {done ? t("analyze.retake") : t("analyze.takePhoto")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {/* Hidden gallery inputs kept mounted so the camera sheet's
+              "pick from device" fallback can trigger them per slot. */}
           {PHOTO_STEPS.map((s) => (
-            <div
-              key={s.key}
-              className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${
-                photos[s.key]
-                  ? "border-leaf-400 bg-leaf-50"
-                  : "border-dashed border-bark-300/50 bg-husk-50"
-              }`}
-            >
-              <DurianGuide part={s.key} size={64} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-lg font-extrabold">
-                  {s.no}. {t(s.titleKey)}
-                  {photos[s.key] && (
-                    <Check size={20} className="text-leaf-600" strokeWidth={3} />
-                  )}
-                </div>
-                <div className="text-base text-bark-500">{t(s.hintKey)}</div>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCameraFor(s.key)}
-                    className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-leaf-600 px-2 text-base font-bold text-white active:bg-leaf-700"
-                  >
-                    <Camera size={20} /> {t("analyze.takePhoto")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => inputRefs.current[`${s.key}-gal`]?.click()}
-                    className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-husk-300 px-2 text-base font-bold text-bark-800 active:bg-husk-400"
-                  >
-                    <ImagePlus size={20} /> {t("analyze.fromDevice")}
-                  </button>
-                </div>
-              </div>
-              {photos[s.key] && (
-                <img
-                  src={photos[s.key]!}
-                  alt={t("analyze.photoAlt", { title: t(s.titleKey) })}
-                  className="h-20 w-20 shrink-0 rounded-xl border-2 border-leaf-400 object-cover"
-                />
-              )}
-              <input
-                ref={(el) => {
-                  inputRefs.current[`${s.key}-gal`] = el;
-                }}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
-              />
-            </div>
+            <input
+              key={`${s.key}-in`}
+              ref={(el) => {
+                inputRefs.current[`${s.key}-gal`] = el;
+              }}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
+            />
           ))}
         </Card>
 
         {/* Step 2: knock sound */}
-        <Card className="space-y-3">
-          <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-leaf-600 text-lg text-white">
+        <Card className="space-y-2">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-leaf-600 text-base text-white">
               2
             </span>
             {t("analyze.step2Title")}
             {audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
           </h2>
-          <p className="text-lg text-bark-500">
+          <p className="text-base text-bark-500">
             {t("analyze.step2Desc")}
           </p>
 
@@ -361,7 +356,7 @@ export default function Analyze() {
         <BigButton
           onClick={submit}
           disabled={!ready || quota.blocked}
-          className="min-h-20 text-2xl"
+          className="text-xl"
         >
           {ready ? (
             <span className="inline-flex items-center justify-center gap-2">
