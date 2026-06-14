@@ -18,7 +18,9 @@ import CameraCapture from "../components/CameraCapture";
 import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
 import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
-import { analyzeDurian, formatAnalysisMessage } from "../lib/mockAi";
+import { formatAnalysisMessage } from "../lib/mockAi";
+import { analyzeDurian } from "../lib/ai";
+import { extractKnockFeatures } from "../lib/audioFeatures";
 import { FREE_WEEKLY_LIMIT } from "../lib/types";
 
 type PhotoKey = "stem" | "body" | "bottom";
@@ -131,12 +133,22 @@ export default function Analyze() {
   const ready = photosDone === 3 && !!audio;
   const readyCount = photosDone + (audio ? 1 : 0);
 
-  function submit() {
-    if (!ready || quota.blocked) return;
+  async function submit() {
+    if (!ready || quota.blocked || analyzing) return;
     setAnalyzing(true);
-    // Simulate AI processing time
-    setTimeout(() => {
-      const result = analyzeDurian();
+    try {
+      // Feature 2: summarize the knock sound for the model (it can't hear audio).
+      const knock = audio ? await extractKnockFeatures(audio) : null;
+      const result = await analyzeDurian(
+        { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
+        knock,
+      );
+      // Feature 1: if it isn't a real durian, tell the user and don't record it.
+      if (!result.isRealDurian) {
+        toast.show(t("analyze.notDurianToast"));
+        setAnalyzing(false);
+        return;
+      }
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       addRecord({
         id,
@@ -153,7 +165,10 @@ export default function Analyze() {
         ],
       });
       navigate(`/app/analysis/${id}`);
-    }, 2200);
+    } catch {
+      toast.show(t("analyze.aiError"));
+      setAnalyzing(false);
+    }
   }
 
   if (analyzing) {

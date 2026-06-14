@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Clock, Gauge, Lightbulb, ScanSearch, Send, Volume2 } from "lucide-react";
+import {
+  Clock,
+  Gauge,
+  Lightbulb,
+  ScanSearch,
+  Send,
+  ShieldCheck,
+  Volume2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
-import { followUpReply, ripenessDotClass } from "../lib/mockAi";
+import { ripenessDotClass } from "../lib/mockAi";
+import { durianChat } from "../lib/ai";
 import { dateLocale } from "../i18n";
 
 export default function AnalysisChat() {
@@ -35,29 +44,23 @@ export default function AnalysisChat() {
     );
   }
 
-  function send() {
+  async function send() {
     const q = input.trim();
     if (!q || aiTyping || !record) return;
     setInput("");
+    const history = [...record.chat];
     updateRecord(record.id, (r) => ({
       ...r,
       chat: [...r.chat, { from: "user" as const, text: q, time: Date.now() }],
     }));
     setAiTyping(true);
-    setTimeout(() => {
-      updateRecord(record.id, (r) => ({
-        ...r,
-        chat: [
-          ...r.chat,
-          {
-            from: "ai" as const,
-            text: followUpReply(q, r.result),
-            time: Date.now(),
-          },
-        ],
-      }));
-      setAiTyping(false);
-    }, 1400);
+    // Feature 3: real AI reply (falls back to the local mock when offline).
+    const reply = await durianChat(q, record.result, history);
+    updateRecord(record.id, (r) => ({
+      ...r,
+      chat: [...r.chat, { from: "ai" as const, text: reply, time: Date.now() }],
+    }));
+    setAiTyping(false);
   }
 
   const QUICK_QUESTIONS = [
@@ -68,6 +71,13 @@ export default function AnalysisChat() {
   const { result } = record;
 
   const facts: { Icon: typeof Gauge; label: string; value: string }[] = [
+    {
+      Icon: ShieldCheck,
+      label: t("analysisChat.factAuthenticity"),
+      value: result.isRealDurian
+        ? t("analysisChat.authentic", { pct: result.realConfidence })
+        : t("analysisChat.notAuthentic", { pct: result.realConfidence }),
+    },
     { Icon: Gauge, label: t("analysisChat.factRipeness"), value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
     { Icon: Volume2, label: t("analysisChat.factKnock"), value: result.knockNote },
     { Icon: Clock, label: t("analysisChat.factTiming"), value: result.daysToEat },

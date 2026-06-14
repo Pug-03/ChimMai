@@ -19,6 +19,9 @@ export function analyzeDurian(): AnalysisResult {
   const p = rand(profile.range[0], profile.range[1]);
   const base = `ai.${profile.id}`;
   return {
+    // Mock fallback always treats the subject as a genuine durian.
+    isRealDurian: true,
+    realConfidence: rand(90, 98),
     ripenessPercent: p,
     ripenessLabel: i18n.t(`${base}.label`),
     daysToEat: i18n.t(`${base}.daysToEat`),

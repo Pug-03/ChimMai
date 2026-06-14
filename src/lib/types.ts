@@ -24,6 +24,10 @@ export interface ChatMessage {
 }
 
 export interface AnalysisResult {
+  /** Feature 1: whether the photos actually show a real durian. */
+  isRealDurian: boolean;
+  /** Confidence (0–100) that the subject is a real durian. */
+  realConfidence: number;
   ripenessPercent: number;
   ripenessLabel: string;
   daysToEat: string;
