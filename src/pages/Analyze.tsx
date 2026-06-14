@@ -70,6 +70,21 @@ export default function Analyze() {
     }
   }
 
+  // Prefer the in-app live camera (getUserMedia), but it only works in a secure
+  // context (localhost / HTTPS). When the page is served over plain HTTP — e.g.
+  // a dev server opened by its LAN IP on a phone — getUserMedia is blocked, so
+  // fall back to the native camera input (`capture="environment"`), which opens
+  // the device's rear camera directly instead of an upload prompt.
+  function openCapture(key: PhotoKey) {
+    const canUseInAppCamera =
+      window.isSecureContext && !!navigator.mediaDevices?.getUserMedia;
+    if (canUseInAppCamera) {
+      setCameraFor(key);
+    } else {
+      inputRefs.current[`${key}-cam`]?.click();
+    }
+  }
+
   async function startRecording() {
     setMicError("");
     try {
@@ -225,30 +240,30 @@ export default function Analyze() {
             <Camera size={18} className="shrink-0" />
             {t("analyze.step1Note")}
           </p>
-          {/* Compact 3-up grid: each tile opens the camera/gallery chooser. */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* One row per angle (stem / body / bottom); each opens the chooser. */}
+          <div className="space-y-2">
             {PHOTO_STEPS.map((s) => {
               const done = !!photos[s.key];
               return (
                 <button
                   key={s.key}
                   type="button"
-                  onClick={() => setCameraFor(s.key)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 text-center active:scale-[0.98] ${
+                  onClick={() => openCapture(s.key)}
+                  className={`flex w-full items-center gap-3 rounded-2xl border-2 p-2 text-left active:scale-[0.99] ${
                     done
                       ? "border-leaf-400 bg-leaf-50"
                       : "border-dashed border-bark-300/50 bg-husk-50"
                   }`}
                 >
-                  <span className="relative">
+                  <span className="relative shrink-0">
                     {done ? (
                       <img
                         src={photos[s.key]!}
                         alt={t("analyze.photoAlt", { title: t(s.titleKey) })}
-                        className="h-16 w-16 rounded-xl border-2 border-leaf-400 object-cover"
+                        className="h-12 w-12 rounded-xl border-2 border-leaf-400 object-cover"
                       />
                     ) : (
-                      <DurianGuide part={s.key} size={56} />
+                      <DurianGuide part={s.key} size={46} />
                     )}
                     {done && (
                       <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-leaf-600 text-white ring-2 ring-white">
@@ -256,33 +271,50 @@ export default function Analyze() {
                       </span>
                     )}
                   </span>
-                  <span className="text-sm font-extrabold leading-tight">
-                    {s.no}. {t(s.titleKey)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-extrabold leading-tight">
+                      {s.no}. {t(s.titleKey)}
+                    </span>
+                    <span className="block text-sm text-bark-500">
+                      {t(s.hintKey)}
+                    </span>
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-xs font-bold ${
-                      done ? "text-leaf-700" : "text-bark-500"
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold ${
+                      done ? "bg-leaf-100 text-leaf-700" : "bg-leaf-600 text-white"
                     }`}
                   >
-                    <Camera size={14} /> {done ? t("analyze.retake") : t("analyze.takePhoto")}
+                    <Camera size={16} /> {done ? t("analyze.retake") : t("analyze.takePhoto")}
                   </span>
                 </button>
               );
             })}
           </div>
-          {/* Hidden gallery inputs kept mounted so the camera sheet's
-              "pick from device" fallback can trigger them per slot. */}
+          {/* Hidden inputs kept mounted per slot: `-cam` opens the native
+              camera (used when the in-app camera can't run), `-gal` lets the
+              in-app camera's "pick from device" fallback choose a file. */}
           {PHOTO_STEPS.map((s) => (
-            <input
-              key={`${s.key}-in`}
-              ref={(el) => {
-                inputRefs.current[`${s.key}-gal`] = el;
-              }}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
-            />
+            <span key={`${s.key}-in`}>
+              <input
+                ref={(el) => {
+                  inputRefs.current[`${s.key}-cam`] = el;
+                }}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
+              />
+              <input
+                ref={(el) => {
+                  inputRefs.current[`${s.key}-gal`] = el;
+                }}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => onPhotoPicked(s.key, e.target.files?.[0])}
+              />
+            </span>
           ))}
         </Card>
 

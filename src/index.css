@@ -41,9 +41,10 @@ html {
   background: var(--color-cream);
   /* Fit narrow/older phones: the whole UI is rem-based, so scaling the root
      font-size scales type AND spacing together. The 390px design baseline is
-     preserved (capped at 16px); below it the UI shrinks proportionally with a
-     14px floor so nothing overflows or gets cramped on ~320px screens. */
-  font-size: clamp(14px, 4.1vw, 16px);
+     capped at 14.4px (a deliberate 10% reduction from the prior 16px so the
+     whole UI reads a touch smaller and more proportionate); below it the UI
+     shrinks proportionally with a 12.6px floor for ~320px screens. */
+  font-size: clamp(12.6px, 3.69vw, 14.4px);
 }
 
 body {

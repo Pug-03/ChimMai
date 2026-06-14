@@ -11,15 +11,15 @@ export default function Landing() {
 
   return (
     <PhoneShell>
-      <main className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-3 pt-3 text-center">
-        <Mascot size={112} className="animate-bob" />
-        <h1 className="mt-2 text-4xl font-extrabold text-leaf-800">
+      <main className="flex min-h-0 flex-1 flex-col items-center overflow-x-hidden overflow-y-auto px-5 pb-3 pt-8 text-center">
+        <Mascot fill className="animate-bob h-auto w-[90%] shrink-0" />
+        <h1 className="mt-1 text-4xl font-extrabold text-leaf-800">
           DurianSense
         </h1>
-        <p className="mt-1.5 text-xl leading-relaxed text-bark-700">
+        <p className="mt-1 text-xl leading-relaxed text-bark-700">
           {t("landing.tagline")}
         </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg font-bold text-leaf-700">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg font-bold text-leaf-700">
           <span className="inline-flex items-center gap-1.5">
             <Camera size={22} /> {t("landing.photo")}
           </span>
@@ -29,11 +29,11 @@ export default function Landing() {
           <span className="text-bark-500">{t("landing.instant")}</span>
         </div>
 
-        <h2 className="mb-3 mt-6 text-2xl font-extrabold text-bark-800">
+        <h2 className="mb-2 mt-4 text-2xl font-extrabold text-bark-800">
           {t("landing.whoAreYou")}
         </h2>
 
-        <div className="w-full space-y-3">
+        <div className="w-full space-y-2.5">
           <button
             type="button"
             onClick={() => navigate("/register/middleman")}
@@ -73,11 +73,11 @@ export default function Landing() {
           </button>
         </div>
 
-        <p className="mt-4 text-base text-bark-300">
+        <p className="mt-3 text-base text-bark-300">
           {t("landing.pickRole")}
         </p>
 
-        <div className="mt-4 w-full border-t border-husk-200 pt-4">
+        <div className="mt-3 w-full border-t border-husk-200 pt-3">
           <p className="text-lg text-bark-500">{t("landing.haveAccount")}</p>
           <button
             type="button"
@@ -87,7 +87,7 @@ export default function Landing() {
             <LogIn size={22} /> {t("landing.login")}
           </button>
         </div>
-        <div className="mt-4 flex justify-center opacity-60 hover:opacity-100 transition-opacity duration-200">
+        <div className="mt-3 flex justify-center opacity-60 hover:opacity-100 transition-opacity duration-200">
           <LanguageSwitcher />
         </div>
       </main>

@@ -87,7 +87,7 @@ const en: Resources = {
     shopName: "Shop name",
     shopNamePlaceholder: "Uncle Somchai's Durian Shop",
     phone: "Phone number",
-    phonePlaceholder: "081-234-5678",
+    phonePlaceholder: "0XX-XXX-XXXX",
     shopPhoto: "Storefront photo",
     shopPhotoHint: "No storefront? You don't have to upload one.",
     shopPhotoAlt: "Your storefront photo",

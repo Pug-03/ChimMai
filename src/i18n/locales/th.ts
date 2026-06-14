@@ -52,7 +52,7 @@ const th = {
     title: "เข้าสู่ระบบ",
     intro: "กรอกเบอร์โทรที่ใช้สมัครไว้ เพื่อเข้าสู่ระบบ",
     phoneLabel: "เบอร์โทรศัพท์",
-    phonePlaceholder: "081-234-5678",
+    phonePlaceholder: "0XX-XXX-XXXX",
     errPhone: "กรุณากรอกเบอร์โทรให้ถูกต้องครับ",
     errNoAccount: "ไม่พบบัญชีของเบอร์นี้ กรุณาสมัครก่อนครับ",
     next: "ถัดไป: ยืนยันเบอร์โทร",
@@ -70,7 +70,7 @@ const th = {
     nicknameLabel: "ชื่อเล่น (ให้แอปเรียกคุณว่าอะไร)",
     nicknamePlaceholder: "ป้าแดง",
     phoneLabel: "เบอร์โทรศัพท์",
-    phonePlaceholder: "081-234-5678",
+    phonePlaceholder: "0XX-XXX-XXXX",
     next: "ถัดไป: ยืนยันเบอร์โทร",
   },
 

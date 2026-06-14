@@ -171,23 +171,21 @@ export default function RegisterMiddleman() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field
-                label={t("registerMiddleman.shopLocation")}
-                optional
-                value={shopLocation}
-                onChange={(e) => setShopLocation(e.target.value)}
-                placeholder={t("registerMiddleman.shopLocationPlaceholder")}
-              />
-              <Field
-                label={t("registerMiddleman.commercialReg")}
-                optional
-                inputMode="numeric"
-                value={commercialRegNo}
-                onChange={(e) => setCommercialRegNo(e.target.value)}
-                placeholder={t("registerMiddleman.commercialRegPlaceholder")}
-              />
-            </div>
+            <Field
+              label={t("registerMiddleman.shopLocation")}
+              optional
+              value={shopLocation}
+              onChange={(e) => setShopLocation(e.target.value)}
+              placeholder={t("registerMiddleman.shopLocationPlaceholder")}
+            />
+            <Field
+              label={t("registerMiddleman.commercialReg")}
+              optional
+              inputMode="numeric"
+              value={commercialRegNo}
+              onChange={(e) => setCommercialRegNo(e.target.value)}
+              placeholder={t("registerMiddleman.commercialRegPlaceholder")}
+            />
 
             {error && (
               <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
