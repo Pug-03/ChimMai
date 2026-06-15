@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -7,21 +7,29 @@ import {
   Headphones,
   Mic,
   ScanSearch,
+  Sparkles,
   Square,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BigButton, Card, PhoneShell } from "../components/ui";
+
 import BottomNav from "../components/BottomNav";
-import Mascot from "../components/Mascot";
-import DurianGuide from "../components/DurianGuide";
 import CameraCapture from "../components/CameraCapture";
+import DurianGuide from "../components/DurianGuide";
+import Mascot from "../components/Mascot";
+import { BigButton, Card, PhoneShell } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
-import { blobToDataUrl, fileToThumbnail } from "../lib/storage";
-import { formatAnalysisMessage } from "../lib/mockAi";
+import { useAudioRecorder } from "../hooks/useAudioRecorder";
 import { analyzeDurian } from "../lib/ai";
 import { extractKnockFeatures } from "../lib/audioFeatures";
-import { FREE_WEEKLY_LIMIT } from "../lib/types";
+import { formatAnalysisMessage } from "../lib/mockAi";
+import { fileToThumbnail } from "../lib/storage";
+import {
+  FREE_WEEKLY_LIMIT,
+  type AnalysisRecord,
+  type AnalysisResult,
+  type Plan,
+} from "../lib/types";
 
 type PhotoKey = "stem" | "body" | "bottom";
 
@@ -30,6 +38,124 @@ const PHOTO_STEPS: { key: PhotoKey; no: number; titleKey: string; hintKey: strin
   { key: "body", no: 2, titleKey: "analyze.photoBody", hintKey: "analyze.photoBodyHint" },
   { key: "bottom", no: 3, titleKey: "analyze.photoBottom", hintKey: "analyze.photoBottomHint" },
 ];
+
+/** i18n title key for a photo angle, if any. */
+function photoTitleKey(key: PhotoKey): string | undefined {
+  return PHOTO_STEPS.find((s) => s.key === key)?.titleKey;
+}
+
+/** Build a history record (with a fresh id) from a completed analysis. */
+function buildAnalysisRecord(
+  photos: Record<PhotoKey, string>,
+  audio: string,
+  result: AnalysisResult,
+): AnalysisRecord {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    createdAt: Date.now(),
+    photos,
+    audio,
+    result,
+    chat: [{ from: "ai", text: formatAnalysisMessage(result), time: Date.now() }],
+  };
+}
+
+/** Full-screen "AI is thinking" state shown while an analysis runs. */
+function AnalyzingScreen() {
+  const { t } = useTranslation();
+  return (
+    <PhoneShell>
+      <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+        <Mascot size={150} mood="thinking" className="animate-bob" />
+        <h2 className="text-3xl font-extrabold text-leaf-800">{t("analyze.analyzingTitle")}</h2>
+        <p className="text-xl text-bark-500">{t("analyze.analyzingSub")}</p>
+        <div className="flex gap-3">
+          <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
+          <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
+          <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
+        </div>
+      </main>
+    </PhoneShell>
+  );
+}
+
+/** Sticky greeting header with the remaining-quota chip. */
+function AnalyzeHeader({ name, remaining }: { name: string; remaining: number | null }) {
+  const { t } = useTranslation();
+  return (
+    <header className="sticky top-0 z-20 flex items-center gap-3 bg-leaf-600 px-4 py-3 text-white shadow-md">
+      <Mascot size={44} />
+      <div className="flex-1">
+        <h1 className="text-xl font-extrabold leading-tight">
+          {t("analyze.greeting", { name })}
+        </h1>
+        <p className="text-sm text-leaf-100">{t("analyze.subtitle")}</p>
+      </div>
+      {remaining !== null && (
+        <span className="rounded-full bg-white/20 px-3 py-1.5 text-base font-bold">
+          {t("analyze.remaining", { count: remaining })}
+        </span>
+      )}
+    </header>
+  );
+}
+
+/** Progress bar showing how many of the 4 required inputs are ready. */
+function ReadinessBar({ ready, readyCount }: { ready: boolean; readyCount: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-1.5 px-1">
+      <div className="flex items-center justify-between text-base font-extrabold">
+        <span>{t("analyze.readiness")}</span>
+        <span className={ready ? "text-leaf-700" : "text-bark-500"}>
+          {ready ? t("analyze.ready") : t("analyze.readyCount", { count: readyCount })}
+        </span>
+      </div>
+      <div className="h-3 overflow-hidden rounded-full bg-leaf-100">
+        <div
+          className="h-full rounded-full bg-leaf-600 transition-all"
+          style={{ width: `${(readyCount / 4) * 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Banner shown when the user's analysis quota is exhausted. */
+function QuotaBlockedCard({
+  plan,
+  onTopUp,
+  onSeeDetails,
+}: {
+  plan?: Plan;
+  onTopUp: () => void;
+  onSeeDetails: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
+      <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-red-600">
+        <AlertTriangle size={24} /> {t("analyze.quotaTitle")}
+      </p>
+      <p className="text-lg text-bark-700">
+        {plan === "trial"
+          ? t("analyze.quotaTrial")
+          : t("analyze.quotaWeekly", { count: FREE_WEEKLY_LIMIT })}
+      </p>
+      {plan === "consumer" ? (
+        <BigButton onClick={onTopUp}>
+          <span className="inline-flex items-center justify-center gap-2">
+            <Sparkles size={22} /> {t("topup.button")}
+          </span>
+        </BigButton>
+      ) : (
+        <BigButton variant="secondary" onClick={onSeeDetails}>
+          {t("analyze.quotaCta")}
+        </BigButton>
+      )}
+    </Card>
+  );
+}
 
 export default function Analyze() {
   const navigate = useNavigate();
@@ -41,32 +167,23 @@ export default function Analyze() {
     body: null,
     bottom: null,
   });
-  const [audio, setAudio] = useState<string | null>(null);
-  const [recording, setRecording] = useState(false);
-  const [recSeconds, setRecSeconds] = useState(0);
-  const [micError, setMicError] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [cameraFor, setCameraFor] = useState<PhotoKey | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const timerRef = useRef<number | undefined>(undefined);
   // One hidden input per slot × source (camera / gallery)
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  useEffect(() => {
-    return () => {
-      window.clearInterval(timerRef.current);
-      recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
-    };
-  }, []);
+  const recorder = useAudioRecorder({
+    onRecorded: () => toast.show(t("analyze.recordedToast")),
+    onUploaded: () => toast.show(t("analyze.uploadedToast")),
+  });
 
   async function onPhotoPicked(key: PhotoKey, file: File | undefined) {
     if (!file) return;
     try {
       const thumb = await fileToThumbnail(file);
       setPhotos((p) => ({ ...p, [key]: thumb }));
-      const stepKey = PHOTO_STEPS.find((s) => s.key === key)?.titleKey;
-      toast.show(t("analyze.photoTakenToast", { title: stepKey ? t(stepKey) : "" }));
+      const titleKey = photoTitleKey(key);
+      toast.show(t("analyze.photoTakenToast", { title: titleKey ? t(titleKey) : "" }));
     } catch {
       alert(t("analyze.readImgError"));
     }
@@ -87,58 +204,16 @@ export default function Analyze() {
     }
   }
 
-  async function startRecording() {
-    setMicError("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-        setAudio(await blobToDataUrl(blob));
-        toast.show(t("analyze.recordedToast"));
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      setRecording(true);
-      setRecSeconds(0);
-      timerRef.current = window.setInterval(
-        () => setRecSeconds((s) => s + 1),
-        1000
-      );
-    } catch {
-      setMicError(t("analyze.micError"));
-    }
-  }
-
-  function stopRecording() {
-    recorderRef.current?.stop();
-    setRecording(false);
-    window.clearInterval(timerRef.current);
-  }
-
-  async function onAudioFile(file: File | undefined) {
-    if (!file) return;
-    setAudio(await blobToDataUrl(file));
-    toast.show(t("analyze.uploadedToast"));
-  }
-
   const photosDone = PHOTO_STEPS.filter((s) => photos[s.key]).length;
-  const ready = photosDone === 3 && !!audio;
-  const readyCount = photosDone + (audio ? 1 : 0);
+  const ready = photosDone === 3 && !!recorder.audio;
+  const readyCount = photosDone + (recorder.audio ? 1 : 0);
 
   async function submit() {
     if (!ready || quota.blocked || analyzing) return;
     setAnalyzing(true);
     try {
       // Feature 2: summarize the knock sound for the model (it can't hear audio).
-      const knock = audio ? await extractKnockFeatures(audio) : null;
+      const knock = recorder.audio ? await extractKnockFeatures(recorder.audio) : null;
       const result = await analyzeDurian(
         { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
         knock,
@@ -149,98 +224,34 @@ export default function Analyze() {
         setAnalyzing(false);
         return;
       }
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      addRecord({
-        id,
-        createdAt: Date.now(),
-        photos: {
-          stem: photos.stem!,
-          body: photos.body!,
-          bottom: photos.bottom!,
-        },
-        audio: audio!,
+      const record = buildAnalysisRecord(
+        { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
+        recorder.audio!,
         result,
-        chat: [
-          { from: "ai", text: formatAnalysisMessage(result), time: Date.now() },
-        ],
-      });
-      navigate(`/app/analysis/${id}`);
+      );
+      addRecord(record);
+      navigate(`/app/analysis/${record.id}`);
     } catch {
       toast.show(t("analyze.aiError"));
       setAnalyzing(false);
     }
   }
 
-  if (analyzing) {
-    return (
-      <PhoneShell>
-        <main className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
-          <Mascot size={150} mood="thinking" className="animate-bob" />
-          <h2 className="text-3xl font-extrabold text-leaf-800">
-            {t("analyze.analyzingTitle")}
-          </h2>
-          <p className="text-xl text-bark-500">
-            {t("analyze.analyzingSub")}
-          </p>
-          <div className="flex gap-3">
-            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
-            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
-            <span className="typing-dot h-4 w-4 rounded-full bg-leaf-500" />
-          </div>
-        </main>
-      </PhoneShell>
-    );
-  }
+  if (analyzing) return <AnalyzingScreen />;
 
   return (
     <PhoneShell>
-      <header className="sticky top-0 z-20 flex items-center gap-3 bg-leaf-600 px-4 py-3 text-white shadow-md">
-        <Mascot size={44} />
-        <div className="flex-1">
-          <h1 className="text-xl font-extrabold leading-tight">
-            {t("analyze.greeting", { name: user?.firstName ?? "" })}
-          </h1>
-          <p className="text-sm text-leaf-100">{t("analyze.subtitle")}</p>
-        </div>
-        {quota.remaining !== null && (
-          <span className="rounded-full bg-white/20 px-3 py-1.5 text-base font-bold">
-            {t("analyze.remaining", { count: quota.remaining })}
-          </span>
-        )}
-      </header>
+      <AnalyzeHeader name={user?.firstName ?? ""} remaining={quota.remaining} />
 
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
-        {!quota.blocked && (
-          <div className="space-y-1.5 px-1">
-            <div className="flex items-center justify-between text-base font-extrabold">
-              <span>{t("analyze.readiness")}</span>
-              <span className={ready ? "text-leaf-700" : "text-bark-500"}>
-                {ready ? t("analyze.ready") : t("analyze.readyCount", { count: readyCount })}
-              </span>
-            </div>
-            <div className="h-3 overflow-hidden rounded-full bg-leaf-100">
-              <div
-                className="h-full rounded-full bg-leaf-600 transition-all"
-                style={{ width: `${(readyCount / 4) * 100}%` }}
-              />
-            </div>
-          </div>
-        )}
+        {!quota.blocked && <ReadinessBar ready={ready} readyCount={readyCount} />}
 
         {quota.blocked && (
-          <Card className="space-y-3 border-2 border-red-200 bg-red-50 text-center">
-            <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-red-600">
-              <AlertTriangle size={24} /> {t("analyze.quotaTitle")}
-            </p>
-            <p className="text-lg text-bark-700">
-              {user?.plan === "trial"
-                ? t("analyze.quotaTrial")
-                : t("analyze.quotaWeekly", { count: FREE_WEEKLY_LIMIT })}
-            </p>
-            <BigButton variant="secondary" onClick={() => navigate("/app/profile")}>
-              {t("analyze.quotaCta")}
-            </BigButton>
-          </Card>
+          <QuotaBlockedCard
+            plan={user?.plan}
+            onTopUp={() => navigate("/app/topup")}
+            onSeeDetails={() => navigate("/app/profile")}
+          />
         )}
 
         {/* Step 1: photos */}
@@ -340,21 +351,21 @@ export default function Analyze() {
               2
             </span>
             {t("analyze.step2Title")}
-            {audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
+            {recorder.audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
           </h2>
           <p className="text-base text-bark-500">
             {t("analyze.step2Desc")}
           </p>
 
-          {recording ? (
+          {recorder.recording ? (
             <div className="space-y-3 text-center">
               <div className="flex items-center justify-center gap-2 text-2xl font-extrabold text-red-600">
                 <span className="h-4 w-4 animate-pulse rounded-full bg-red-600" />
-                {t("analyze.recording", { sec: recSeconds })}
+                {t("analyze.recording", { sec: recorder.seconds })}
               </div>
               <button
                 type="button"
-                onClick={stopRecording}
+                onClick={recorder.stop}
                 className="animate-rec mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-red-500 text-white shadow-lg active:bg-red-600"
                 aria-label={t("analyze.stopRec")}
               >
@@ -364,21 +375,21 @@ export default function Analyze() {
             </div>
           ) : (
             <>
-              {audio && (
+              {recorder.audio && (
                 <div className="space-y-2 rounded-2xl bg-leaf-50 p-3">
                   <p className="flex items-center gap-2 text-lg font-bold text-leaf-800">
                     <Headphones size={20} /> {t("analyze.listen")}
                   </p>
-                  <audio src={audio} controls className="w-full" />
+                  <audio src={recorder.audio} controls className="w-full" />
                 </div>
               )}
               <BigButton
-                variant={audio ? "outline" : "primary"}
-                onClick={startRecording}
+                variant={recorder.audio ? "outline" : "primary"}
+                onClick={recorder.start}
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   <Mic size={22} />
-                  {audio ? t("analyze.recordAgain") : t("analyze.startRec")}
+                  {recorder.audio ? t("analyze.recordAgain") : t("analyze.startRec")}
                 </span>
               </BigButton>
               <label className="block min-h-12 w-full cursor-pointer text-center text-lg font-bold text-leaf-700 underline">
@@ -387,12 +398,12 @@ export default function Analyze() {
                   type="file"
                   accept="audio/*"
                   className="hidden"
-                  onChange={(e) => onAudioFile(e.target.files?.[0])}
+                  onChange={(e) => recorder.loadFile(e.target.files?.[0])}
                 />
               </label>
-              {micError && (
+              {recorder.error && (
                 <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
-                  <AlertTriangle size={20} className="shrink-0" /> {micError}
+                  <AlertTriangle size={20} className="shrink-0" /> {t("analyze.micError")}
                 </p>
               )}
             </>
@@ -417,14 +428,11 @@ export default function Analyze() {
 
       {cameraFor && (
         <CameraCapture
-          title={(() => {
-            const k = PHOTO_STEPS.find((s) => s.key === cameraFor)?.titleKey;
-            return k ? t(k) : "";
-          })()}
+          title={photoTitleKey(cameraFor) ? t(photoTitleKey(cameraFor)!) : ""}
           onCapture={(url) => {
-            const k = PHOTO_STEPS.find((s) => s.key === cameraFor)?.titleKey;
+            const titleKey = photoTitleKey(cameraFor);
             setPhotos((p) => ({ ...p, [cameraFor]: url }));
-            toast.show(t("analyze.photoTakenToast", { title: k ? t(k) : "" }));
+            toast.show(t("analyze.photoTakenToast", { title: titleKey ? t(titleKey) : "" }));
             setCameraFor(null);
           }}
           onPickFromDevice={() => {

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, MapPin, Star, Store, User } from "lucide-react";
+import { AlertTriangle, MapPin, Sparkles, Star, Store, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -29,6 +29,8 @@ export default function Profile() {
         ? FREE_WEEKLY_LIMIT
         : null;
   const limitUsed = user.plan === "trial" ? history.length : weekly;
+  const weeklyRemaining = Math.max(0, FREE_WEEKLY_LIMIT - weekly);
+  const bonusRemaining = Math.max(0, (user.bonusQuota ?? 0) - (user.bonusUsed ?? 0));
 
   return (
     <PhoneShell>
@@ -80,16 +82,28 @@ export default function Profile() {
               {planLimit}
             </span>
           </div>
-          {(user.plan === "trial" || user.plan === "consumer") && (
+          {user.plan === "consumer" ? (
             <BigButton
               variant="secondary"
               className="min-h-12 text-lg"
-              onClick={() => alert(t("profile.upgradeAlert"))}
+              onClick={() => navigate("/app/topup")}
             >
               <span className="inline-flex items-center justify-center gap-2">
-                <Star size={20} /> {t("profile.upgrade")}
+                <Sparkles size={20} /> {t("topup.button")}
               </span>
             </BigButton>
+          ) : (
+            user.plan === "trial" && (
+              <BigButton
+                variant="secondary"
+                className="min-h-12 text-lg"
+                onClick={() => alert(t("profile.upgradeAlert"))}
+              >
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Star size={20} /> {t("profile.upgrade")}
+                </span>
+              </BigButton>
+            )
           )}
         </Card>
 
@@ -147,10 +161,16 @@ export default function Profile() {
                 <p className="text-lg text-bark-500">
                   {t("profile.remainingPre")}{" "}
                   <span className="font-extrabold text-leaf-700">
-                    {quota.remaining}
+                    {user.plan === "consumer" ? weeklyRemaining : quota.remaining}
                   </span>{" "}
                   {t("profile.remainingPost")}
                   {user.plan === "consumer" ? t("profile.remainingWeek") : ""}
+                </p>
+              )}
+              {user.plan === "consumer" && bonusRemaining > 0 && (
+                <p className="flex items-center gap-2 rounded-xl bg-husk-100 px-3 py-2 text-lg font-bold text-bark-700">
+                  <Sparkles size={18} className="shrink-0 text-husk-600" />
+                  {t("profile.bonusCount", { count: bonusRemaining })}
                 </p>
               )}
             </div>

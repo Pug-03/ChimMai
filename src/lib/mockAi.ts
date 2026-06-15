@@ -14,6 +14,7 @@ function rand(min: number, max: number) {
   return Math.round(min + Math.random() * (max - min));
 }
 
+/** Offline mock analysis: a random ripeness band with localized copy. */
 export function analyzeDurian(): AnalysisResult {
   const profile = PROFILES[Math.floor(Math.random() * PROFILES.length)];
   const p = rand(profile.range[0], profile.range[1]);
@@ -78,6 +79,7 @@ const FOLLOW_UPS: { keywords: string[]; reply: (r: AnalysisResult) => string }[]
   },
 ];
 
+/** Pick a mock chat reply by keyword, falling back to a localized summary. */
 export function followUpReply(question: string, r: AnalysisResult): string {
   const q = question.toLowerCase();
   for (const f of FOLLOW_UPS) {

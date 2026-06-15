@@ -65,11 +65,11 @@ async function consumerFlow(browser) {
   await page.getByText("ลูกค้าทั่วไป").click();
   await page.getByText("ชื่อเล่น", { exact: false }).waitFor();
   await page.getByPlaceholder("ป้าแดง").fill("ป้าทดสอบ");
-  await page.getByPlaceholder("@email.com").fill("test@demo.com");
+  await page.getByPlaceholder("0XX-XXX-XXXX").fill("0812345678");
   await shot(page, "02-consumer-register");
   await page.getByRole("button", { name: /ถัดไป/ }).click();
-  await page.getByText("ยืนยันอีเมลของคุณ").waitFor();
-  await shot(page, "03-email-verify");
+  await page.getByText("ยืนยันเบอร์โทรของคุณ").waitFor();
+  await shot(page, "03-phone-verify");
   await verifyEmail(page);
 
   await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
@@ -129,6 +129,27 @@ async function consumerFlow(browser) {
   await page.getByText("1/4 ลูก").waitFor();
   await shot(page, "09-profile");
 
+  // Consumer top-up: buy +5 lifetime analyses (39 THB) from the profile.
+  await page.getByRole("button", { name: /เติม \+5/ }).click();
+  await page.getByRole("heading", { name: "เติมโควต้า" }).waitFor();
+  await shot(page, "17-topup-bank");
+  await page.getByText("กสิกรไทย").click();
+  await page.getByText("บัตรเครดิต / เดบิต").click();
+  await page.getByPlaceholder("1234 5678 9012 3456").fill("4111111111111111");
+  await page.getByPlaceholder("SOMCHAI JAIDEE").fill("PA TESTING");
+  await page.getByPlaceholder("12/27").fill("1227");
+  await page.getByPlaceholder("•••").fill("123");
+  await page.getByRole("button", { name: /จ่าย 39/ }).click();
+  await page.getByText("ชำระเงินสำเร็จ!").waitFor({ timeout: 15000 });
+  await shot(page, "18-topup-success");
+  await page.getByRole("button", { name: /เริ่มวิเคราะห์ทุเรียน/ }).click();
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+
+  // Profile now shows the purchased lifetime credits.
+  await page.getByRole("link", { name: /โปรไฟล์/ }).click();
+  await page.getByText(/โควต้าเติมเงินคงเหลือ 5 ลูก/).waitFor();
+  await shot(page, "19-profile-bonus");
+
   await ctx.close();
   console.log("  OK consumer flow");
 }
@@ -144,7 +165,7 @@ async function middlemanFlow(browser) {
   await page.getByPlaceholder("สมชาย", { exact: true }).fill("สมชาย");
   await page.getByPlaceholder("ใจดี").fill("ใจดี");
   await page.getByPlaceholder("ร้านทุเรียนลุงสมชาย").fill("ร้านทดสอบ");
-  await page.getByPlaceholder("@email.com").fill("shop@demo.com");
+  await page.getByPlaceholder("0XX-XXX-XXXX").fill("0898765432");
   await page.locator('input[type="file"]').setInputFiles({
     name: "shop.png",
     mimeType: "image/png",
@@ -156,12 +177,13 @@ async function middlemanFlow(browser) {
   await verifyEmail(page);
 
   await page.getByRole("heading", { name: "เลือกแพ็กเกจ" }).waitFor();
-  await page.getByText("โปรโมชั่นคุ้มสุด").waitFor();
+  await page.getByText("ราคาโปรโมชั่น").waitFor();
   await shot(page, "11-packages");
 
-  // Pick the 2-month promo -> payment
-  await page.getByText("แพ็กเกจ 2 เดือน").click();
+  // Pick the large-shop 2-month promo (559 THB) -> payment
+  await page.getByText("ร้านรายใหญ่ 2 เดือน").click();
   await page.getByText("เลือกธนาคารของคุณ").waitFor();
+  await page.getByPlaceholder("ชื่อ@อีเมล.com").fill("shop@demo.com");
   await shot(page, "12-payment-bank");
   await page.getByText("กสิกรไทย").click();
   await page.getByText("เลือกวิธีชำระเงิน").waitFor();
@@ -172,7 +194,7 @@ async function middlemanFlow(browser) {
   await page.getByPlaceholder("12/27").fill("1227");
   await page.getByPlaceholder("•••").fill("123");
   await shot(page, "14-payment-card");
-  await page.getByRole("button", { name: /จ่าย 499/ }).click();
+  await page.getByRole("button", { name: /จ่าย 559/ }).click();
   await page.getByText("ชำระเงินสำเร็จ!").waitFor({ timeout: 15000 });
   await shot(page, "15-payment-success");
   await page.getByRole("button", { name: /เริ่มวิเคราะห์ทุเรียนเลย/ }).click();
@@ -180,7 +202,7 @@ async function middlemanFlow(browser) {
 
   // Paid plan -> unlimited (no quota chip in header)
   await page.getByRole("link", { name: /โปรไฟล์/ }).click();
-  await page.getByText("ไม่จำกัดจำนวน").waitFor();
+  await page.getByText("ไม่จำกัด • 3-5 เครื่อง").waitFor();
   await shot(page, "16-middleman-profile");
 
   await ctx.close();

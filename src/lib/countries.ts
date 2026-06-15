@@ -24,10 +24,12 @@ export const COUNTRIES: Country[] = [
 /** Thailand — the app's home market. */
 export const DEFAULT_COUNTRY = "TH";
 
+/** Look up a country by ISO code, falling back to the first entry. */
 export function countryByCode(code: string): Country {
   return COUNTRIES.find((c) => c.code === code) ?? COUNTRIES[0];
 }
 
+/** Dialing prefix (e.g. "+66") for the given ISO country code. */
 export function dialOf(code: string): string {
   return countryByCode(code).dial;
 }

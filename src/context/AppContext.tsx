@@ -47,13 +47,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (u) saveAccount(u);
   }, []);
 
-  const addRecord = useCallback((r: AnalysisRecord) => {
-    setHistory((prev) => {
-      const next = [r, ...prev];
-      saveHistory(next);
-      return next;
-    });
-  }, []);
+  const addRecord = useCallback(
+    (r: AnalysisRecord) => {
+      setHistory((prev) => {
+        const next = [r, ...prev];
+        saveHistory(next);
+        return next;
+      });
+      // Consumer top-up: once the free weekly allowance is used up, each
+      // further analysis draws from the purchased lifetime credits.
+      setUserState((u) => {
+        if (!u || u.plan !== "consumer") return u;
+        if (scansThisWeek(history) < FREE_WEEKLY_LIMIT) return u;
+        const updated = { ...u, bonusUsed: (u.bonusUsed ?? 0) + 1 };
+        saveUser(updated);
+        saveAccount(updated);
+        return updated;
+      });
+    },
+    [history]
+  );
 
   const updateRecord = useCallback(
     (id: string, update: (r: AnalysisRecord) => AnalysisRecord) => {
@@ -84,7 +97,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     if (user.plan === "consumer") {
       const used = scansThisWeek(history);
-      const remaining = Math.max(0, FREE_WEEKLY_LIMIT - used);
+      const weeklyRemaining = Math.max(0, FREE_WEEKLY_LIMIT - used);
+      const bonusRemaining = Math.max(0, (user.bonusQuota ?? 0) - (user.bonusUsed ?? 0));
+      const remaining = weeklyRemaining + bonusRemaining;
       return {
         remaining,
         limitLabel: `ฟรี ${FREE_WEEKLY_LIMIT} ลูก/สัปดาห์`,

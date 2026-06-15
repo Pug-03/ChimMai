@@ -1,6 +1,14 @@
 export type Role = "middleman" | "consumer";
 
-export type Plan = "trial" | "month1" | "month2" | "consumer";
+/** Paid merchant plans: small shop (2 devices) vs large shop (3-5 devices),
+ *  in a 1-month regular tier and a 2-month promo tier. */
+export type MerchantPlan =
+  | "month1_small"
+  | "month1_large"
+  | "month2_small"
+  | "month2_large";
+
+export type Plan = "trial" | MerchantPlan | "consumer";
 
 export interface User {
   role: Role;
@@ -14,6 +22,10 @@ export interface User {
   shopLocation?: string;
   commercialRegNo?: string;
   plan: Plan;
+  /** Consumer top-up: lifetime extra analyses purchased (never expire). */
+  bonusQuota?: number;
+  /** Consumer top-up: how many of the purchased extras have been used. */
+  bonusUsed?: number;
   createdAt: number;
 }
 
@@ -49,3 +61,5 @@ export interface AnalysisRecord {
 
 export const TRIAL_LIMIT = 5;
 export const FREE_WEEKLY_LIMIT = 4;
+/** Consumer top-up: extra lifetime analyses granted per 39 THB purchase. */
+export const CONSUMER_TOPUP_AMOUNT = 5;

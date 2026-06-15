@@ -11,6 +11,7 @@ function phoneDigits(phone: string): string {
   return phone.replace(/\D/g, "");
 }
 
+/** All accounts in the local registry (returning users who can log back in). */
 export function loadAccounts(): User[] {
   try {
     const raw = localStorage.getItem(ACCOUNTS_KEY);
@@ -35,12 +36,14 @@ export function saveAccount(user: User) {
   }
 }
 
+/** Find a registered account by phone number, ignoring formatting. */
 export function findAccountByPhone(phone: string): User | null {
   const key = phoneDigits(phone);
   if (!key) return null;
   return loadAccounts().find((a) => phoneDigits(a.phone) === key) ?? null;
 }
 
+/** Load the active session's user, or null when signed out. */
 export function loadUser(): User | null {
   try {
     const raw = localStorage.getItem(USER_KEY);
@@ -50,11 +53,13 @@ export function loadUser(): User | null {
   }
 }
 
+/** Persist (or clear, when null) the active session's user. */
 export function saveUser(user: User | null) {
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
   else localStorage.removeItem(USER_KEY);
 }
 
+/** Load the saved analysis history. */
 export function loadHistory(): AnalysisRecord[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
@@ -64,6 +69,10 @@ export function loadHistory(): AnalysisRecord[] {
   }
 }
 
+/**
+ * Persist the analysis history, shedding the oldest records' media if the
+ * ~5MB localStorage quota is exceeded so recent analyses are never lost.
+ */
 export function saveHistory(records: AnalysisRecord[]) {
   // localStorage has a ~5MB quota; if a save fails, drop the oldest
   // records' media until it fits so recent analyses are never lost.
@@ -123,6 +132,7 @@ export function fileToThumbnail(file: File, maxSize = 480): Promise<string> {
   });
 }
 
+/** Read a Blob/File into a base64 data URL. */
 export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
