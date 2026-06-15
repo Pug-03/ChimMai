@@ -1,4 +1,4 @@
--- DurianSense — Supabase schema (Phase 1 foundation)
+-- DurianSense — Supabase schema
 -- Run this in your Supabase project: SQL Editor -> paste -> Run.
 -- Safe to re-run (uses IF NOT EXISTS / CREATE OR REPLACE where possible).
 
@@ -10,8 +10,23 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type user_plan as enum ('trial', 'month1', 'month2', 'consumer');
+  create type user_plan as enum (
+    'trial',
+    'month1_small',
+    'month1_large',
+    'month2_small',
+    'month2_large',
+    'consumer'
+  );
 exception when duplicate_object then null; end $$;
+
+-- If the enum already exists from an earlier version, add any missing values.
+do $$ begin
+  alter type user_plan add value if not exists 'month1_small';
+  alter type user_plan add value if not exists 'month1_large';
+  alter type user_plan add value if not exists 'month2_small';
+  alter type user_plan add value if not exists 'month2_large';
+exception when others then null; end $$;
 
 -- ---------------------------------------------------------------------------
 -- profiles: one row per auth user (extends auth.users)
@@ -22,13 +37,25 @@ create table if not exists public.profiles (
   first_name       text        not null,  -- middleman: first name; consumer: nickname
   last_name        text,
   shop_name        text,
-  email            text        not null,
+  phone            text        not null,
+  email            text,                  -- collected later (payment / top-up); may be null
   shop_photo_path  text,                  -- path in the 'shop-photos' storage bucket
   shop_location    text,
   commercial_reg_no text,
   plan             user_plan   not null default 'consumer',
+  bonus_quota      int         not null default 0,  -- consumer top-up: extra lifetime analyses
+  bonus_used       int         not null default 0,  -- consumer top-up: extras consumed
   created_at       timestamptz not null default now()
 );
+
+-- Columns added after the initial Phase 1 schema (idempotent for older projects).
+alter table public.profiles add column if not exists phone text;
+alter table public.profiles add column if not exists bonus_quota int not null default 0;
+alter table public.profiles add column if not exists bonus_used int not null default 0;
+alter table public.profiles alter column email drop not null;
+
+-- Look up an account by phone number (the app's primary identifier).
+create index if not exists profiles_phone_idx on public.profiles (phone);
 
 -- ---------------------------------------------------------------------------
 -- analyses: one row per durian analysis (mirrors AnalysisRecord)
