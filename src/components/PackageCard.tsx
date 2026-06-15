@@ -1,26 +1,40 @@
-import { Flame } from "lucide-react";
+import { Check, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { PackageDef } from "../lib/packages";
 
 /** A single tappable package card (price + details), shared by the signup
- *  package picker and the in-app upgrade screen. */
+ *  package picker and the in-app upgrade screen. When `current` is set the card
+ *  is the user's active plan: it is badged "in use" and can't be selected. */
 export default function PackageCard({
   pkg,
   onClick,
+  current = false,
 }: {
   pkg: PackageDef;
   onClick: () => void;
+  current?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative w-full rounded-3xl border-4 bg-white p-5 text-left shadow-lg transition-transform active:scale-[0.98] ${
-        pkg.highlight ? "border-husk-400 bg-husk-50" : "border-leaf-200"
+      disabled={current}
+      aria-current={current ? "true" : undefined}
+      className={`relative w-full rounded-3xl border-4 bg-white p-5 text-left shadow-lg ${
+        current
+          ? "border-leaf-500 opacity-70"
+          : `transition-transform active:scale-[0.98] ${
+              pkg.highlight ? "border-husk-400 bg-husk-50" : "border-leaf-200"
+            }`
       }`}
     >
-      {pkg.highlight && (
+      {current && (
+        <span className="absolute -top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-leaf-600 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
+          <Check size={18} strokeWidth={3} /> {t("upgrade.currentBadge")}
+        </span>
+      )}
+      {pkg.highlight && !current && (
         <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
           <Flame size={18} /> {t("packages.promo")}
         </span>

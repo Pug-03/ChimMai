@@ -278,6 +278,8 @@ const en: Resources = {
   upgrade: {
     title: "Upgrade package",
     intro: "Choose the right package for your shop — active right after payment.",
+    currentPlan: "Current package: {{plan}}",
+    currentBadge: "In use",
     success: "Upgraded to {{plan}}! Unlimited access starts now.",
     cta: "Start analyzing durians",
   },

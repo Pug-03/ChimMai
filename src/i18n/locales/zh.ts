@@ -274,6 +274,8 @@ const zh: Resources = {
   upgrade: {
     title: "升级套餐",
     intro: "为您的店铺选择合适的套餐，付款后立即生效。",
+    currentPlan: "当前套餐：{{plan}}",
+    currentBadge: "使用中",
     success: "已升级到 {{plan}}！立即享受不限次数使用。",
     cta: "开始分析榴莲",
   },

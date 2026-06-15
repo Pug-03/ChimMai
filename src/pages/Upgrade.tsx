@@ -45,14 +45,23 @@ export default function Upgrade() {
     );
   }
 
-  // Step 1: choose a paid plan.
+  // Step 1: choose a paid plan. The plan the merchant already owns is shown as
+  // "in use" so it's clear they're moving up to a different (bigger) one.
   return (
     <PhoneShell>
       <PageHeader title={t("upgrade.title")} icon={<Star size={24} />} backTo={-1} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         <p className="text-center text-xl font-bold text-bark-700">{t("upgrade.intro")}</p>
+        <p className="rounded-2xl bg-leaf-50 px-4 py-2.5 text-center text-lg font-bold text-leaf-800">
+          {t("upgrade.currentPlan", { plan: t(`plans.${user.plan}Label`) })}
+        </p>
         {PAID_PACKAGES.map((p) => (
-          <PackageCard key={p.plan} pkg={p} onClick={() => setSelected(p)} />
+          <PackageCard
+            key={p.plan}
+            pkg={p}
+            current={p.plan === user.plan}
+            onClick={() => setSelected(p)}
+          />
         ))}
       </main>
       <BottomNav />
