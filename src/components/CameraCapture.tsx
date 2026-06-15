@@ -43,7 +43,11 @@ export default function CameraCapture({
           await videoRef.current.play().catch(() => {});
         }
         setReady(true);
-      } catch {
+      } catch (e) {
+        // Surface the real reason (NotAllowedError = permission denied,
+        // NotFoundError = no camera, NotReadableError = camera in use, etc.)
+        // so the failure can be diagnosed from the console.
+        console.warn("getUserMedia failed:", e);
         setError(t("camera.error"));
       }
     }

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { ComponentType, SVGProps } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TH from "country-flag-icons/react/3x2/TH";
@@ -14,7 +13,9 @@ import LA from "country-flag-icons/react/3x2/LA";
 import KH from "country-flag-icons/react/3x2/KH";
 import { COUNTRIES, countryByCode } from "../lib/countries";
 
-const FLAGS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
+// Flag components carry the library's own prop type (`FlagComponent`), which
+// isn't assignable to React's SVGProps — index them as their own type instead.
+const FLAGS: Record<string, typeof TH> = {
   TH, CN, MY, VN, SG, ID, PH, MM, LA, KH,
 };
 
