@@ -53,6 +53,70 @@ Screenshots below are captured automatically by `scripts/demo.cjs` (see
 
 ---
 
+## โฟลว์ชาร์ตการทำงาน (Flowcharts)
+
+### 1) User flow — เส้นทางการใช้งาน
+
+```mermaid
+flowchart TD
+    Start([เปิดแอป]) --> Landing[Landing<br/>เลือกบทบาท + ภาษา]
+    Landing --> Role{เลือกบทบาท?}
+
+    Role -->|ลูกค้าทั่วไป| CReg[สมัคร: ชื่อเล่น + เบอร์โทร]
+    Role -->|พ่อค้าคนกลาง| MReg[สมัครร้าน:<br/>ชื่อ / ร้าน / เบอร์ / รูปร้าน]
+
+    CReg --> OTP[ยืนยัน OTP 6 หลัก<br/>demo 123456]
+    MReg --> OTP
+    OTP --> PlanPick{แผนการใช้งาน?}
+
+    PlanPick -->|consumer ฟรี 4/สัปดาห์| Analyze
+    PlanPick -->|พ่อค้า| Pkg[เลือกแพ็กเกจ<br/>ทดลอง / 299 / 359 / 499 / 559฿]
+    Pkg --> Pay[ชำระเงิน mock<br/>ธนาคาร → บัตร]
+    Pay --> Analyze
+
+    Analyze[หน้าวิเคราะห์<br/>ถ่าย 3 รูป + อัดเสียงเคาะ] --> Ready{ครบ 4/4<br/>และมีโควต้า?}
+    Ready -->|ยังไม่ครบ / โควต้าหมด| Analyze
+    Ready -->|พร้อม| AI[ส่งให้ AI วิเคราะห์]
+    AI --> Result[ผลวิเคราะห์<br/>ความสุก % + แชตถาม AI]
+    Result --> Save[(บันทึกลง localStorage)]
+    Save --> History[ดูประวัติย้อนหลัง]
+    Save --> Profile[โปรไฟล์ + โควต้า]
+    Profile -->|consumer โควต้าหมด| Topup[เติม +5 ลูก / 39฿]
+    Topup --> Analyze
+    Profile -->|logout| Landing
+```
+
+### 2) Data / architecture flow — การไหลและการเก็บข้อมูล
+
+```mermaid
+flowchart LR
+    subgraph Browser[เบราว์เซอร์เครื่องผู้ใช้]
+        direction TB
+        UI[React UI<br/>pages + components]
+        Ctx[AppContext useApp<br/>in-memory state:<br/>user / history / quota]
+        ST[lib/storage.ts]
+        AIL[lib/ai.ts]
+        Mock[lib/mockAi.ts]
+        LS[(localStorage ~5MB<br/>duriansense.user<br/>duriansense.history<br/>duriansense.accounts<br/>duriansense.lang)]
+    end
+    SB[Supabase Edge Functions<br/>analyze-durian / durian-chat<br/>+ ANTHROPIC_API_KEY]
+
+    UI <-->|read / dispatch| Ctx
+    Ctx <-->|save* / load*| ST
+    ST <-->|getItem / setItem| LS
+    UI -->|ภาพ→thumbnail, เสียง→dataURL| Ctx
+    UI -->|analyze / chat| AIL
+    AIL -->|ค่าเริ่มต้น / ออฟไลน์| Mock
+    AIL -.->|ถ้าตั้งค่า .env| SB
+    SB -.->|error → fallback| Mock
+```
+
+> **อ่านโฟลว์ชาร์ตคู่กับโค้ด:** `src/context/AppContext.tsx` (state ↔ storage),
+> `src/lib/storage.ts` (กลไก localStorage + ย่อรูป + กันพื้นที่เต็ม),
+> `src/lib/ai.ts` (mock ↔ Supabase fallback).
+
+---
+
 ## หลักการทำงาน & การเก็บข้อมูล (How it works / data storage)
 
 ### ภาพรวม
