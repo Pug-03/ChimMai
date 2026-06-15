@@ -1,72 +1,17 @@
 import { Navigate, useNavigate } from "react-router-dom";
-import {
-  Calendar,
-  Flame,
-  Gift,
-  Package,
-  Star,
-  Store,
-  type LucideIcon,
-} from "lucide-react";
+import { Flame, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
+import PackageCard from "../components/PackageCard";
 import Stepper from "../components/Stepper";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
+import {
+  PROMO_PACKAGES,
+  REGULAR_PACKAGES,
+  TRIAL_PACKAGE,
+} from "../lib/packages";
 import type { Plan } from "../lib/types";
-
-interface PackageDef {
-  plan: Plan;
-  titleKey: string;
-  priceKey: string;
-  detailKey: string;
-  Icon: LucideIcon;
-  highlight?: boolean;
-}
-
-const TRIAL: PackageDef = {
-  plan: "trial",
-  titleKey: "packages.trialTitle",
-  priceKey: "packages.trialPrice",
-  detailKey: "packages.trialDetail",
-  Icon: Gift,
-};
-
-const REGULAR: PackageDef[] = [
-  {
-    plan: "month1_small",
-    titleKey: "packages.month1_smallTitle",
-    priceKey: "packages.month1_smallPrice",
-    detailKey: "packages.month1_smallDetail",
-    Icon: Calendar,
-  },
-  {
-    plan: "month1_large",
-    titleKey: "packages.month1_largeTitle",
-    priceKey: "packages.month1_largePrice",
-    detailKey: "packages.month1_largeDetail",
-    Icon: Store,
-  },
-];
-
-const PROMO: PackageDef[] = [
-  {
-    plan: "month2_small",
-    titleKey: "packages.month2_smallTitle",
-    priceKey: "packages.month2_smallPrice",
-    detailKey: "packages.month2_smallDetail",
-    Icon: Star,
-    highlight: true,
-  },
-  {
-    plan: "month2_large",
-    titleKey: "packages.month2_largeTitle",
-    priceKey: "packages.month2_largePrice",
-    detailKey: "packages.month2_largeDetail",
-    Icon: Star,
-    highlight: true,
-  },
-];
 
 export default function PackageSelect() {
   const navigate = useNavigate();
@@ -103,45 +48,6 @@ export default function PackageSelect() {
     }
   }
 
-  function renderCard(p: PackageDef) {
-    return (
-      <button
-        key={p.plan}
-        type="button"
-        onClick={() => choose(p.plan)}
-        className={`relative w-full rounded-3xl border-4 bg-white p-5 text-left shadow-lg transition-transform active:scale-[0.98] ${
-          p.highlight ? "border-husk-400 bg-husk-50" : "border-leaf-200"
-        }`}
-      >
-        {p.highlight && (
-          <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
-            <Flame size={18} /> {t("packages.promo")}
-          </span>
-        )}
-        <div className="flex items-center gap-4">
-          <span
-            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${
-              p.highlight ? "bg-husk-200 text-husk-600" : "bg-leaf-100 text-leaf-700"
-            }`}
-          >
-            <p.Icon size={34} strokeWidth={1.8} />
-          </span>
-          <div className="flex-1">
-            <div className="text-2xl font-extrabold text-bark-800">{t(p.titleKey)}</div>
-            <div className="mt-0.5 text-lg text-bark-500">{t(p.detailKey)}</div>
-          </div>
-        </div>
-        <div
-          className={`mt-3 rounded-2xl py-2.5 text-center text-2xl font-extrabold ${
-            p.highlight ? "bg-husk-300 text-bark-800" : "bg-leaf-600 text-white"
-          }`}
-        >
-          {t(p.priceKey)}
-        </div>
-      </button>
-    );
-  }
-
   return (
     <PhoneShell>
       <PageHeader title={t("packages.title")} icon={<Package size={24} />} backTo={-1} />
@@ -150,7 +56,7 @@ export default function PackageSelect() {
         <p className="text-center text-xl font-bold text-bark-700">
           {t("packages.greeting", { name: draft.firstName })}
         </p>
-        {renderCard(TRIAL)}
+        <PackageCard pkg={TRIAL_PACKAGE} onClick={() => choose(TRIAL_PACKAGE.plan)} />
 
         <div className="flex items-center gap-3 pt-1">
           <span className="h-px flex-1 bg-leaf-200" />
@@ -159,7 +65,9 @@ export default function PackageSelect() {
           </span>
           <span className="h-px flex-1 bg-leaf-200" />
         </div>
-        {REGULAR.map(renderCard)}
+        {REGULAR_PACKAGES.map((p) => (
+          <PackageCard key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
+        ))}
 
         <div className="flex items-center gap-3 pt-1">
           <span className="h-px flex-1 bg-husk-300" />
@@ -168,7 +76,9 @@ export default function PackageSelect() {
           </span>
           <span className="h-px flex-1 bg-husk-300" />
         </div>
-        {PROMO.map(renderCard)}
+        {PROMO_PACKAGES.map((p) => (
+          <PackageCard key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
+        ))}
       </main>
     </PhoneShell>
   );

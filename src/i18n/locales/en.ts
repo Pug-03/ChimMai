@@ -275,6 +275,13 @@ const en: Resources = {
     button: "Add +5 durians • 39 THB",
   },
 
+  upgrade: {
+    title: "Upgrade package",
+    intro: "Choose the right package for your shop — active right after payment.",
+    success: "Upgraded to {{plan}}! Unlimited access starts now.",
+    cta: "Start analyzing durians",
+  },
+
   payment: {
     bankKbank: "Kasikornbank",
     bankScb: "SCB",
@@ -303,7 +310,7 @@ const en: Resources = {
     cardExp: "Expiry",
     cvv: "CVV",
     emailLabel: "Email (for receipt)",
-    emailPlaceholder: "yourname@email.com",
+    emailPlaceholder: "yourname@gmail.com",
     emailHint: "We'll send a payment receipt to this address",
     emailReceipt: "Receipt will be sent to {{email}}",
     errEmail: "Please enter a valid email address.",

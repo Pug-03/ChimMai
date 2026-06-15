@@ -37,22 +37,27 @@ export function PageHeader({
   title,
   icon,
   backTo,
+  onBack,
   right,
 }: {
   title: string;
   icon?: ReactNode;
   backTo?: string | -1;
+  /** Custom back handler; takes precedence over `backTo` when provided. */
+  onBack?: () => void;
   right?: ReactNode;
 }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 bg-leaf-600 px-3 py-3 text-white shadow-md">
-      {backTo !== undefined && (
+      {(onBack || backTo !== undefined) && (
         <button
           type="button"
           aria-label={t("ui.back")}
-          onClick={() => (backTo === -1 ? navigate(-1) : navigate(backTo))}
+          onClick={() =>
+            onBack ? onBack() : backTo === -1 ? navigate(-1) : navigate(backTo!)
+          }
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 active:bg-white/35"
         >
           <ArrowLeft size={26} strokeWidth={2.5} />

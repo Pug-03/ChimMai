@@ -368,6 +368,8 @@ interface PaymentFlowProps {
   stepper?: ReactNode;
   /** Where the back button goes from the first step. */
   initialBackTo?: string | -1;
+  /** Custom back handler for the first step; takes precedence over `initialBackTo`. */
+  onBack?: () => void;
   /** Display text for the amount due, e.g. "299 บาท". */
   price: string;
   /** Display text describing what is being bought. */
@@ -394,6 +396,7 @@ export default function PaymentFlow({
   headerIcon,
   stepper,
   initialBackTo = -1,
+  onBack,
   price,
   planLabel,
   collectEmail = true,
@@ -454,7 +457,8 @@ export default function PaymentFlow({
       <PageHeader
         title={title}
         icon={headerIcon}
-        backTo={step === "bank" ? initialBackTo : undefined}
+        backTo={step === "bank" && !onBack ? initialBackTo : undefined}
+        onBack={step === "bank" && onBack ? onBack : undefined}
       />
       {stepper}
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">

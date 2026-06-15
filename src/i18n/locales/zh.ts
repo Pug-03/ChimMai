@@ -271,6 +271,13 @@ const zh: Resources = {
     button: "增加 +5 颗 • 39 泰铢",
   },
 
+  upgrade: {
+    title: "升级套餐",
+    intro: "为您的店铺选择合适的套餐，付款后立即生效。",
+    success: "已升级到 {{plan}}！立即享受不限次数使用。",
+    cta: "开始分析榴莲",
+  },
+
   payment: {
     bankKbank: "开泰银行",
     bankScb: "暹罗商业银行",
@@ -299,7 +306,7 @@ const zh: Resources = {
     cardExp: "有效期",
     cvv: "CVV",
     emailLabel: "电子邮箱（用于接收收据）",
-    emailPlaceholder: "yourname@email.com",
+    emailPlaceholder: "yourname@gmail.com",
     emailHint: "我们将把付款收据发送到此邮箱",
     emailReceipt: "收据将发送至 {{email}}",
     errEmail: "请输入正确的电子邮箱地址。",

@@ -273,6 +273,13 @@ const th = {
     button: "เติม +5 ลูก • 39฿",
   },
 
+  upgrade: {
+    title: "อัปเกรดแพ็กเกจ",
+    intro: "เลือกแพ็กเกจที่ใช่สำหรับร้านของคุณ ใช้งานได้ทันทีหลังชำระเงิน",
+    success: "อัปเกรดเป็น{{plan}}สำเร็จ! ใช้งานได้ไม่จำกัดทันที",
+    cta: "เริ่มวิเคราะห์ทุเรียน",
+  },
+
   payment: {
     bankKbank: "กสิกรไทย",
     bankScb: "ไทยพาณิชย์",
@@ -301,7 +308,7 @@ const th = {
     cardExp: "หมดอายุ",
     cvv: "CVV",
     emailLabel: "อีเมล (สำหรับรับใบเสร็จ)",
-    emailPlaceholder: "ชื่อ@อีเมล.com",
+    emailPlaceholder: "yourname@gmail.com",
     emailHint: "เราจะส่งใบเสร็จการชำระเงินไปที่อีเมลนี้",
     emailReceipt: "จะส่งใบเสร็จไปที่ {{email}}",
     errEmail: "กรุณากรอกอีเมลให้ถูกต้องครับ",

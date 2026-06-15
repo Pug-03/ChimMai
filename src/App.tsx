@@ -12,6 +12,7 @@ import AnalysisChat from "./pages/AnalysisChat";
 import History from "./pages/History";
 import Profile from "./pages/Profile";
 import TopUp from "./pages/TopUp";
+import Upgrade from "./pages/Upgrade";
 
 /** /app/* requires a registered user. */
 function RequireUser() {
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="/app/history" element={<History />} />
             <Route path="/app/profile" element={<Profile />} />
             <Route path="/app/topup" element={<TopUp />} />
+            <Route path="/app/upgrade" element={<Upgrade />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
