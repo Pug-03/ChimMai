@@ -1,8 +1,9 @@
-import type { AnalysisRecord, User } from "./types";
+import type { AnalysisRecord, CancelFeedback, User } from "./types";
 
 const USER_KEY = "duriansense.user";
 const HISTORY_KEY = "duriansense.history";
 const ACCOUNTS_KEY = "duriansense.accounts";
+const CANCEL_FEEDBACK_KEY = "duriansense.cancelFeedback";
 
 /** Registry of users who have registered, kept separately from the active
  *  session so a returning user can log back in after logging out. Keyed by
@@ -41,6 +42,18 @@ export function findAccountByPhone(phone: string): User | null {
   const key = phoneDigits(phone);
   if (!key) return null;
   return loadAccounts().find((a) => phoneDigits(a.phone) === key) ?? null;
+}
+
+/** Record why a merchant cancelled their package (kept for product feedback). */
+export function saveCancelFeedback(entry: CancelFeedback) {
+  try {
+    const raw = localStorage.getItem(CANCEL_FEEDBACK_KEY);
+    const list = raw ? (JSON.parse(raw) as CancelFeedback[]) : [];
+    list.push(entry);
+    localStorage.setItem(CANCEL_FEEDBACK_KEY, JSON.stringify(list));
+  } catch {
+    /* feedback log is best-effort; ignore storage failures */
+  }
 }
 
 /** Load the active session's user, or null when signed out. */

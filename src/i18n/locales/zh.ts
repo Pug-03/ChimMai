@@ -207,6 +207,7 @@ const zh: Resources = {
     planTitle: "当前套餐",
     upgradeAlert: "演示模式：套餐升级功能即将上线。",
     upgrade: "升级套餐",
+    cancelPackage: "取消套餐",
     statsTitle: "使用统计",
     totalScans: "扫描总数",
     thisWeek: "本周",
@@ -278,6 +279,23 @@ const zh: Resources = {
     currentBadge: "使用中",
     success: "已升级到 {{plan}}！立即享受不限次数使用。",
     cta: "开始分析榴莲",
+  },
+
+  cancel: {
+    title: "取消套餐",
+    intro: "请告诉我们取消的原因，以便我们改进。",
+    reason_expensive: "价格太高",
+    reason_rarely: "很少使用",
+    reason_features: "功能不符合需求",
+    reason_accuracy: "分析结果不够准确",
+    reason_competitor: "找到了更好的服务",
+    reason_other: "其他",
+    otherPlaceholder: "欢迎告诉我们更多...",
+    errPickReason: "请先选择一个原因。",
+    note: "取消后，账户将恢复为免费试用（分析次数有限）。您可以随时重新订购套餐。",
+    confirm: "确认取消套餐",
+    keep: "继续使用套餐",
+    success: "套餐已取消，感谢您的反馈！",
   },
 
   payment: {

@@ -57,6 +57,15 @@ export interface AnalysisRecord {
   chat: ChatMessage[];
 }
 
+/** A reason a merchant gave when cancelling their package — kept so the
+ *  product can be improved. `detail` carries free text for the "other" reason. */
+export interface CancelFeedback {
+  reason: string;
+  detail?: string;
+  plan: Plan;
+  createdAt: number;
+}
+
 // Plan display text now lives in the i18n `plans.*` keys (see src/i18n).
 
 export const TRIAL_LIMIT = 5;

@@ -13,6 +13,7 @@ import History from "./pages/History";
 import Profile from "./pages/Profile";
 import TopUp from "./pages/TopUp";
 import Upgrade from "./pages/Upgrade";
+import Cancel from "./pages/Cancel";
 
 /** /app/* requires a registered user. */
 function RequireUser() {
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="/app/profile" element={<Profile />} />
             <Route path="/app/topup" element={<TopUp />} />
             <Route path="/app/upgrade" element={<Upgrade />} />
+            <Route path="/app/cancel" element={<Cancel />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -211,6 +211,7 @@ const en: Resources = {
     planTitle: "Current package",
     upgradeAlert: "Demo mode: package upgrades are coming soon.",
     upgrade: "Upgrade package",
+    cancelPackage: "Cancel package",
     statsTitle: "Usage stats",
     totalScans: "Total scans",
     thisWeek: "This week",
@@ -282,6 +283,23 @@ const en: Resources = {
     currentBadge: "In use",
     success: "Upgraded to {{plan}}! Unlimited access starts now.",
     cta: "Start analyzing durians",
+  },
+
+  cancel: {
+    title: "Cancel package",
+    intro: "Please tell us why you're cancelling so we can improve.",
+    reason_expensive: "Too expensive",
+    reason_rarely: "I rarely use it",
+    reason_features: "Features don't fit my needs",
+    reason_accuracy: "Results aren't accurate enough",
+    reason_competitor: "Found a better service",
+    reason_other: "Other",
+    otherPlaceholder: "Tell us more...",
+    errPickReason: "Please pick a reason first.",
+    note: "After cancelling, your account returns to the free trial (limited analyses). You can subscribe again anytime.",
+    confirm: "Confirm cancellation",
+    keep: "Keep my package",
+    success: "Package cancelled. Thank you for your feedback!",
   },
 
   payment: {

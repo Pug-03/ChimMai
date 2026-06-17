@@ -93,15 +93,26 @@ export default function Profile() {
               </span>
             </BigButton>
           ) : (
-            <BigButton
-              variant="secondary"
-              className="min-h-12 text-lg"
-              onClick={() => navigate("/app/upgrade")}
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                <Star size={20} /> {t("profile.upgrade")}
-              </span>
-            </BigButton>
+            <>
+              <BigButton
+                variant="secondary"
+                className="min-h-12 text-lg"
+                onClick={() => navigate("/app/upgrade")}
+              >
+                <span className="inline-flex items-center justify-center gap-2">
+                  <Star size={20} /> {t("profile.upgrade")}
+                </span>
+              </BigButton>
+              {user.plan !== "trial" && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/app/cancel")}
+                  className="min-h-12 w-full text-center text-base font-bold text-bark-400 underline"
+                >
+                  {t("profile.cancelPackage")}
+                </button>
+              )}
+            </>
           )}
         </Card>
 
