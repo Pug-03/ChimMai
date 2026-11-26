@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
+import CertificateButton from "../components/CertificateButton";
 import Mascot from "../components/Mascot";
 import OutcomeCard from "../components/OutcomeCard";
 import ReminderCard from "../components/ReminderCard";
@@ -154,6 +155,8 @@ export default function AnalysisChat() {
 
         {!record.outcome && <ReminderCard record={record} />}
         <OutcomeCard record={record} />
+
+        <CertificateButton record={record} />
 
         {record.lot && record.lot === loadActiveLot() && (
           <BigButton variant="secondary" onClick={() => navigate("/app")}>

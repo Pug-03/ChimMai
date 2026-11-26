@@ -405,6 +405,24 @@ const zh: Resources = {
     unit: "{{count}} 个",
   },
 
+  certificate: {
+    button: "分享检测证书",
+    making: "正在生成证书...",
+    title: "榴莲检测证书",
+    ripeness: "成熟度 {{percent}}%",
+    authentic: "真榴莲（置信度 {{pct}}%）",
+    readyOn: "最佳食用：{{date}}",
+    readyNow: "最佳食用：今天",
+    checkedAt: "检测时间：{{date}}",
+    shop: "店铺：{{name}}",
+    phone: "电话：{{phone}}",
+    code: "结果编号 {{code}}",
+    disclaimer: "AI 根据照片和敲击声评估，仅供参考。",
+    shareText: "来自 DurianSense 的榴莲检测结果",
+    savedToast: "证书图片已保存",
+    error: "证书生成失败，请重试",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

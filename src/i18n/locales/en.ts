@@ -409,6 +409,24 @@ const en: Resources = {
     unit: "{{count}}",
   },
 
+  certificate: {
+    button: "Share inspection certificate",
+    making: "Making certificate...",
+    title: "Durian Inspection Certificate",
+    ripeness: "{{percent}}% ripe",
+    authentic: "Real durian ({{pct}}% confident)",
+    readyOn: "Ready to eat: {{date}}",
+    readyNow: "Ready to eat: today",
+    checkedAt: "Checked: {{date}}",
+    shop: "Shop: {{name}}",
+    phone: "Tel: {{phone}}",
+    code: "Result code {{code}}",
+    disclaimer: "AI assessment from photos and knock sound. Use as guidance.",
+    shareText: "Durian inspection result from DurianSense",
+    savedToast: "Certificate image saved",
+    error: "Couldn't make the certificate. Please try again.",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

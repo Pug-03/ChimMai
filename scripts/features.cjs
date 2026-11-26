@@ -244,6 +244,29 @@ check("lots: merchant starts a lot, analysis is filed under it, history summaris
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 5. Shareable inspection certificate
+// ---------------------------------------------------------------------------
+check("certificate: builds a PNG with the shop on it", async (browser) => {
+  const { ctx, page } = await open(browser, { user: MIDDLEMAN, history: [record("c1")] });
+  // Force the download path (headless has no share sheet to drive).
+  await ctx.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true });
+  });
+  await page.goto(URL + "#/app/analysis/c1");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /แชร์ใบรับรองผลตรวจ/ }).click(),
+  ]);
+  const file = path.join(SHOTS, "f5-certificate.png");
+  await download.saveAs(file);
+  const png = fs.readFileSync(file);
+  if (png.readUInt32BE(16) !== 1080 || png.readUInt32BE(20) !== 1350) {
+    throw new Error("certificate is not 1080x1350");
+  }
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({
