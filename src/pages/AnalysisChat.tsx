@@ -7,6 +7,7 @@ import {
   ScanSearch,
   Send,
   ShieldCheck,
+  Sprout,
   Volume2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -82,6 +83,9 @@ export default function AnalysisChat() {
         ? t("analysisChat.authentic", { pct: result.realConfidence })
         : t("analysisChat.notAuthentic", { pct: result.realConfidence }),
     },
+    ...(record.variety
+      ? [{ Icon: Sprout, label: t("variety.fact"), value: t(`variety.${record.variety}.name`) }]
+      : []),
     { Icon: Gauge, label: t("analysisChat.factRipeness"), value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
     { Icon: Volume2, label: t("analysisChat.factKnock"), value: result.knockNote },
     { Icon: Clock, label: t("analysisChat.factTiming"), value: result.daysToEat },

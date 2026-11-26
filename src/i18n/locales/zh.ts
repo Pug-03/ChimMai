@@ -430,6 +430,21 @@ const zh: Resources = {
     empty: "本月还没有检测",
   },
 
+  variety: {
+    title: "品种",
+    optional: "可选",
+    hint: "知道品种，AI 判断更准确",
+    unknown: "不确定",
+    fact: "品种",
+    cert: "品种：{{name}}",
+    monthong: { name: "金枕头", tip: "成熟时果柄萎缩、刺间距变大、敲击声空，气味较淡" },
+    chanee: { name: "差尼", tip: "气味比其他品种浓，外壳青褐色，熟得快，需每天检查" },
+    kanyao: { name: "长柄", tip: "果柄明显较长，刺尖变褐变软即成熟" },
+    puangmanee: { name: "彭马尼", tip: "果小、熟得快、香甜，容易过熟" },
+    kradum: { name: "金纽扣", tip: "果小圆形，季节最早成熟，果肉软薄" },
+    musangking: { name: "猫山王", tip: "果底有星形纹，成熟后常自然掉落，果肉深黄、气味浓" },
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

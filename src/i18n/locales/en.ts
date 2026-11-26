@@ -434,6 +434,21 @@ const en: Resources = {
     empty: "Nothing checked this month yet",
   },
 
+  variety: {
+    title: "Variety",
+    optional: "Optional",
+    hint: "Knowing the variety helps the AI judge better",
+    unknown: "Not sure",
+    fact: "Variety",
+    cert: "Variety: {{name}}",
+    monthong: { name: "Mon Thong", tip: "When ripe the stem wilts, spines spread apart, the knock sounds hollow; mild smell" },
+    chanee: { name: "Chanee", tip: "Stronger smell than most; green-brown husk; ripens fast, check daily" },
+    kanyao: { name: "Kan Yao", tip: "Very long stem; ripe when spine tips turn brown and soften" },
+    puangmanee: { name: "Puang Manee", tip: "Small fruit that ripens fast with a sweet smell; overripens quickly" },
+    kradum: { name: "Kradum Thong", tip: "Small, round, earliest of the season; soft, thin flesh" },
+    musangking: { name: "Musang King", tip: "Star pattern on the bottom; often drops when ripe; deep yellow, strong smell" },
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

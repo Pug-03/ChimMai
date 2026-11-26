@@ -291,6 +291,26 @@ check("monthly: profile shows this month vs last month", async (browser) => {
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 7. Variety
+// ---------------------------------------------------------------------------
+check("variety: picking one shows its tip and is saved on the result", async (browser) => {
+  const { ctx, page } = await open(browser, { user: CONSUMER });
+  await page.goto(URL + "#/app");
+  await page.getByRole("radio", { name: "หมอนทอง" }).click();
+  await page.getByText(/ร่องหนามห่าง/).waitFor();
+  await shot(page, "f7-variety");
+  const gal = page.locator('input[accept="image/*"]:not([capture])');
+  for (const i of [0, 1, 2]) {
+    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
+  }
+  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
+  await page.getByText("พันธุ์", { exact: true }).waitFor({ timeout: 15000 });
+  await page.getByText("หมอนทอง", { exact: true }).waitFor();
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({

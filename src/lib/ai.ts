@@ -8,6 +8,7 @@ import { supabase } from "./supabase";
 import { analyzeDurian as mockAnalyze, followUpReply } from "./mockAi";
 import type { AnalysisResult, ChatMessage } from "./types";
 import type { KnockFeatures } from "./audioFeatures";
+import { varietyPromptName } from "./varieties";
 import i18n from "../i18n";
 
 export interface DurianPhotos {
@@ -20,11 +21,12 @@ export interface DurianPhotos {
 export async function analyzeDurian(
   photos: DurianPhotos,
   knock: KnockFeatures | null,
+  variety: string | null = null,
 ): Promise<AnalysisResult> {
   if (supabase) {
     try {
       const { data, error } = await supabase.functions.invoke("analyze-durian", {
-        body: { photos, knock, lang: i18n.language },
+        body: { photos, knock, variety: varietyPromptName(variety), lang: i18n.language },
       });
       if (!error && data && typeof data.isRealDurian === "boolean") {
         return data as AnalysisResult;

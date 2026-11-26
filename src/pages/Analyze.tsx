@@ -17,6 +17,7 @@ import CameraCapture from "../components/CameraCapture";
 import DueReminders from "../components/DueReminders";
 import DurianGuide from "../components/DurianGuide";
 import LotBar from "../components/LotBar";
+import VarietyPicker from "../components/VarietyPicker";
 import Mascot from "../components/Mascot";
 import { BigButton, Card, PhoneShell } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -26,6 +27,7 @@ import { analyzeDurian } from "../lib/ai";
 import { extractKnockFeatures } from "../lib/audioFeatures";
 import { formatAnalysisMessage } from "../lib/mockAi";
 import { loadActiveLot, saveActiveLot } from "../lib/lots";
+import type { VarietyId } from "../lib/varieties";
 import { checkPhoto, type PhotoIssue } from "../lib/photoQuality";
 import { fileToThumbnail } from "../lib/storage";
 import {
@@ -54,9 +56,11 @@ function buildAnalysisRecord(
   audio: string,
   result: AnalysisResult,
   lot: string | null,
+  variety: VarietyId | null,
 ): AnalysisRecord {
   return {
     ...(lot ? { lot } : {}),
+    ...(variety ? { variety } : {}),
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: Date.now(),
     photos,
@@ -176,6 +180,7 @@ export default function Analyze() {
   // Quality warning per photo (dark / bright / blurry), null when it looks fine.
   const [issues, setIssues] = useState<Partial<Record<PhotoKey, PhotoIssue | null>>>({});
   const [analyzing, setAnalyzing] = useState(false);
+  const [variety, setVariety] = useState<VarietyId | null>(null);
   // Merchant batch mode: analyses are filed under the active lot.
   const isMerchant = user?.role === "middleman";
   const [lot, setLot] = useState<string | null>(() => (isMerchant ? loadActiveLot() : null));
@@ -244,6 +249,7 @@ export default function Analyze() {
       const result = await analyzeDurian(
         { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
         knock,
+        variety,
       );
       // Feature 1: if it isn't a real durian, tell the user and don't record it.
       if (!result.isRealDurian) {
@@ -256,6 +262,7 @@ export default function Analyze() {
         recorder.audio!,
         result,
         lot,
+        variety,
       );
       addRecord(record);
       navigate(`/app/analysis/${record.id}`);
@@ -285,6 +292,8 @@ export default function Analyze() {
             onSeeDetails={() => navigate("/app/profile")}
           />
         )}
+
+        <VarietyPicker value={variety} onChange={setVariety} />
 
         {/* Step 1: photos */}
         <Card className="space-y-2">

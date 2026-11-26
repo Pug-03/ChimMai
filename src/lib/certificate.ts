@@ -30,6 +30,9 @@ export function certificateContent(
   const day = (d: Date | number) => new Date(d).toLocaleDateString(locale, { dateStyle: "medium" });
   const lines = [
     t("certificate.authentic", { pct: record.result.realConfidence }),
+    ...(record.variety
+      ? [t("variety.cert", { name: t(`variety.${record.variety}.name`) })]
+      : []),
     ready.getTime() <= now
       ? t("certificate.readyNow")
       : t("certificate.readyOn", { date: day(ready) }),

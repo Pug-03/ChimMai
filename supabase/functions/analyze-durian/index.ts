@@ -67,6 +67,7 @@ Deno.serve(async (req) => {
   let body: {
     photos?: { stem?: string; body?: string; bottom?: string };
     knock?: KnockFeatures | null;
+    variety?: string | null;
     lang?: string;
   };
   try {
@@ -125,6 +126,13 @@ Deno.serve(async (req) => {
           content: [
             ...imageBlocks,
             { type: "text", text: knock },
+            ...(body.variety
+              ? [{
+                  type: "text" as const,
+                  text: `The user says this is a ${String(body.variety).slice(0, 40)} durian; ` +
+                    "use that variety's typical ripening signs.",
+                }]
+              : []),
             { type: "text", text: "Analyze this durian and return the JSON result." },
           ],
         },

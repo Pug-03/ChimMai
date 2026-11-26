@@ -60,6 +60,8 @@ export interface AnalysisRecord {
   chat: ChatMessage[];
   /** "Remind me when it's ready": when to remind, and whether it was dismissed. */
   reminder?: { at: number; done?: boolean };
+  /** Variety the user picked before analysing (see lib/varieties). */
+  variety?: string;
   /** Merchant batch ("lot") this fruit was checked in, if any. */
   lot?: string;
   /** What the user found when they cut the fruit open (ground truth for the AI). */

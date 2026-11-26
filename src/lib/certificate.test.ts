@@ -57,4 +57,8 @@ describe("certificateContent", () => {
     expect(c.lines).toHaveLength(3);
     expect(c.lines[1]).toBe("certificate.readyNow");
   });
+  it("adds the variety line when one was picked", () => {
+    const c = certificateContent({ ...record, variety: "monthong" }, null, t, "th-TH", record.createdAt);
+    expect(c.lines[1]).toBe('variety.cert:{"name":"variety.monthong.name"}');
+  });
 });
