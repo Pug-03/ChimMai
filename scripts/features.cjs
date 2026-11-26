@@ -267,6 +267,30 @@ check("certificate: builds a PNG with the shop on it", async (browser) => {
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 6. Monthly summary
+// ---------------------------------------------------------------------------
+check("monthly: profile shows this month vs last month", async (browser) => {
+  const now = new Date();
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15).getTime();
+  const h = [
+    record("m1", { lot: "L1", result: { ripenessPercent: 80 } }),
+    record("m2", { lot: "L1", result: { ripenessPercent: 92 } }),
+    record("m3", { result: { ripenessPercent: 55 } }),
+    record("p1", { createdAt: lastMonth }),
+  ];
+  const { ctx, page } = await open(browser, { user: MIDDLEMAN, history: h });
+  await page.goto(URL + "#/app/profile");
+  await page.getByText(/^สรุปเดือน/).waitFor();
+  await page.getByText("เดือนก่อนตรวจ 1 ลูก").waitFor();
+  await page.getByText("1 ล็อต").waitFor();
+  const cells = await page.locator("dl dd").allInnerTexts();
+  if (cells.join(",") !== "3,1,1,1") throw new Error("month summary was " + cells.join(","));
+  await page.getByText(/^สรุปเดือน/).scrollIntoViewIfNeeded();
+  await shot(page, "f6-monthly");
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({

@@ -427,6 +427,13 @@ const en: Resources = {
     error: "Couldn't make the certificate. Please try again.",
   },
 
+  monthly: {
+    title: "{{month}} summary",
+    previous: "Last month: {{count}} checked",
+    lots: "{{count}} lots",
+    empty: "Nothing checked this month yet",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

@@ -4,20 +4,25 @@ import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import BottomNav from "../components/BottomNav";
+import LotSummaryCard from "../components/LotSummaryCard";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
 import { FREE_WEEKLY_LIMIT, TRIAL_LIMIT } from "../lib/types";
 import { scansThisWeek } from "../lib/storage";
+import { monthSummary } from "../lib/monthly";
 import { outcomeAccuracy } from "../lib/outcome";
+import { dateLocale } from "../i18n";
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, history, quota, logout } = useApp();
   if (!user) return null;
 
   const weekly = scansThisWeek(history);
   const accuracy = outcomeAccuracy(history);
+  const month = monthSummary(history);
+  const monthName = new Date().toLocaleDateString(dateLocale(i18n.language), { month: "long" });
   const planLabel = t(`plans.${user.plan}Label`);
   const planLimit =
     user.plan === "consumer"
@@ -196,6 +201,13 @@ export default function Profile() {
             </div>
           )}
         </Card>
+
+        <LotSummaryCard title={t("monthly.title", { month: monthName })} summary={month}>
+          <p className="flex flex-wrap justify-between gap-x-3 text-base text-bark-500">
+            <span>{month.total === 0 ? t("monthly.empty") : t("monthly.previous", { count: month.previous })}</span>
+            {month.lots > 0 && <span className="font-bold">{t("monthly.lots", { count: month.lots })}</span>}
+          </p>
+        </LotSummaryCard>
 
         <BigButton
           variant="danger"

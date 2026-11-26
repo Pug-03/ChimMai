@@ -423,6 +423,13 @@ const zh: Resources = {
     error: "证书生成失败，请重试",
   },
 
+  monthly: {
+    title: "{{month}}汇总",
+    previous: "上月检测 {{count}} 个",
+    lots: "{{count}} 个批次",
+    empty: "本月还没有检测",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

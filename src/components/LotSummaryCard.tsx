@@ -1,9 +1,18 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LotSummary } from "../lib/lots";
 import { Card } from "./ui";
 
 /** Ripeness split for a lot: total / ready to sell / needs time / sell today. */
-export default function LotSummaryCard({ title, summary }: { title: string; summary: LotSummary }) {
+export default function LotSummaryCard({
+  title,
+  summary,
+  children,
+}: {
+  title: string;
+  summary: LotSummary;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const cells: { label: string; value: number; dot?: string }[] = [
     { label: t("lot.total"), value: summary.total },
@@ -25,6 +34,7 @@ export default function LotSummaryCard({ title, summary }: { title: string; summ
           </div>
         ))}
       </dl>
+      {children}
     </Card>
   );
 }
