@@ -4,7 +4,13 @@ const fs = require("fs");
 const path = require("path");
 
 const URL = process.env.SMOKE_URL || "http://localhost:5173/";
-const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
+// Windows uses the installed Edge; elsewhere fall back to Playwright's own
+// cached Chromium (override with SMOKE_BROWSER=/path/to/chrome).
+const EDGE =
+  process.env.SMOKE_BROWSER ||
+  (process.platform === "win32"
+    ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    : undefined);
 const SHOTS = path.join(__dirname, "..", "smoke-shots");
 
 const PNG = Buffer.from(
@@ -87,7 +93,7 @@ async function consumerFlow(browser) {
   await page.getByAltText("รูปขั้ว (ด้านบน)").waitFor();
 
   // Photos 2 & 3 (body, bottom): gallery picker.
-  const galInputs = page.locator('input[accept="image/*"]');
+  const galInputs = page.locator('input[accept="image/*"]:not([capture])');
   for (const i of [1, 2]) {
     await galInputs.nth(i).setInputFiles({
       name: `durian-${i}.png`,
@@ -133,6 +139,7 @@ async function consumerFlow(browser) {
   await page.getByRole("button", { name: /เติม \+5/ }).click();
   await page.getByRole("heading", { name: "เติมโควต้า" }).waitFor();
   await shot(page, "17-topup-bank");
+  await page.getByPlaceholder("yourname@gmail.com").fill("pa@demo.com");
   await page.getByText("กสิกรไทย").click();
   await page.getByText("บัตรเครดิต / เดบิต").click();
   await page.getByPlaceholder("1234 5678 9012 3456").fill("4111111111111111");
@@ -183,7 +190,7 @@ async function middlemanFlow(browser) {
   // Pick the large-shop 2-month promo (559 THB) -> payment
   await page.getByText("ร้านรายใหญ่ 2 เดือน").click();
   await page.getByText("เลือกธนาคารของคุณ").waitFor();
-  await page.getByPlaceholder("ชื่อ@อีเมล.com").fill("shop@demo.com");
+  await page.getByPlaceholder("yourname@gmail.com").fill("shop@demo.com");
   await shot(page, "12-payment-bank");
   await page.getByText("กสิกรไทย").click();
   await page.getByText("เลือกวิธีชำระเงิน").waitFor();
