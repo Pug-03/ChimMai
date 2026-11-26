@@ -378,6 +378,16 @@ const en: Resources = {
     accuracy: "Right on {{matched}} of {{rated}} opened durians",
   },
 
+  photoQuality: {
+    dark: "Too dark — try somewhere brighter",
+    bright: "Too bright — avoid direct sun or lamps",
+    blurry: "Blurry — hold the phone still and retake",
+    liveDark: "Too dark — find more light",
+    liveBright: "Too bright",
+    liveBlurry: "Hold still until the picture is sharp",
+    liveOk: "Looks sharp — take the photo",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

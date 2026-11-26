@@ -24,6 +24,7 @@ import { useAudioRecorder } from "../hooks/useAudioRecorder";
 import { analyzeDurian } from "../lib/ai";
 import { extractKnockFeatures } from "../lib/audioFeatures";
 import { formatAnalysisMessage } from "../lib/mockAi";
+import { checkPhoto, type PhotoIssue } from "../lib/photoQuality";
 import { fileToThumbnail } from "../lib/storage";
 import {
   FREE_WEEKLY_LIMIT,
@@ -168,6 +169,8 @@ export default function Analyze() {
     body: null,
     bottom: null,
   });
+  // Quality warning per photo (dark / bright / blurry), null when it looks fine.
+  const [issues, setIssues] = useState<Partial<Record<PhotoKey, PhotoIssue | null>>>({});
   const [analyzing, setAnalyzing] = useState(false);
   const [cameraFor, setCameraFor] = useState<PhotoKey | null>(null);
   // One hidden input per slot × source (camera / gallery)
@@ -178,13 +181,25 @@ export default function Analyze() {
     onUploaded: () => toast.show(t("analyze.uploadedToast")),
   });
 
+  /** Store a photo for a slot, then check it and warn if it's too dark/blurry. */
+  function setPhoto(key: PhotoKey, url: string) {
+    setPhotos((p) => ({ ...p, [key]: url }));
+    setIssues((i) => ({ ...i, [key]: null }));
+    const titleKey = photoTitleKey(key);
+    checkPhoto(url).then((issue) => {
+      setIssues((i) => ({ ...i, [key]: issue }));
+      toast.show(
+        issue
+          ? t(`photoQuality.${issue}`)
+          : t("analyze.photoTakenToast", { title: titleKey ? t(titleKey) : "" }),
+      );
+    });
+  }
+
   async function onPhotoPicked(key: PhotoKey, file: File | undefined) {
     if (!file) return;
     try {
-      const thumb = await fileToThumbnail(file);
-      setPhotos((p) => ({ ...p, [key]: thumb }));
-      const titleKey = photoTitleKey(key);
-      toast.show(t("analyze.photoTakenToast", { title: titleKey ? t(titleKey) : "" }));
+      setPhoto(key, await fileToThumbnail(file));
     } catch {
       alert(t("analyze.readImgError"));
     }
@@ -307,6 +322,12 @@ export default function Analyze() {
                     <span className="block text-sm text-bark-500">
                       {t(s.hintKey)}
                     </span>
+                    {done && issues[s.key] && (
+                      <span className="mt-0.5 flex items-center gap-1 text-sm font-bold text-red-600">
+                        <AlertTriangle size={14} className="shrink-0" />
+                        {t(`photoQuality.${issues[s.key]}`)}
+                      </span>
+                    )}
                   </span>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold ${
@@ -433,9 +454,7 @@ export default function Analyze() {
         <CameraCapture
           title={photoTitleKey(cameraFor) ? t(photoTitleKey(cameraFor)!) : ""}
           onCapture={(url) => {
-            const titleKey = photoTitleKey(cameraFor);
-            setPhotos((p) => ({ ...p, [cameraFor]: url }));
-            toast.show(t("analyze.photoTakenToast", { title: titleKey ? t(titleKey) : "" }));
+            setPhoto(cameraFor, url);
             setCameraFor(null);
           }}
           onPickFromDevice={() => {

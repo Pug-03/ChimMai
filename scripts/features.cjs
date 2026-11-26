@@ -155,9 +155,41 @@ check("outcome: report verdict + flesh photo, accuracy shows on profile", async 
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 3. Photo quality guidance
+// ---------------------------------------------------------------------------
+const DARK_PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAM0lEQVR4nO3NMQEAMAyEwG/G9y+4EsiSjRMAr20uzWk9DhYcIAfIAXKAHCAHyAFygByEfPvCAF7m3Hb6AAAAAElFTkSuQmCC";
+
+check("photo quality: dark upload gets a retake warning", async (browser) => {
+  const { ctx, page } = await open(browser, { user: CONSUMER });
+  await page.goto(URL + "#/app");
+  await page
+    .locator('input[accept="image/*"]:not([capture])')
+    .first()
+    .setInputFiles({ name: "dark.png", mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
+  await page.getByText("ภาพมืดไป ลองถ่ายในที่สว่างขึ้น").first().waitFor();
+  await shot(page, "f3-photo-dark");
+  await ctx.close();
+});
+
+check("photo quality: live hint shows while the camera is open", async (browser) => {
+  const { ctx, page } = await open(browser, { user: CONSUMER });
+  await ctx.grantPermissions(["camera"]);
+  await page.goto(URL + "#/app");
+  await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
+  await page.getByRole("status").filter({ hasText: /ภาพชัดดี|แสง|ถือให้นิ่ง/ }).waitFor();
+  await shot(page, "f3-camera-live");
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
-  const browser = await chromium.launch({ executablePath: BROWSER, headless: true });
+  const browser = await chromium.launch({
+    executablePath: BROWSER,
+    headless: true,
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  });
   let failed = 0;
   const only = process.argv[2];
   try {

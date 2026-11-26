@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { measurePixels, photoIssue, samplePixels, type PhotoIssue } from "../lib/photoQuality";
 
 /**
  * In-app camera capture. Opens the live camera with getUserMedia, lets the
@@ -24,6 +25,8 @@ export default function CameraCapture({
   const streamRef = useRef<MediaStream | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  // Live quality hint, refreshed a few times a second while the camera runs.
+  const [live, setLive] = useState<PhotoIssue | "ok" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +60,17 @@ export default function CameraCapture({
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setInterval(() => {
+      const v = videoRef.current;
+      if (!v || !v.videoWidth) return;
+      const px = samplePixels(v, v.videoWidth, v.videoHeight);
+      if (px) setLive(photoIssue(measurePixels(px)) ?? "ok");
+    }, 700);
+    return () => window.clearInterval(id);
+  }, [ready]);
 
   function stopCamera() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -158,6 +172,18 @@ export default function CameraCapture({
               <span className="rounded-full bg-black/55 px-4 py-1.5 text-sm font-bold text-white">
                 {t("camera.framingHint")}
               </span>
+              {live && (
+                <span
+                  role="status"
+                  className={`rounded-full px-4 py-1.5 text-base font-bold ${
+                    live === "ok" ? "bg-leaf-600 text-white" : "bg-husk-300 text-bark-800"
+                  }`}
+                >
+                  {live === "ok"
+                    ? t("photoQuality.liveOk")
+                    : t(`photoQuality.live${live[0].toUpperCase()}${live.slice(1)}`)}
+                </span>
+              )}
             </div>
           </>
         )}

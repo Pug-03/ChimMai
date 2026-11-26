@@ -374,6 +374,16 @@ const zh: Resources = {
     accuracy: "已剖开的 {{rated}} 个中判断正确 {{matched}} 个",
   },
 
+  photoQuality: {
+    dark: "照片太暗，请到更亮的地方拍摄",
+    bright: "光线太强，请避开阳光或灯光直射",
+    blurry: "照片模糊，请拿稳手机重新拍摄",
+    liveDark: "光线不足，请找更亮的地方",
+    liveBright: "光线太强",
+    liveBlurry: "请拿稳，等画面清晰再拍",
+    liveOk: "画面清晰，可以拍了",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:
