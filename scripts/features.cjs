@@ -200,7 +200,12 @@ check("photo quality: live hint shows while the camera is open", async (browser)
   await ctx.grantPermissions(["camera"]);
   await page.goto(URL + "#/app");
   await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
-  await page.getByRole("status").filter({ hasText: /ภาพชัดดี|แสง|ถือให้นิ่ง/ }).waitFor();
+  try {
+    await page.getByRole("status").filter({ hasText: /ภาพชัดดี|แสง|ถือให้นิ่ง/ }).waitFor();
+  } catch (e) {
+    await shot(page, "f3-camera-live-FAILED");
+    throw e;
+  }
   await shot(page, "f3-camera-live");
   await ctx.close();
 });
