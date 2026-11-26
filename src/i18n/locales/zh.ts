@@ -341,6 +341,21 @@ const zh: Resources = {
     startAnalyze: "开始分析榴莲",
   },
 
+  reminder: {
+    readyToday: "今天就可以吃了",
+    readyOn: "{{date}} 可以吃",
+    remindMe: "到那天提醒我",
+    addAgain: "再次添加到日历",
+    isSet: "已设置提醒",
+    setToast: "已设置提醒，请在日历中点击“添加”",
+    eventTitle: "榴莲可以吃啦！",
+    eventDesc: "您在 {{date}} 检测的榴莲（成熟度 {{percent}}%）今天应该可以吃了。剖开后请在 DurianSense 告诉我们结果。",
+    dueTitle: "今天可以吃啦！",
+    dueBody: "您在 {{date}} 检测的榴莲今天应该可以吃了",
+    open: "查看",
+    dismiss: "关闭",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

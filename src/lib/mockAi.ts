@@ -3,11 +3,11 @@ import i18n from "../i18n";
 
 /** Ripeness bands; the human-readable text comes from the i18n `ai.*` keys
  *  so analysis output follows the language selected at analysis time. */
-const PROFILES: { id: string; range: [number, number] }[] = [
-  { id: "young", range: [40, 60] },
-  { id: "nearRipe", range: [60, 75] },
-  { id: "justRipe", range: [75, 90] },
-  { id: "overRipe", range: [90, 98] },
+const PROFILES: { id: string; range: [number, number]; eatInDays: number }[] = [
+  { id: "young", range: [40, 60], eatInDays: 5 },
+  { id: "nearRipe", range: [60, 75], eatInDays: 2 },
+  { id: "justRipe", range: [75, 90], eatInDays: 0 },
+  { id: "overRipe", range: [90, 98], eatInDays: 0 },
 ];
 
 function rand(min: number, max: number) {
@@ -26,6 +26,7 @@ export function analyzeDurian(): AnalysisResult {
     ripenessPercent: p,
     ripenessLabel: i18n.t(`${base}.label`),
     daysToEat: i18n.t(`${base}.daysToEat`),
+    eatInDays: profile.eatInDays,
     knockNote: i18n.t(`${base}.knockNote`),
     suggestion: i18n.t(`${base}.suggestion`),
     summary: i18n.t(`${base}.summary`, { p }),

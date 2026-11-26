@@ -1,0 +1,164 @@
+/* End-to-end checks for the post-Phase-2 features, driving the app in headless
+ * Chromium via playwright-core. State is seeded straight into localStorage so
+ * each check is deterministic (the mock AI picks a random ripeness).
+ *
+ *   FEATURES_URL=http://localhost:5173/ node scripts/features.cjs
+ */
+const { chromium } = require("playwright-core");
+const fs = require("fs");
+const path = require("path");
+
+const URL = process.env.FEATURES_URL || process.env.SMOKE_URL || "http://localhost:5173/";
+const BROWSER =
+  process.env.SMOKE_BROWSER ||
+  (process.platform === "win32"
+    ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    : process.platform === "darwin" &&
+        fs.existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+      ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+      : undefined);
+const SHOTS = path.join(__dirname, "..", "smoke-shots");
+const DAY = 24 * 60 * 60 * 1000;
+
+// 1×1 grey JPEG-ish PNG is enough for thumbnails.
+const PIXEL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+function result(over = {}) {
+  return {
+    isRealDurian: true,
+    realConfidence: 95,
+    ripenessPercent: 65,
+    ripenessLabel: "เกือบสุก",
+    daysToEat: "อีกประมาณ 2–3 วัน",
+    eatInDays: 3,
+    knockNote: "เสียงเคาะเริ่มโปร่ง",
+    suggestion: "รออีก 2–3 วัน",
+    summary: "ลูกนี้เกือบสุกแล้วครับ",
+    ...over,
+  };
+}
+
+function record(id, { result: r, ...over } = {}) {
+  return {
+    id,
+    createdAt: Date.now(),
+    photos: { stem: PIXEL, body: PIXEL, bottom: PIXEL },
+    result: result(r),
+    chat: [{ from: "ai", text: "ลูกนี้เกือบสุกแล้วครับ", time: Date.now() }],
+    ...over,
+  };
+}
+
+const MIDDLEMAN = {
+  role: "middleman",
+  firstName: "สมชาย",
+  lastName: "ใจดี",
+  shopName: "ร้านทดสอบ",
+  phone: "0898765432",
+  plan: "month1_small",
+  createdAt: Date.now(),
+};
+
+const CONSUMER = {
+  role: "consumer",
+  firstName: "ป้าทดสอบ",
+  phone: "0812345678",
+  plan: "consumer",
+  createdAt: Date.now(),
+};
+
+const errors = [];
+
+async function open(browser, { user, history = [], extra = {} }) {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    acceptDownloads: true,
+  });
+  await ctx.addInitScript(
+    ([u, h, x]) => {
+      if (sessionStorage.getItem("__seeded")) return;
+      sessionStorage.setItem("__seeded", "1");
+      localStorage.clear();
+      localStorage.setItem("duriansense.lang", "th");
+      localStorage.setItem("duriansense.user", JSON.stringify(u));
+      localStorage.setItem("duriansense.history", JSON.stringify(h));
+      for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v);
+    },
+    [user, history, extra],
+  );
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  return { ctx, page };
+}
+
+async function shot(page, name) {
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
+}
+
+const CHECKS = [];
+const check = (name, fn) => CHECKS.push({ name, fn });
+
+// ---------------------------------------------------------------------------
+// 1. Ready-to-eat reminder
+// ---------------------------------------------------------------------------
+check("reminder: due banner on home can be dismissed", async (browser) => {
+  const due = record("due", {
+    createdAt: Date.now() - 3 * DAY,
+    reminder: { at: Date.now() - DAY },
+  });
+  const { ctx, page } = await open(browser, { user: CONSUMER, history: [due] });
+  await page.goto(URL + "#/app");
+  await page.getByText("ถึงวันกินแล้ว!").waitFor();
+  await shot(page, "f1-reminder-due");
+  await page.getByRole("button", { name: "ปิด" }).click();
+  await page.getByText("ถึงวันกินแล้ว!").waitFor({ state: "detached" });
+  await ctx.close();
+});
+
+check("reminder: set from result page downloads a calendar event", async (browser) => {
+  const { ctx, page } = await open(browser, { user: CONSUMER, history: [record("r1")] });
+  await page.goto(URL + "#/app/analysis/r1");
+  await page.getByText(/พร้อมกินวันที่/).waitFor();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /เตือนฉันวันนั้น/ }).click(),
+  ]);
+  const ics = fs.readFileSync(await download.path(), "utf8");
+  if (!ics.includes("BEGIN:VEVENT") || !ics.includes("TRIGGER:PT9H")) {
+    throw new Error("calendar file looks wrong:\n" + ics);
+  }
+  await page.getByText("ตั้งเตือนไว้แล้ว").waitFor();
+  await shot(page, "f1-reminder-set");
+  await ctx.close();
+});
+
+(async () => {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const browser = await chromium.launch({ executablePath: BROWSER, headless: true });
+  let failed = 0;
+  const only = process.argv[2];
+  try {
+    for (const c of CHECKS) {
+      if (only && !c.name.startsWith(only)) continue;
+      try {
+        await c.fn(browser);
+        console.log(`  OK   ${c.name}`);
+      } catch (e) {
+        failed++;
+        console.log(`  FAIL ${c.name}\n       ${e.message.split("\n")[0]}`);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  if (errors.length) {
+    failed++;
+    console.error("Page errors:\n" + errors.join("\n"));
+  }
+  if (failed) {
+    console.error(`\n${failed} feature check(s) failed`);
+    process.exit(1);
+  }
+  console.log("\nAll feature checks passed");
+})();

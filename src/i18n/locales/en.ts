@@ -345,6 +345,21 @@ const en: Resources = {
     startAnalyze: "Start analyzing durians",
   },
 
+  reminder: {
+    readyToday: "Ready to eat today",
+    readyOn: "Ready to eat on {{date}}",
+    remindMe: "Remind me that day",
+    addAgain: "Add to calendar again",
+    isSet: "Reminder set",
+    setToast: "Reminder set. Tap \"Add\" in your calendar.",
+    eventTitle: "Your durian is ready to eat!",
+    eventDesc: "The durian you checked on {{date}} ({{percent}}% ripe) should be ready today. After you open it, tell DurianSense how it was.",
+    dueTitle: "It's eating day!",
+    dueBody: "The durian you checked on {{date}} should be ready today",
+    open: "View",
+    dismiss: "Dismiss",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

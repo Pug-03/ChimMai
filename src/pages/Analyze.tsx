@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 
 import BottomNav from "../components/BottomNav";
 import CameraCapture from "../components/CameraCapture";
+import DueReminders from "../components/DueReminders";
 import DurianGuide from "../components/DurianGuide";
 import Mascot from "../components/Mascot";
 import { BigButton, Card, PhoneShell } from "../components/ui";
@@ -244,6 +245,8 @@ export default function Analyze() {
       <AnalyzeHeader name={user?.firstName ?? ""} remaining={quota.remaining} />
 
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
+        <DueReminders />
+
         {!quota.blocked && <ReadinessBar ready={ready} readyCount={readyCount} />}
 
         {quota.blocked && (

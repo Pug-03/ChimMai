@@ -43,6 +43,9 @@ export interface AnalysisResult {
   ripenessPercent: number;
   ripenessLabel: string;
   daysToEat: string;
+  /** Whole days from the analysis until the fruit is best to eat (0 = now).
+   *  Optional because records saved before this field existed lack it. */
+  eatInDays?: number;
   suggestion: string;
   knockNote: string;
   summary: string;
@@ -55,6 +58,8 @@ export interface AnalysisRecord {
   audio?: string; // data URL
   result: AnalysisResult;
   chat: ChatMessage[];
+  /** "Remind me when it's ready": when to remind, and whether it was dismissed. */
+  reminder?: { at: number; done?: boolean };
 }
 
 /** A reason a merchant gave when cancelling their package — kept so the

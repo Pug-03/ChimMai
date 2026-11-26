@@ -40,6 +40,7 @@ const RESULT_SCHEMA = {
     ripenessPercent: { type: "integer" },
     ripenessLabel: { type: "string" },
     daysToEat: { type: "string" },
+    eatInDays: { type: "integer" },
     knockNote: { type: "string" },
     suggestion: { type: "string" },
     summary: { type: "string" },
@@ -50,6 +51,7 @@ const RESULT_SCHEMA = {
     "ripenessPercent",
     "ripenessLabel",
     "daysToEat",
+    "eatInDays",
     "knockNote",
     "suggestion",
     "summary",
@@ -105,6 +107,7 @@ Deno.serve(async (req) => {
     "ripenessPercent=0, and explain briefly in 'summary' that it is not a durian. " +
     "If it is a durian, grade ripeness 0–100 from visual cues (husk colour, spine spacing, stem freshness, " +
     "cracking at the blossom end) combined with the knock-sound features. " +
+    "Set eatInDays to the whole number of days from today until it is best to eat (0 if ready now). " +
     `Write ALL human-readable text fields (ripenessLabel, daysToEat, knockNote, suggestion, summary) in ${lang}, ` +
     "warm and friendly for older fruit sellers and shoppers. Keep each field to one short sentence. " +
     "Respond ONLY with the JSON object matching the schema.";

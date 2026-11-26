@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import Mascot from "../components/Mascot";
+import ReminderCard from "../components/ReminderCard";
 import { useApp } from "../context/AppContext";
 import { ripenessDotClass } from "../lib/mockAi";
 import { durianChat } from "../lib/ai";
@@ -148,6 +149,8 @@ export default function AnalysisChat() {
             </div>
           ))}
         </Card>
+
+        <ReminderCard record={record} />
 
         {record.chat.map((m, i) =>
           m.from === "ai" ? (
