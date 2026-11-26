@@ -358,6 +358,24 @@ const th = {
     dismiss: "ปิด",
   },
 
+  outcome: {
+    question: "ผ่าแล้วเป็นอย่างไรบ้าง?",
+    hint: "บอกเราหน่อย จะช่วยให้ AI ทายแม่นขึ้น",
+    unripe: "ยังดิบ",
+    perfect: "กำลังดี",
+    overripe: "งอมไป",
+    thanks: "ขอบคุณครับ! คุณบอกว่า: {{verdict}}",
+    matched: "AI ทายถูก",
+    missed: "AI ทายพลาด เราจะนำไปปรับปรุง",
+    addPhoto: "เพิ่มรูปเนื้อทุเรียน",
+    photoAdded: "แนบรูปเนื้อแล้ว",
+    photoAlt: "รูปเนื้อทุเรียนหลังผ่า",
+    change: "แก้ไข",
+    savedToast: "บันทึกผลแล้ว ขอบคุณครับ",
+    accuracyTitle: "ความแม่นของ AI",
+    accuracy: "ทายถูก {{matched}} จาก {{rated}} ลูกที่ผ่าแล้ว",
+  },
+
   ai: {
     openingSuffix: "มีอะไรอยากถามเพิ่มเติมเกี่ยวกับลูกนี้ ถามได้เลยครับ",
     fallback:

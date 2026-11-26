@@ -133,6 +133,28 @@ check("reminder: set from result page downloads a calendar event", async (browse
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 2. Real outcome after cutting
+// ---------------------------------------------------------------------------
+check("outcome: report verdict + flesh photo, accuracy shows on profile", async (browser) => {
+  const r = record("r2", { createdAt: Date.now() - 4 * DAY, result: { eatInDays: 2 } });
+  const { ctx, page } = await open(browser, { user: CONSUMER, history: [r] });
+  await page.goto(URL + "#/app/analysis/r2");
+  await page.getByText("ผ่าแล้วเป็นอย่างไรบ้าง?").waitFor();
+  await page.getByRole("button", { name: "กำลังดี", exact: true }).click();
+  await page.getByText("AI ทายถูก").waitFor();
+  await page.locator('input[type="file"]').last().setInputFiles({
+    name: "flesh.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(PIXEL.split(",")[1], "base64"),
+  });
+  await page.getByText("แนบรูปเนื้อแล้ว").waitFor();
+  await shot(page, "f2-outcome");
+  await page.goto(URL + "#/app/profile");
+  await page.getByText("ทายถูก 1 จาก 1 ลูกที่ผ่าแล้ว").waitFor();
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({ executablePath: BROWSER, headless: true });

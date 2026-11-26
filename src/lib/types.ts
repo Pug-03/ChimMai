@@ -60,7 +60,11 @@ export interface AnalysisRecord {
   chat: ChatMessage[];
   /** "Remind me when it's ready": when to remind, and whether it was dismissed. */
   reminder?: { at: number; done?: boolean };
+  /** What the user found when they cut the fruit open (ground truth for the AI). */
+  outcome?: { verdict: OutcomeVerdict; photo?: string; at: number };
 }
+
+export type OutcomeVerdict = "unripe" | "perfect" | "overripe";
 
 /** A reason a merchant gave when cancelling their package — kept so the
  *  product can be improved. `detail` carries free text for the "other" reason. */

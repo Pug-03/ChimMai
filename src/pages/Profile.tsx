@@ -8,6 +8,7 @@ import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
 import { FREE_WEEKLY_LIMIT, TRIAL_LIMIT } from "../lib/types";
 import { scansThisWeek } from "../lib/storage";
+import { outcomeAccuracy } from "../lib/outcome";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function Profile() {
   if (!user) return null;
 
   const weekly = scansThisWeek(history);
+  const accuracy = outcomeAccuracy(history);
   const planLabel = t(`plans.${user.plan}Label`);
   const planLimit =
     user.plan === "consumer"
@@ -133,6 +135,15 @@ export default function Profile() {
               <div className="text-base text-bark-500">{t("profile.thisWeek")}</div>
             </div>
           </div>
+
+          {accuracy.rated > 0 && (
+            <div className="flex items-center justify-between rounded-2xl bg-leaf-50 px-4 py-2">
+              <span className="text-base font-bold text-bark-700">{t("outcome.accuracyTitle")}</span>
+              <span className="text-base font-extrabold text-leaf-800">
+                {t("outcome.accuracy", accuracy)}
+              </span>
+            </div>
+          )}
 
           {limitTotal !== null && (
             <div className="space-y-1.5">

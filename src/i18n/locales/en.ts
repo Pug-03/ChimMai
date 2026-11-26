@@ -360,6 +360,24 @@ const en: Resources = {
     dismiss: "Dismiss",
   },
 
+  outcome: {
+    question: "How was it when you opened it?",
+    hint: "Telling us helps the AI guess better",
+    unripe: "Unripe",
+    perfect: "Just right",
+    overripe: "Overripe",
+    thanks: "Thanks! You said: {{verdict}}",
+    matched: "The AI got it right",
+    missed: "The AI missed — we'll use this to improve",
+    addPhoto: "Add a photo of the flesh",
+    photoAdded: "Flesh photo attached",
+    photoAlt: "Photo of the opened durian",
+    change: "Change",
+    savedToast: "Saved. Thank you!",
+    accuracyTitle: "AI accuracy",
+    accuracy: "Right on {{matched}} of {{rated}} opened durians",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

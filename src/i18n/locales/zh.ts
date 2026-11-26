@@ -356,6 +356,24 @@ const zh: Resources = {
     dismiss: "关闭",
   },
 
+  outcome: {
+    question: "剖开后怎么样？",
+    hint: "告诉我们，帮助 AI 判断得更准",
+    unripe: "还生",
+    perfect: "刚刚好",
+    overripe: "熟过头",
+    thanks: "谢谢！您的反馈：{{verdict}}",
+    matched: "AI 判断正确",
+    missed: "AI 判断有误，我们会据此改进",
+    addPhoto: "添加果肉照片",
+    photoAdded: "已附上果肉照片",
+    photoAlt: "剖开后的榴莲照片",
+    change: "修改",
+    savedToast: "已保存，谢谢！",
+    accuracyTitle: "AI 准确度",
+    accuracy: "已剖开的 {{rated}} 个中判断正确 {{matched}} 个",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

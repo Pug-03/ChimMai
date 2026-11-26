@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import Mascot from "../components/Mascot";
+import OutcomeCard from "../components/OutcomeCard";
 import ReminderCard from "../components/ReminderCard";
 import { useApp } from "../context/AppContext";
 import { ripenessDotClass } from "../lib/mockAi";
@@ -150,7 +151,8 @@ export default function AnalysisChat() {
           ))}
         </Card>
 
-        <ReminderCard record={record} />
+        {!record.outcome && <ReminderCard record={record} />}
+        <OutcomeCard record={record} />
 
         {record.chat.map((m, i) =>
           m.from === "ai" ? (
