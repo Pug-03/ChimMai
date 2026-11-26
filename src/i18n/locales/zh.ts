@@ -384,6 +384,27 @@ const zh: Resources = {
     liveOk: "画面清晰，可以拍了",
   },
 
+  lot: {
+    start: "按批次检测",
+    startHint: "连续检测多个，再查看整批汇总",
+    nameLabel: "批次名称",
+    begin: "开始",
+    cancel: "取消",
+    active: "批次 {{name}}",
+    activeCount: "已检测 {{count}} 个",
+    finish: "结束批次",
+    next: "检测本批次下一个",
+    all: "全部",
+    filterAria: "按批次筛选",
+    summaryTitle: "批次 {{name}} 汇总",
+    summaryAll: "全部汇总",
+    total: "总数",
+    ready: "可以卖",
+    waiting: "需等待",
+    overripe: "今天卖",
+    unit: "{{count}} 个",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

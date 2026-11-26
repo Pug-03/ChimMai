@@ -386,6 +386,27 @@ const th = {
     liveOk: "ภาพชัดดี กดถ่ายได้เลย",
   },
 
+  lot: {
+    start: "เริ่มตรวจเป็นล็อต",
+    startHint: "ตรวจหลายลูกต่อกัน แล้วดูสรุปทั้งล็อต",
+    nameLabel: "ชื่อล็อต",
+    begin: "เริ่ม",
+    cancel: "ยกเลิก",
+    active: "ล็อต {{name}}",
+    activeCount: "ตรวจแล้ว {{count}} ลูก",
+    finish: "จบล็อต",
+    next: "ตรวจลูกถัดไปในล็อตนี้",
+    all: "ทั้งหมด",
+    filterAria: "กรองตามล็อต",
+    summaryTitle: "สรุปล็อต {{name}}",
+    summaryAll: "สรุปทุกลูก",
+    total: "ทั้งหมด",
+    ready: "พร้อมขาย",
+    waiting: "ต้องรอ",
+    overripe: "ขายวันนี้",
+    unit: "{{count}} ลูก",
+  },
+
   ai: {
     openingSuffix: "มีอะไรอยากถามเพิ่มเติมเกี่ยวกับลูกนี้ ถามได้เลยครับ",
     fallback:

@@ -17,6 +17,7 @@ import ReminderCard from "../components/ReminderCard";
 import { useApp } from "../context/AppContext";
 import { ripenessDotClass } from "../lib/mockAi";
 import { durianChat } from "../lib/ai";
+import { loadActiveLot } from "../lib/lots";
 import { dateLocale } from "../i18n";
 
 export default function AnalysisChat() {
@@ -153,6 +154,14 @@ export default function AnalysisChat() {
 
         {!record.outcome && <ReminderCard record={record} />}
         <OutcomeCard record={record} />
+
+        {record.lot && record.lot === loadActiveLot() && (
+          <BigButton variant="secondary" onClick={() => navigate("/app")}>
+            <span className="inline-flex items-center justify-center gap-2">
+              <ScanSearch size={22} /> {t("lot.next")}
+            </span>
+          </BigButton>
+        )}
 
         {record.chat.map((m, i) =>
           m.from === "ai" ? (

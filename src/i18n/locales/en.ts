@@ -388,6 +388,27 @@ const en: Resources = {
     liveOk: "Looks sharp — take the photo",
   },
 
+  lot: {
+    start: "Check a whole lot",
+    startHint: "Check several fruit in a row, then see a lot summary",
+    nameLabel: "Lot name",
+    begin: "Start",
+    cancel: "Cancel",
+    active: "Lot {{name}}",
+    activeCount: "{{count}} checked",
+    finish: "End lot",
+    next: "Check the next one in this lot",
+    all: "All",
+    filterAria: "Filter by lot",
+    summaryTitle: "Lot {{name}} summary",
+    summaryAll: "All fruit summary",
+    total: "Total",
+    ready: "Ready to sell",
+    waiting: "Needs time",
+    overripe: "Sell today",
+    unit: "{{count}}",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

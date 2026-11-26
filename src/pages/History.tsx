@@ -1,16 +1,22 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, ClipboardList } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
+import LotSummaryCard from "../components/LotSummaryCard";
 import Mascot from "../components/Mascot";
 import { useApp } from "../context/AppContext";
+import { lotNames, lotSummary } from "../lib/lots";
 import { ripenessDotClass } from "../lib/mockAi";
 import { dateLocale } from "../i18n";
 
 export default function History() {
   const { t, i18n } = useTranslation();
   const { history } = useApp();
+  const lots = lotNames(history);
+  const [lot, setLot] = useState<string | null>(null);
+  const shown = lot ? history.filter((r) => r.lot === lot) : history;
 
   return (
     <PhoneShell>
@@ -30,7 +36,37 @@ export default function History() {
             </Link>
           </div>
         ) : (
-          history.map((r) => (
+          <>
+          {lots.length > 0 && (
+            <>
+              <div
+                role="group"
+                aria-label={t("lot.filterAria")}
+                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+              >
+                {[null, ...lots].map((name) => (
+                  <button
+                    key={name ?? "__all"}
+                    type="button"
+                    aria-pressed={lot === name}
+                    onClick={() => setLot(name)}
+                    className={`min-h-11 shrink-0 rounded-full border-2 px-4 text-base font-bold ${
+                      lot === name
+                        ? "border-leaf-600 bg-leaf-600 text-white"
+                        : "border-leaf-300 bg-white text-leaf-800"
+                    }`}
+                  >
+                    {name ?? t("lot.all")}
+                  </button>
+                ))}
+              </div>
+              <LotSummaryCard
+                title={lot ? t("lot.summaryTitle", { name: lot }) : t("lot.summaryAll")}
+                summary={lotSummary(history, lot)}
+              />
+            </>
+          )}
+          {shown.map((r) => (
             <Link
               key={r.id}
               to={`/app/analysis/${r.id}`}
@@ -58,6 +94,11 @@ export default function History() {
                 </div>
                 <div className="text-lg text-bark-700">
                   {t("history.ripeness", { percent: r.result.ripenessPercent })}
+                  {r.lot && !lot && (
+                    <span className="ml-2 rounded-full bg-leaf-100 px-2 py-0.5 text-sm font-bold text-leaf-700">
+                      {t("lot.active", { name: r.lot })}
+                    </span>
+                  )}
                 </div>
                 <div className="text-base text-bark-300">
                   {new Date(r.createdAt).toLocaleString(dateLocale(i18n.language), {
@@ -68,7 +109,8 @@ export default function History() {
               </div>
               <ChevronRight className="shrink-0 text-bark-300" size={26} />
             </Link>
-          ))
+          ))}
+          </>
         )}
       </main>
       <BottomNav />

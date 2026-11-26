@@ -16,6 +16,7 @@ import BottomNav from "../components/BottomNav";
 import CameraCapture from "../components/CameraCapture";
 import DueReminders from "../components/DueReminders";
 import DurianGuide from "../components/DurianGuide";
+import LotBar from "../components/LotBar";
 import Mascot from "../components/Mascot";
 import { BigButton, Card, PhoneShell } from "../components/ui";
 import { useApp } from "../context/AppContext";
@@ -24,6 +25,7 @@ import { useAudioRecorder } from "../hooks/useAudioRecorder";
 import { analyzeDurian } from "../lib/ai";
 import { extractKnockFeatures } from "../lib/audioFeatures";
 import { formatAnalysisMessage } from "../lib/mockAi";
+import { loadActiveLot, saveActiveLot } from "../lib/lots";
 import { checkPhoto, type PhotoIssue } from "../lib/photoQuality";
 import { fileToThumbnail } from "../lib/storage";
 import {
@@ -51,8 +53,10 @@ function buildAnalysisRecord(
   photos: Record<PhotoKey, string>,
   audio: string,
   result: AnalysisResult,
+  lot: string | null,
 ): AnalysisRecord {
   return {
+    ...(lot ? { lot } : {}),
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: Date.now(),
     photos,
@@ -172,6 +176,13 @@ export default function Analyze() {
   // Quality warning per photo (dark / bright / blurry), null when it looks fine.
   const [issues, setIssues] = useState<Partial<Record<PhotoKey, PhotoIssue | null>>>({});
   const [analyzing, setAnalyzing] = useState(false);
+  // Merchant batch mode: analyses are filed under the active lot.
+  const isMerchant = user?.role === "middleman";
+  const [lot, setLot] = useState<string | null>(() => (isMerchant ? loadActiveLot() : null));
+  function changeLot(next: string | null) {
+    setLot(next);
+    saveActiveLot(next);
+  }
   const [cameraFor, setCameraFor] = useState<PhotoKey | null>(null);
   // One hidden input per slot × source (camera / gallery)
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -244,6 +255,7 @@ export default function Analyze() {
         { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
         recorder.audio!,
         result,
+        lot,
       );
       addRecord(record);
       navigate(`/app/analysis/${record.id}`);
@@ -261,6 +273,8 @@ export default function Analyze() {
 
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
         <DueReminders />
+
+        {isMerchant && <LotBar lot={lot} onChange={changeLot} />}
 
         {!quota.blocked && <ReadinessBar ready={ready} readyCount={readyCount} />}
 

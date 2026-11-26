@@ -68,6 +68,28 @@ const CONSUMER = {
   createdAt: Date.now(),
 };
 
+/** Short square-wave WAV so the knock step has a file. */
+function wav() {
+  const rate = 8000;
+  const n = rate * 0.3;
+  const data = Buffer.alloc(n * 2);
+  for (let i = 0; i < n; i++) data.writeInt16LE(Math.sin(i / 8) > 0 ? 8000 : -8000, i * 2);
+  const h = Buffer.alloc(44);
+  h.write("RIFF", 0);
+  h.writeUInt32LE(36 + data.length, 4);
+  h.write("WAVEfmt ", 8);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24);
+  h.writeUInt32LE(rate * 2, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write("data", 36);
+  h.writeUInt32LE(data.length, 40);
+  return Buffer.concat([h, data]);
+}
+
 const errors = [];
 
 async function open(browser, { user, history = [], extra = {} }) {
@@ -180,6 +202,45 @@ check("photo quality: live hint shows while the camera is open", async (browser)
   await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
   await page.getByRole("status").filter({ hasText: /ภาพชัดดี|แสง|ถือให้นิ่ง/ }).waitFor();
   await shot(page, "f3-camera-live");
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------
+// 4. Merchant lots
+// ---------------------------------------------------------------------------
+check("lots: merchant starts a lot, analysis is filed under it, history summarises", async (browser) => {
+  const seeded = [
+    record("a1", { lot: "สวนลุงดำ", result: { ripenessPercent: 80 } }),
+    record("a2", { lot: "สวนลุงดำ", result: { ripenessPercent: 95 } }),
+    record("a3", { lot: "สวนลุงดำ", result: { ripenessPercent: 50 } }),
+    record("b1", { result: { ripenessPercent: 70 } }),
+  ];
+  const { ctx, page } = await open(browser, { user: MIDDLEMAN, history: seeded });
+  await page.goto(URL + "#/app");
+  await page.getByRole("button", { name: /เริ่มตรวจเป็นล็อต/ }).click();
+  await page.getByLabel("ชื่อล็อต").fill("ล็อตเช้า");
+  await page.getByRole("button", { name: "เริ่ม", exact: true }).click();
+  await page.getByText("ล็อต ล็อตเช้า").waitFor();
+  await page.getByText("ตรวจแล้ว 0 ลูก").waitFor();
+  await shot(page, "f4-lot-active");
+
+  // Run one analysis through the mock AI.
+  const gal = page.locator('input[accept="image/*"]:not([capture])');
+  for (const i of [0, 1, 2]) {
+    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
+  }
+  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
+  await page.getByRole("button", { name: /ตรวจลูกถัดไปในล็อตนี้/ }).waitFor({ timeout: 15000 });
+  await page.getByRole("button", { name: /ตรวจลูกถัดไปในล็อตนี้/ }).click();
+  await page.getByText("ตรวจแล้ว 1 ลูก").waitFor();
+
+  await page.getByRole("link", { name: /ประวัติ/ }).click();
+  await page.getByRole("button", { name: "สวนลุงดำ" }).click();
+  await page.getByText("สรุปล็อต สวนลุงดำ").waitFor();
+  const cells = await page.locator("dl dd").allInnerTexts();
+  if (cells.join(",") !== "3,1,1,1") throw new Error("lot summary was " + cells.join(","));
+  await shot(page, "f4-lot-summary");
   await ctx.close();
 });
 
