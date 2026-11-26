@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   Camera,
   Check,
+  CloudOff,
+  CloudUpload,
   Headphones,
   Mic,
   ScanSearch,
@@ -27,6 +29,7 @@ import { analyzeDurian } from "../lib/ai";
 import { extractKnockFeatures } from "../lib/audioFeatures";
 import { formatAnalysisMessage } from "../lib/mockAi";
 import { loadActiveLot, saveActiveLot } from "../lib/lots";
+import { addPending, loadPending, removePending, type PendingAnalysis } from "../lib/pending";
 import type { VarietyId } from "../lib/varieties";
 import { checkPhoto, type PhotoIssue } from "../lib/photoQuality";
 import { fileToThumbnail } from "../lib/storage";
@@ -236,34 +239,100 @@ export default function Analyze() {
     }
   }
 
+  // Offline queue: analyses captured without a connection wait here and are
+  // sent automatically when the browser comes back online.
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [pending, setPending] = useState<PendingAnalysis[]>(() => loadPending());
+  const [flushing, setFlushing] = useState(false);
+  const flushingRef = useRef(false);
+
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (online && pending.length > 0) flushPending();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online]);
+
+  /** Analyse one capture; null when the AI says it isn't a real durian. */
+  async function analyzeToRecord(p: Omit<PendingAnalysis, "id" | "createdAt">) {
+    // Feature 2: summarize the knock sound for the model (it can't hear audio).
+    const knock = p.audio ? await extractKnockFeatures(p.audio) : null;
+    const result = await analyzeDurian(p.photos, knock, p.variety);
+    // Feature 1: if it isn't a real durian, don't record it.
+    if (!result.isRealDurian) return null;
+    return buildAnalysisRecord(p.photos, p.audio, result, p.lot, p.variety as VarietyId | null);
+  }
+
+  async function flushPending() {
+    if (flushingRef.current || quota.blocked) return;
+    flushingRef.current = true;
+    setFlushing(true);
+    let sent = 0;
+    for (const p of loadPending()) {
+      if (!navigator.onLine) break;
+      try {
+        const record = await analyzeToRecord(p);
+        if (record) {
+          addRecord(record);
+          sent++;
+        }
+        removePending(p.id);
+      } catch {
+        break; // keep it queued and try again next time
+      }
+    }
+    setPending(loadPending());
+    flushingRef.current = false;
+    setFlushing(false);
+    if (sent > 0) toast.show(t("offline.sentToast", { count: sent }));
+  }
+
   const photosDone = PHOTO_STEPS.filter((s) => photos[s.key]).length;
   const ready = photosDone === 3 && !!recorder.audio;
   const readyCount = photosDone + (recorder.audio ? 1 : 0);
 
   async function submit() {
     if (!ready || quota.blocked || analyzing) return;
+    const capture = {
+      photos: { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
+      audio: recorder.audio!,
+      variety,
+      lot,
+    };
+    if (!navigator.onLine) {
+      const item = {
+        ...capture,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        createdAt: Date.now(),
+      };
+      if (!addPending(item)) {
+        toast.show(t("offline.fullToast"));
+        return;
+      }
+      setPending(loadPending());
+      setPhotos({ stem: null, body: null, bottom: null });
+      setIssues({});
+      recorder.clear();
+      toast.show(t("offline.queuedToast"));
+      return;
+    }
     setAnalyzing(true);
     try {
-      // Feature 2: summarize the knock sound for the model (it can't hear audio).
-      const knock = recorder.audio ? await extractKnockFeatures(recorder.audio) : null;
-      const result = await analyzeDurian(
-        { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
-        knock,
-        variety,
-      );
-      // Feature 1: if it isn't a real durian, tell the user and don't record it.
-      if (!result.isRealDurian) {
+      const record = await analyzeToRecord(capture);
+      if (!record) {
         toast.show(t("analyze.notDurianToast"));
         setAnalyzing(false);
         return;
       }
-      const record = buildAnalysisRecord(
-        { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
-        recorder.audio!,
-        result,
-        lot,
-        variety,
-      );
       addRecord(record);
       navigate(`/app/analysis/${record.id}`);
     } catch {
@@ -279,6 +348,37 @@ export default function Analyze() {
       <AnalyzeHeader name={user?.firstName ?? ""} remaining={quota.remaining} />
 
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
+        {!online && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-2xl bg-bark-800 px-4 py-3 text-base font-bold text-white"
+          >
+            <CloudOff size={22} className="mt-0.5 shrink-0" /> {t("offline.banner")}
+          </p>
+        )}
+
+        {pending.length > 0 && (
+          <Card className="flex items-center gap-3 border-2 border-husk-300 p-3">
+            <CloudUpload size={26} className="shrink-0 text-husk-600" />
+            <div className="min-w-0 flex-1">
+              <div className="text-lg font-extrabold leading-snug">
+                {t("offline.pending", { count: pending.length })}
+              </div>
+              <div className="text-sm text-bark-500">{t("offline.pendingHint")}</div>
+            </div>
+            {online && (
+              <button
+                type="button"
+                onClick={flushPending}
+                disabled={flushing}
+                className="min-h-11 shrink-0 rounded-xl bg-leaf-600 px-3 text-base font-bold text-white disabled:bg-leaf-200"
+              >
+                {flushing ? t("offline.sending") : t("offline.sendNow")}
+              </button>
+            )}
+          </Card>
+        )}
+
         <DueReminders />
 
         {isMerchant && <LotBar lot={lot} onChange={changeLot} />}
@@ -463,7 +563,11 @@ export default function Analyze() {
           disabled={!ready || quota.blocked}
           className="text-xl"
         >
-          {ready ? (
+          {ready && !online ? (
+            <span className="inline-flex items-center justify-center gap-2">
+              <CloudOff size={26} /> {t("offline.submit")}
+            </span>
+          ) : ready ? (
             <span className="inline-flex items-center justify-center gap-2">
               <ScanSearch size={28} /> {t("analyze.submitReady")}
             </span>

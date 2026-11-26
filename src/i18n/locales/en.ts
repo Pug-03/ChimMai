@@ -449,6 +449,18 @@ const en: Resources = {
     musangking: { name: "Musang King", tip: "Star pattern on the bottom; often drops when ripe; deep yellow, strong smell" },
   },
 
+  offline: {
+    banner: "You're offline. Keep taking photos and recordings; they'll be analysed when you're back online.",
+    submit: "Save to send when online",
+    queuedToast: "Saved. It will be analysed when you're online.",
+    fullToast: "Phone storage is full. Clear old history or go online first.",
+    pending: "{{count}} waiting to be analysed",
+    pendingHint: "They'll be sent automatically when you're online",
+    sending: "Sending...",
+    sendNow: "Send now",
+    sentToast: "Analysed {{count}} saved durian(s). See History.",
+  },
+
   ai: {
     openingSuffix: "Anything else you'd like to ask about this durian? Go ahead.",
     fallback:

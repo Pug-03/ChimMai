@@ -311,6 +311,55 @@ check("variety: picking one shows its tip and is saved on the result", async (br
   await ctx.close();
 });
 
+// ---------------------------------------------------------------------------
+// 8. Offline
+// ---------------------------------------------------------------------------
+check("offline: capture is queued offline and analysed when back online", async (browser) => {
+  const { ctx, page } = await open(browser, { user: CONSUMER });
+  await page.goto(URL + "#/app");
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await ctx.setOffline(true);
+  await page.getByText(/ออฟไลน์อยู่/).waitFor();
+  const gal = page.locator('input[accept="image/*"]:not([capture])');
+  for (const i of [0, 1, 2]) {
+    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
+  }
+  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.getByRole("button", { name: /เก็บไว้ส่งเมื่อมีสัญญาณ/ }).click();
+  await page.getByText("รอส่งวิเคราะห์ 1 ลูก").waitFor();
+  await page.getByText("ถ่ายรูป 3 มุม (0/3)").waitFor(); // form was reset
+  await shot(page, "f8-offline-queued");
+
+  await ctx.setOffline(false);
+  await page.getByText("รอส่งวิเคราะห์ 1 ลูก").waitFor({ state: "detached", timeout: 15000 });
+  await page.getByRole("link", { name: /ประวัติ/ }).click();
+  await page.getByText(/ความสุก \d+%/).waitFor();
+  await ctx.close();
+});
+
+// Needs a production build (the service worker is off in dev):
+// (VERCEL=1 builds at base "/", which is what `vite preview` serves):
+//   VERCEL=1 npm run build && npx vite preview --port 5175
+//   PREVIEW_URL=http://localhost:5175/ node scripts/features.cjs
+check("offline: installed app shell opens with no connection", async (browser) => {
+  const preview = process.env.PREVIEW_URL;
+  if (!preview) throw new Error("set PREVIEW_URL to a `vite preview` server to run this check");
+  const { ctx, page } = await open(browser, { user: CONSUMER });
+  await page.goto(preview + "#/app");
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+    null,
+    { timeout: 15000 },
+  );
+  await page.reload(); // second load goes through the now-active worker
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await shot(page, "f8-offline-shell");
+  await ctx.close();
+});
+
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const browser = await chromium.launch({

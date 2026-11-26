@@ -445,6 +445,18 @@ const zh: Resources = {
     musangking: { name: "猫山王", tip: "果底有星形纹，成熟后常自然掉落，果肉深黄、气味浓" },
   },
 
+  offline: {
+    banner: "当前离线。可照常拍照和录音，联网后会自动分析。",
+    submit: "保存，联网后发送",
+    queuedToast: "已保存，联网后自动分析",
+    fullToast: "手机存储已满，请清理旧记录或先联网",
+    pending: "{{count}} 个等待分析",
+    pendingHint: "联网后会自动发送",
+    sending: "发送中...",
+    sendNow: "立即发送",
+    sentToast: "已分析 {{count}} 个保存的榴莲，可在记录中查看",
+  },
+
   ai: {
     openingSuffix: "关于这颗榴莲还有什么想问的吗？尽管问。",
     fallback:

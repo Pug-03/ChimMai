@@ -24,6 +24,8 @@ interface AudioRecorder {
   stop: () => void;
   /** Load an audio clip from a picked file instead of recording. */
   loadFile: (file: File | undefined) => Promise<void>;
+  /** Forget the current clip (e.g. after it was queued for later). */
+  clear: () => void;
 }
 
 /**
@@ -89,5 +91,9 @@ export function useAudioRecorder({
     onUploaded?.();
   }
 
-  return { audio, recording, seconds, error, start, stop, loadFile };
+  function clear() {
+    setAudio(null);
+  }
+
+  return { audio, recording, seconds, error, start, stop, loadFile, clear };
 }
