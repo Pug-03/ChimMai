@@ -19,7 +19,7 @@ export default function Landing() {
         {/* Hero: the mascot is sized by screen height so the page never needs
             scrolling; auto margins share any spare height evenly. */}
         <div className="my-auto flex flex-col items-center py-2">
-        <Mascot fill className="animate-bob h-[clamp(4.5rem,30dvh,18rem)] w-auto shrink" />
+        <Mascot fill className="animate-bob h-[clamp(4.5rem,26dvh,18rem)] w-auto shrink" />
         <h1 className="mt-2 text-[clamp(1.875rem,5.5dvh,3rem)] font-extrabold leading-tight text-leaf-800">ChimMai</h1>
         <p className="text-[clamp(1.25rem,3dvh,1.6rem)] leading-snug text-bark-700">{t("landing.tagline")}</p>
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[clamp(1.125rem,2.6dvh,1.4rem)] font-bold text-leaf-700">

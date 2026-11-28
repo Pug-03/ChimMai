@@ -86,7 +86,7 @@ export default function PhoneField({
             aria-label={`${t("phoneField.countryAria")}: ${t(
               `countries.${selected.code}`,
             )} ${selected.dial}`}
-            className="flex shrink-0 items-center gap-1.5 rounded-2xl border-2 border-leaf-200 bg-white px-3 py-3 text-xl font-bold text-bark-700 outline-none focus:border-leaf-500"
+            className="flex shrink-0 items-center gap-1.5 rounded-2xl border-2 border-leaf-500 bg-white px-3 py-3 text-xl font-bold text-bark-700 outline-none focus:border-leaf-500"
           >
             <Flag code={selected.code} />
             <span className="text-bark-400">{selected.dial}</span>
@@ -100,7 +100,7 @@ export default function PhoneField({
           <input
             type="tel"
             inputMode="tel"
-            className="w-full min-w-0 rounded-2xl border-2 border-leaf-200 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-500"
+            className="w-full min-w-0 rounded-2xl border-2 border-leaf-500 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-700"
             {...inputProps}
           />
         </div>

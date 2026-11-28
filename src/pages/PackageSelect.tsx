@@ -1,8 +1,8 @@
 import { Navigate, useNavigate } from "react-router-dom";
-import { Flame, Package } from "lucide-react";
+import { Gift, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
-import PackageCard from "../components/PackageCard";
+import { PackageTile } from "../components/PackageCard";
 import Stepper from "../components/Stepper";
 import { clearDraft, loadDraft, saveDraft } from "../lib/draft";
 import { useApp } from "../context/AppContext";
@@ -56,29 +56,25 @@ export default function PackageSelect() {
         <p className="text-center text-xl font-bold text-bark-700">
           {t("packages.greeting", { name: draft.firstName })}
         </p>
-        <PackageCard pkg={TRIAL_PACKAGE} onClick={() => choose(TRIAL_PACKAGE.plan)} />
-
-        <div className="flex items-center gap-3 pt-1">
-          <span className="h-px flex-1 bg-leaf-200" />
-          <span className="text-base font-extrabold text-bark-500">
-            {t("packages.regularHeader")}
+        {/* Free trial first: no payment, straight into the app. */}
+        <button
+          type="button"
+          onClick={() => choose(TRIAL_PACKAGE.plan)}
+          className="flex w-full items-center gap-3 rounded-3xl border-3 border-leaf-500 bg-white p-3 text-left shadow-md active:scale-[0.99]"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-leaf-100 text-leaf-700">
+            <Gift size={26} aria-hidden="true" />
           </span>
-          <span className="h-px flex-1 bg-leaf-200" />
-        </div>
-        {REGULAR_PACKAGES.map((p) => (
-          <PackageCard key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
-        ))}
-
-        <div className="flex items-center gap-3 pt-1">
-          <span className="h-px flex-1 bg-husk-300" />
-          <span className="inline-flex items-center gap-1.5 text-base font-extrabold text-red-500">
-            <Flame size={16} /> {t("packages.promoHeader")}
+          <span className="min-w-0 flex-1">
+            <span className="block text-xl font-extrabold leading-snug text-bark-800">{t(TRIAL_PACKAGE.titleKey)}</span>
+            <span className="block text-base text-bark-500">{t(TRIAL_PACKAGE.detailKey)}</span>
           </span>
-          <span className="h-px flex-1 bg-husk-300" />
+        </button>
+        <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-3">
+          {[...REGULAR_PACKAGES, ...PROMO_PACKAGES].map((p) => (
+            <PackageTile key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
+          ))}
         </div>
-        {PROMO_PACKAGES.map((p) => (
-          <PackageCard key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
-        ))}
       </main>
     </PhoneShell>
   );

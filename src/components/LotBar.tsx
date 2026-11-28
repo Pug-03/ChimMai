@@ -50,7 +50,7 @@ export default function LotBar({
             onChange={(e) => setNaming(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && name && onChange(name)}
             autoFocus
-            className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-2.5 text-lg outline-none focus:border-leaf-500"
+            className="w-full rounded-2xl border-2 border-leaf-500 bg-white px-4 py-2.5 text-lg outline-none focus:border-leaf-700"
           />
         </label>
         <div className="grid grid-cols-2 gap-2">

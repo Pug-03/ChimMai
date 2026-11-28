@@ -19,7 +19,7 @@ const BANKS = [
   { id: "scb", nameKey: "payment.bankScb", color: "#4e2e7f", initial: "S" },
   { id: "bbl", nameKey: "payment.bankBbl", color: "#1e4598", initial: "B" },
   { id: "ktb", nameKey: "payment.bankKtb", color: "#04a6e7", initial: "K" },
-  { id: "bay", nameKey: "payment.bankBay", color: "#fec43b", initial: "ก" },
+  { id: "bay", nameKey: "payment.bankBay", color: "#fec43b", initial: "ก", ink: "#4a3a00" },
   { id: "ttb", nameKey: "payment.bankTtb", color: "#0050f0", initial: "t" },
 ];
 
@@ -135,6 +135,7 @@ function BankStep({ collectEmail, email, emailError, onEmailChange, onPickBank }
         <>
           <Field
             label={t("payment.emailLabel")}
+            optional
             type="email"
             inputMode="email"
             value={email}
@@ -152,15 +153,15 @@ function BankStep({ collectEmail, email, emailError, onEmailChange, onPickBank }
             key={b.id}
             type="button"
             onClick={() => onPickBank(b)}
-            className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-leaf-200 bg-white p-2.5 shadow-sm active:bg-leaf-50"
+            className="flex min-h-16 items-center gap-2.5 rounded-2xl border-2 border-leaf-300 bg-white px-3 py-2 text-left shadow-sm active:bg-leaf-50"
           >
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-full text-2xl font-extrabold text-white"
-              style={{ backgroundColor: b.color }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl font-extrabold"
+              style={{ backgroundColor: b.color, color: b.ink ?? "#fff", textShadow: b.ink ? "none" : "0 1px 2px rgb(0 0 0 / 0.55)" }}
             >
               {b.initial}
             </span>
-            <span className="text-lg font-bold">{t(b.nameKey)}</span>
+            <span className="min-w-0 text-lg font-bold leading-snug">{t(b.nameKey)}</span>
           </button>
         ))}
       </div>
@@ -423,7 +424,8 @@ export default function PaymentFlow({
   }
 
   function pickBank(picked: Bank) {
-    if (collectEmail && !isValidEmail(email)) {
+    // The receipt email is optional; only check it when something was typed.
+    if (collectEmail && email.trim() && !isValidEmail(email)) {
       setEmailError(t("payment.errEmail"));
       return;
     }

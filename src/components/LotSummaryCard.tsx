@@ -21,12 +21,12 @@ export default function LotSummaryCard({
     { label: t("lot.overripe"), value: summary.overripe, dot: "bg-red-500" },
   ];
   return (
-    <Card className="space-y-2 p-4">
+    <Card className="space-y-2 p-3.5">
       <h2 className="text-lg font-extrabold">{title}</h2>
       <dl className="grid grid-cols-4 gap-2 text-center">
         {cells.map((c) => (
           <div key={c.label} className="flex flex-col-reverse rounded-2xl bg-husk-50 px-1 py-2">
-            <dt className="flex items-center justify-center gap-1 text-xs font-bold leading-tight text-bark-500">
+            <dt className="flex items-center justify-center gap-1 text-sm font-bold leading-tight text-bark-500">
               {c.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${c.dot}`} />}
               {c.label}
             </dt>

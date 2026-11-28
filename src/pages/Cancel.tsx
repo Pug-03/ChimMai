@@ -52,38 +52,54 @@ export default function Cancel() {
 
   return (
     <PhoneShell>
-      <PageHeader title={t("cancel.title")} icon={<Ban size={24} />} backTo={-1} />
+      <PageHeader
+        title={t("cancel.title")}
+        icon={<Ban size={24} />}
+        backTo={-1}
+      />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         <p className="text-lg font-bold text-bark-700">{t("cancel.intro")}</p>
 
-        <Card className="space-y-2">
-          {REASONS.map((r) => {
-            const selected = reason === r;
-            return (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  setReason(r);
-                  setError(false);
-                }}
-                className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left active:scale-[0.99] ${
-                  selected ? "border-leaf-500 bg-leaf-50" : "border-bark-300/40 bg-husk-50"
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                    selected ? "border-leaf-600" : "border-bark-300"
+        <Card className="space-y-2 p-3">
+          <div
+            className="grid grid-cols-2 gap-2"
+            role="radiogroup"
+            aria-label={t("cancel.intro")}
+          >
+            {REASONS.map((r) => {
+              const selected = reason === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => {
+                    setReason(r);
+                    setError(false);
+                  }}
+                  className={`flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left active:scale-[0.99] ${
+                    selected
+                      ? "border-leaf-600 bg-leaf-50"
+                      : "border-leaf-200 bg-husk-50"
                   }`}
                 >
-                  {selected && <span className="h-3 w-3 rounded-full bg-leaf-600" />}
-                </span>
-                <span className="text-lg font-bold text-bark-800">
-                  {t(`cancel.reason_${r}`)}
-                </span>
-              </button>
-            );
-          })}
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                      selected ? "border-leaf-600" : "border-bark-500"
+                    }`}
+                  >
+                    {selected && (
+                      <span className="h-3 w-3 rounded-full bg-leaf-600" />
+                    )}
+                  </span>
+                  <span className="text-base font-bold leading-snug text-bark-800">
+                    {t(`cancel.reason_${r}`)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
           {reason === "other" && (
             <textarea
@@ -91,13 +107,14 @@ export default function Cancel() {
               onChange={(e) => setDetail(e.target.value)}
               placeholder={t("cancel.otherPlaceholder")}
               rows={3}
-              className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-3 text-lg outline-none focus:border-leaf-500"
+              className="w-full rounded-2xl border-2 border-leaf-500 bg-white px-4 py-3 text-lg outline-none focus:border-leaf-700"
             />
           )}
 
           {error && (
-            <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
-              <AlertTriangle size={20} className="shrink-0" /> {t("cancel.errPickReason")}
+            <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-700">
+              <AlertTriangle size={20} className="shrink-0" />{" "}
+              {t("cancel.errPickReason")}
             </p>
           )}
         </Card>
@@ -107,12 +124,15 @@ export default function Cancel() {
           {t("cancel.note")}
         </p>
 
-        <BigButton variant="danger" onClick={confirm}>
+        {/* Keeping the plan is the easy, prominent choice; cancelling stays clear but quieter. */}
+        <BigButton onClick={() => navigate(-1)}>{t("cancel.keep")}</BigButton>
+        <button
+          type="button"
+          onClick={confirm}
+          className="min-h-12 w-full rounded-2xl border-2 border-red-600 bg-white text-lg font-bold text-red-700 active:bg-red-50"
+        >
           {t("cancel.confirm")}
-        </BigButton>
-        <BigButton variant="outline" className="min-h-12 text-lg" onClick={() => navigate(-1)}>
-          {t("cancel.keep")}
-        </BigButton>
+        </button>
       </main>
     </PhoneShell>
   );

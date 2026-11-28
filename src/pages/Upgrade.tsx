@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
-import PackageCard from "../components/PackageCard";
+import { PackageTile } from "../components/PackageCard";
 import PaymentFlow from "../components/PaymentFlow";
 import BottomNav from "../components/BottomNav";
 import { useApp } from "../context/AppContext";
@@ -51,18 +51,12 @@ export default function Upgrade() {
     <PhoneShell>
       <PageHeader title={t("upgrade.title")} icon={<Star size={24} />} backTo={-1} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
-        <p className="text-center text-xl font-bold text-bark-700">{t("upgrade.intro")}</p>
-        <p className="rounded-2xl bg-leaf-50 px-4 py-2.5 text-center text-lg font-bold text-leaf-800">
-          {t("upgrade.currentPlan", { plan: t(`plans.${user.plan}Label`) })}
-        </p>
-        {PAID_PACKAGES.map((p) => (
-          <PackageCard
-            key={p.plan}
-            pkg={p}
-            current={p.plan === user.plan}
-            onClick={() => setSelected(p)}
-          />
-        ))}
+        <p className="text-lg font-bold leading-snug text-bark-700">{t("upgrade.intro")}</p>
+        <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-2">
+          {PAID_PACKAGES.map((p) => (
+            <PackageTile key={p.plan} pkg={p} current={p.plan === user.plan} onClick={() => setSelected(p)} />
+          ))}
+        </div>
       </main>
       <BottomNav />
     </PhoneShell>

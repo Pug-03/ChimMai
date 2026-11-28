@@ -35,7 +35,7 @@ export default function PackageCard({
         </span>
       )}
       {pkg.highlight && !current && (
-        <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
+        <span className="absolute -top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-1.5 text-base font-extrabold text-white shadow-md">
           <Flame size={18} /> {t("packages.promo")}
         </span>
       )}
@@ -59,6 +59,53 @@ export default function PackageCard({
       >
         {t(pkg.priceKey)}
       </div>
+    </button>
+  );
+}
+
+/** Compact tile for a 2-column plan grid: title, short limits and price.
+ *  `current` marks the plan already in use (badged, not selectable). */
+export function PackageTile({
+  pkg,
+  onClick,
+  current = false,
+}: {
+  pkg: PackageDef;
+  onClick: () => void;
+  current?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={current}
+      aria-current={current ? "true" : undefined}
+      className={`relative flex min-w-0 flex-col items-start gap-1.5 rounded-3xl border-3 p-3 pt-4 text-left shadow-md ${
+        current
+          ? "border-leaf-600 bg-leaf-50"
+          : `transition-transform active:scale-[0.98] ${pkg.highlight ? "border-husk-400 bg-husk-50" : "border-leaf-300 bg-white"}`
+      }`}
+    >
+      {(current || pkg.highlight) && (
+        <span
+          className={`absolute -top-3 left-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white shadow ${
+            current ? "bg-leaf-700" : "bg-red-600"
+          }`}
+        >
+          {current ? <Check size={14} strokeWidth={3} /> : <Flame size={14} />}
+          {current ? t("upgrade.currentBadge") : t("packages.promo")}
+        </span>
+      )}
+      <span className="text-lg font-extrabold leading-snug text-bark-800">{t(pkg.titleKey)}</span>
+      <span className="text-sm font-bold leading-snug text-bark-500">{t(`plans.${pkg.plan}Limit`)}</span>
+      <span
+        className={`mt-auto w-full rounded-xl py-1.5 text-center text-xl font-extrabold ${
+          pkg.highlight ? "bg-husk-300 text-bark-800" : "bg-leaf-600 text-white"
+        }`}
+      >
+        {t(pkg.priceKey)}
+      </span>
     </button>
   );
 }

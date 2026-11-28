@@ -43,7 +43,7 @@ export default function ReviewStep({
             <img
               src={photos[s.key] ?? ""}
               alt={t("analyze.photoAlt", { title: t(s.titleKey) })}
-              className={`aspect-square w-full max-w-28 rounded-2xl [@media(max-height:620px)]:max-w-20 border-2 object-cover ${
+              className={`aspect-square w-full max-w-28 rounded-2xl [@media(max-height:700px)]:max-w-20 border-2 object-cover ${
                 issues[s.key] ? "border-red-400" : "border-leaf-400"
               }`}
             />
@@ -53,7 +53,7 @@ export default function ReviewStep({
       </div>
       <PhotoIssues photos={photos} issues={issues} />
       {audio && <audio src={audio} controls className="w-full" />}
-      <p className="text-center text-sm text-bark-500 [@media(max-height:620px)]:hidden">{t("analyze.reviewHint")}</p>
+      <p className="text-center text-sm text-bark-500 [@media(max-height:700px)]:hidden">{t("analyze.reviewHint")}</p>
     </Card>
   );
 }

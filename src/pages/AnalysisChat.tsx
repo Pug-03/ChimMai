@@ -1,82 +1,149 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  Clock,
-  Gauge,
   Lightbulb,
   ScanSearch,
   Send,
   ShieldCheck,
+  Sparkles,
   Sprout,
   Volume2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
+import { BigButton, PageHeader, PhoneShell } from "../components/ui";
 import CertificateButton from "../components/CertificateButton";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
 import Mascot from "../components/Mascot";
 import OutcomeCard from "../components/OutcomeCard";
 import ReminderCard from "../components/ReminderCard";
 import { useApp } from "../context/AppContext";
-import { ripenessDotClass } from "../lib/mockAi";
+import { dateLocale } from "../i18n";
 import { durianChat } from "../lib/ai";
 import { loadActiveLot } from "../lib/lots";
-import { dateLocale } from "../i18n";
+import { ripenessHex } from "../lib/mockAi";
+import type { AnalysisRecord } from "../lib/types";
 
+/** One analysed durian: the verdict first, then follow-up actions; chat lives in its own tab. */
 export default function AnalysisChat() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
-  const { history, updateRecord } = useApp();
+  const { t } = useTranslation();
+  const { history } = useApp();
   const record = history.find((r) => r.id === id);
-  const [input, setInput] = useState("");
-  const [aiTyping, setAiTyping] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [record?.chat.length, aiTyping]);
+  const [tab, setTab] = useState<"result" | "ask">("result");
 
   if (!record) {
     return (
       <PhoneShell>
-        <PageHeader title={t("analysisChat.notFoundTitle")} backTo="/app/history" />
+        <PageHeader
+          title={t("analysisChat.notFoundTitle")}
+          backTo="/app/history"
+        />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           <Mascot size={120} mood="thinking" />
           <p className="text-xl text-bark-500">{t("analysisChat.notFound")}</p>
-          <BigButton onClick={() => navigate("/app")}>{t("analysisChat.backHome")}</BigButton>
+          <BigButton onClick={() => navigate("/app")}>
+            {t("analysisChat.backHome")}
+          </BigButton>
         </main>
       </PhoneShell>
     );
   }
 
-  async function send() {
-    const q = input.trim();
-    if (!q || aiTyping || !record) return;
-    setInput("");
-    const history = [...record.chat];
-    updateRecord(record.id, (r) => ({
-      ...r,
-      chat: [...r.chat, { from: "user" as const, text: q, time: Date.now() }],
-    }));
-    setAiTyping(true);
-    // Feature 3: real AI reply (falls back to the local mock when offline).
-    const reply = await durianChat(q, record.result, history);
-    updateRecord(record.id, (r) => ({
-      ...r,
-      chat: [...r.chat, { from: "ai" as const, text: reply, time: Date.now() }],
-    }));
-    setAiTyping(false);
-  }
+  return (
+    <PhoneShell>
+      <PageHeader
+        title={t("analysisChat.resultTitle")}
+        icon={<ScanSearch size={24} />}
+        backTo={-1}
+      />
 
-  const QUICK_QUESTIONS = [
-    t("analysisChat.quick1"),
-    t("analysisChat.quick2"),
-    t("analysisChat.quick3"),
-  ];
+      {/* Result / Ask AI */}
+      <div
+        role="tablist"
+        aria-label={t("analysisChat.resultTitle")}
+        className="grid grid-cols-2 gap-1 bg-cream px-4 pt-2.5"
+      >
+        {(["result", "ask"] as const).map((key) => (
+          <button
+            key={key}
+            role="tab"
+            type="button"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-lg font-bold transition-colors ${
+              tab === key
+                ? "bg-leaf-600 text-white shadow-sm"
+                : "bg-leaf-50 text-leaf-800"
+            }`}
+          >
+            {key === "ask" && <Sparkles size={18} aria-hidden="true" />}
+            {key === "result"
+              ? t("analysisChat.tabResult")
+              : t("analysisChat.tabAsk")}
+          </button>
+        ))}
+      </div>
+
+      {tab === "result" ? (
+        <ResultTab record={record} />
+      ) : (
+        <AskTab record={record} />
+      )}
+    </PhoneShell>
+  );
+}
+
+/** Ring gauge showing the ripeness percentage in its band colour. */
+function RipenessRing({ percent }: { percent: number }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg
+      viewBox="0 0 72 72"
+      className="h-[76px] w-[76px] shrink-0"
+      aria-hidden="true"
+    >
+      <circle
+        cx="36"
+        cy="36"
+        r={r}
+        fill="none"
+        strokeWidth="8"
+        className="stroke-leaf-100"
+      />
+      <circle
+        cx="36"
+        cy="36"
+        r={r}
+        fill="none"
+        strokeWidth="8"
+        strokeLinecap="round"
+        stroke={ripenessHex(percent)}
+        strokeDasharray={`${(percent / 100) * c} ${c}`}
+        transform="rotate(-90 36 36)"
+      />
+      <text
+        x="36"
+        y="36"
+        textAnchor="middle"
+        dominantBaseline="central"
+        className="fill-bark-800 font-extrabold"
+        fontSize="17"
+      >
+        {percent}%
+      </text>
+    </svg>
+  );
+}
+
+function ResultTab({ record }: { record: AnalysisRecord }) {
+  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const { result } = record;
+  const inActiveLot = !!record.lot && record.lot === loadActiveLot();
 
-  const facts: { Icon: typeof Gauge; label: string; value: string }[] = [
+  const facts = [
     {
       Icon: ShieldCheck,
       label: t("analysisChat.factAuthenticity"),
@@ -85,92 +152,164 @@ export default function AnalysisChat() {
         : t("analysisChat.notAuthentic", { pct: result.realConfidence }),
     },
     ...(record.variety
-      ? [{ Icon: Sprout, label: t("variety.fact"), value: t(`variety.${record.variety}.name`) }]
+      ? [
+          {
+            Icon: Sprout,
+            label: t("variety.fact"),
+            value: t(`variety.${record.variety}.name`),
+          },
+        ]
       : []),
-    { Icon: Gauge, label: t("analysisChat.factRipeness"), value: `${result.ripenessLabel} (${result.ripenessPercent}%)` },
-    { Icon: Volume2, label: t("analysisChat.factKnock"), value: result.knockNote },
-    { Icon: Clock, label: t("analysisChat.factTiming"), value: result.daysToEat },
-    { Icon: Lightbulb, label: t("analysisChat.factAdvice"), value: result.suggestion },
+    {
+      Icon: Volume2,
+      label: t("analysisChat.factKnock"),
+      value: result.knockNote,
+    },
+    {
+      Icon: Lightbulb,
+      label: t("analysisChat.factAdvice"),
+      value: result.suggestion,
+    },
   ];
 
   return (
-    <PhoneShell>
-      <PageHeader
-        title={t("analysisChat.title")}
-        icon={<ScanSearch size={24} />}
-        backTo={-1}
-      />
-
-      {/* Result summary strip */}
-      <div className="flex items-center gap-3 bg-husk-100 px-4 py-3">
-        <div className="flex gap-1.5">
-          {[record.photos.stem, record.photos.body, record.photos.bottom]
-            .filter(Boolean)
-            .map((src, i) => (
-              <img
-                key={i}
-                src={src}
-                alt={[t("analysisChat.altStem"), t("analysisChat.altBody"), t("analysisChat.altBottom")][i]}
-                className="h-14 w-14 rounded-xl border-2 border-white object-cover shadow"
-              />
-            ))}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-lg font-extrabold">
-            <span
-              className={`h-3.5 w-3.5 shrink-0 rounded-full ${ripenessDotClass(
-                result.ripenessPercent
-              )}`}
-            />
-            <span className="truncate">
-              {result.ripenessLabel} • {result.ripenessPercent}%
+    <>
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
+        {/* Verdict first */}
+        <section
+          className="rounded-3xl bg-white p-4 shadow-md"
+          aria-label={t("analysisChat.resultTitle")}
+        >
+          <div className="flex items-center gap-3">
+            <RipenessRing percent={result.ripenessPercent} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-bark-500">
+                {t("analysisChat.ripenessOf")}
+              </p>
+              <p className="text-2xl font-extrabold leading-tight text-bark-800">
+                {result.ripenessLabel}
+              </p>
+              <p className="mt-0.5 text-lg font-bold leading-snug text-leaf-700">
+                {result.daysToEat}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            {[record.photos.stem, record.photos.body, record.photos.bottom]
+              .filter(Boolean)
+              .map((src, i) => (
+                <img
+                  key={i}
+                  src={src}
+                  alt={
+                    [
+                      t("analysisChat.altStem"),
+                      t("analysisChat.altBody"),
+                      t("analysisChat.altBottom"),
+                    ][i]
+                  }
+                  className="h-12 w-12 rounded-xl border-2 border-husk-100 object-cover"
+                />
+              ))}
+            <span className="ml-auto text-right text-sm text-bark-500">
+              {new Date(record.createdAt).toLocaleString(
+                dateLocale(i18n.language),
+                {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                },
+              )}
             </span>
           </div>
-          <div className="truncate text-base text-bark-500">
-            {new Date(record.createdAt).toLocaleString(dateLocale(i18n.language), {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
-          </div>
-        </div>
-      </div>
-      {record.audio && (
-        <div className="bg-husk-50 px-4 py-2">
-          <audio src={record.audio} controls className="h-10 w-full" />
-        </div>
-      )}
+        </section>
 
-      {/* Chat area */}
-      <main className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-        {/* Structured result card */}
-        <Card className="space-y-3 p-4">
-          <h2 className="text-lg font-extrabold text-leaf-800">{t("analysisChat.resultTitle")}</h2>
+        {/* Details */}
+        <div className="grid gap-2 rounded-3xl bg-white p-4 shadow-md">
           {facts.map(({ Icon, label, value }) => (
             <div key={label} className="flex gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
-                <Icon size={20} />
+                <Icon size={20} aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-bark-500">{label}</div>
-                <div className="text-base leading-snug text-bark-800">{value}</div>
+                <div className="text-base leading-snug text-bark-800">
+                  {value}
+                </div>
               </div>
             </div>
           ))}
-        </Card>
+          {record.audio && (
+            <audio src={record.audio} controls className="mt-1 h-10 w-full" />
+          )}
+        </div>
 
         {!record.outcome && <ReminderCard record={record} />}
         <OutcomeCard record={record} />
 
         <CertificateButton record={record} />
+      </main>
 
-        {record.lot && record.lot === loadActiveLot() && (
-          <BigButton variant="secondary" onClick={() => navigate("/app")}>
-            <span className="inline-flex items-center justify-center gap-2">
-              <ScanSearch size={22} /> {t("lot.next")}
-            </span>
-          </BigButton>
-        )}
+      {/* The next step is always in reach, whatever is scrolled above. */}
+      <div className="border-t-2 border-leaf-100 bg-cream px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <BigButton onClick={() => navigate("/app")}>
+          <span className="inline-flex items-center justify-center gap-2">
+            <ScanSearch size={24} />{" "}
+            {inActiveLot ? t("lot.next") : t("analysisChat.checkNext")}
+          </span>
+        </BigButton>
+      </div>
+    </>
+  );
+}
 
+function AskTab({ record }: { record: AnalysisRecord }) {
+  const { t } = useTranslation();
+  const { user, updateRecord } = useApp();
+  const [input, setInput] = useState("");
+  const [aiTyping, setAiTyping] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const quick =
+    user?.role === "middleman"
+      ? [
+          t("analysisChat.quickMerchant1"),
+          t("analysisChat.quickMerchant2"),
+          t("analysisChat.quickMerchant3"),
+        ]
+      : [
+          t("analysisChat.quickConsumer1"),
+          t("analysisChat.quickConsumer2"),
+          t("analysisChat.quickConsumer3"),
+        ];
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [record.chat.length, aiTyping]);
+
+  async function send(text: string) {
+    const q = text.trim();
+    if (!q || aiTyping) return;
+    setInput("");
+    const prior = [...record.chat];
+    updateRecord(record.id, (r) => ({
+      ...r,
+      chat: [...r.chat, { from: "user" as const, text: q, time: Date.now() }],
+    }));
+    setAiTyping(true);
+    // Real AI reply when the backend is configured, otherwise the local mock.
+    const reply = await durianChat(q, record.result, prior);
+    updateRecord(record.id, (r) => ({
+      ...r,
+      chat: [...r.chat, { from: "ai" as const, text: reply, time: Date.now() }],
+    }));
+    setAiTyping(false);
+  }
+
+  return (
+    <>
+      <main
+        className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3"
+        aria-live="polite"
+      >
         {record.chat.map((m, i) => (
           <ChatBubble key={i} message={m} />
         ))}
@@ -178,15 +317,22 @@ export default function AnalysisChat() {
         <div ref={bottomRef} />
       </main>
 
-      {/* Quick questions + input */}
-      <div className="border-t-2 border-leaf-100 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
-          {QUICK_QUESTIONS.map((q) => (
+      <form
+        className="space-y-2 border-t-2 border-leaf-100 bg-white px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(input);
+        }}
+      >
+        {/* One tap asks straight away. */}
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5">
+          {quick.map((q) => (
             <button
               key={q}
               type="button"
-              onClick={() => setInput(q)}
-              className="min-h-11 shrink-0 rounded-full border-2 border-leaf-300 bg-leaf-50 px-4 text-base font-bold text-leaf-800 active:bg-leaf-100"
+              onClick={() => send(q)}
+              disabled={aiTyping}
+              className="min-h-11 shrink-0 rounded-full border-2 border-leaf-300 bg-leaf-50 px-4 text-base font-bold text-leaf-800 active:bg-leaf-100 disabled:opacity-50"
             >
               {q}
             </button>
@@ -196,14 +342,13 @@ export default function AnalysisChat() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder={t("analysisChat.inputPlaceholder")}
             aria-label={t("analysisChat.inputLabel")}
-            className="min-h-14 flex-1 rounded-2xl border-2 border-leaf-200 px-4 text-lg outline-none focus:border-leaf-500"
+            enterKeyHint="send"
+            className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-leaf-500 px-4 text-lg outline-none focus:border-leaf-700"
           />
           <button
-            type="button"
-            onClick={send}
+            type="submit"
             disabled={!input.trim() || aiTyping}
             aria-label={t("analysisChat.send")}
             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-leaf-600 text-white shadow-md active:bg-leaf-700 disabled:bg-leaf-200"
@@ -211,7 +356,7 @@ export default function AnalysisChat() {
             <Send size={24} />
           </button>
         </div>
-      </div>
-    </PhoneShell>
+      </form>
+    </>
   );
 }

@@ -24,7 +24,7 @@ export default function PhotoStep({
         <StepBadge n={2} />
         {t("analyze.step1Title", { done })}
       </h2>
-      <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-1.5 text-base font-bold leading-snug text-leaf-700 [@media(max-height:620px)]:hidden">
+      <p className="flex items-center gap-1.5 rounded-xl bg-leaf-50 px-3 py-1.5 text-base font-bold leading-snug text-leaf-700 [@media(max-height:700px)]:hidden">
         <Camera size={18} className="shrink-0" />
         {t("analyze.step1Note")}
       </p>

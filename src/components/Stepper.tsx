@@ -38,7 +38,7 @@ export default function Stepper({
                     ? "bg-leaf-600 text-white"
                     : active
                       ? "bg-leaf-600 text-white ring-2 ring-leaf-400 ring-offset-2"
-                      : "bg-leaf-100 text-bark-300"
+                      : "bg-leaf-100 text-bark-500"
                 }`}
               >
                 {done ? <Check size={18} strokeWidth={3} /> : i + 1}
@@ -54,8 +54,8 @@ export default function Stepper({
               />
             </div>
             <span
-              className={`text-center text-xs font-bold leading-tight ${
-                active || done ? "text-leaf-700" : "text-bark-300"
+              className={`text-center text-sm font-bold leading-tight ${
+                active || done ? "text-leaf-700" : "text-bark-500"
               }`}
             >
               {label}

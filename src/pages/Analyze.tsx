@@ -77,7 +77,8 @@ export default function Analyze() {
     setIssues((i) => ({ ...i, [key]: null }));
     checkPhoto(url).then((issue) => {
       setIssues((i) => ({ ...i, [key]: issue }));
-      toast.show(issue ? t(`photoQuality.${issue}`) : t("analyze.photoTakenToast", { title: t(photoTitleKey(key)) }));
+      if (issue) toast.show(t(`photoQuality.${issue}`), "warning");
+      else toast.show(t("analyze.photoTakenToast", { title: t(photoTitleKey(key)) }));
     });
   }
 
@@ -116,7 +117,7 @@ export default function Analyze() {
     };
     if (!navigator.onLine) {
       if (!queue.enqueue(capture)) {
-        toast.show(t("offline.fullToast"));
+        toast.show(t("offline.fullToast"), "error");
         return;
       }
       resetCapture();
@@ -127,14 +128,14 @@ export default function Analyze() {
     try {
       const record = await analyzeCapture(capture);
       if (!record) {
-        toast.show(t("analyze.notDurianToast"));
+        toast.show(t("analyze.notDurianToast"), "warning");
         setAnalyzing(false);
         return;
       }
       addRecord(record);
       navigate(`/app/analysis/${record.id}`);
     } catch {
-      toast.show(t("analyze.aiError"));
+      toast.show(t("analyze.aiError"), "error");
       setAnalyzing(false);
     }
   }

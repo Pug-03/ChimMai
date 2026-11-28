@@ -3,28 +3,33 @@ import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-/** Large, high-contrast primary button — sized for older users. */
+/** Large, high-contrast primary button — sized for older users.
+ *  `size="md"` (48px) is for secondary actions inside cards. */
 export function BigButton({
   variant = "primary",
+  size = "lg",
   className = "",
   children,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "danger" | "outline";
+  size?: "lg" | "md";
 }) {
   const styles: Record<string, string> = {
     primary:
       "bg-leaf-600 text-white active:bg-leaf-700 disabled:bg-leaf-200 disabled:text-leaf-700/50",
     secondary:
       "bg-husk-300 text-bark-800 active:bg-husk-400 disabled:opacity-50",
-    danger: "bg-red-500 text-white active:bg-red-600 disabled:opacity-50",
+    danger: "bg-red-600 text-white active:bg-red-700 disabled:opacity-50",
     outline:
       "bg-white text-leaf-700 border-3 border-leaf-500 active:bg-leaf-50 disabled:opacity-50",
   };
   return (
     <button
       type="button"
-      className={`w-full min-h-16 rounded-2xl px-5 text-xl font-bold shadow-md transition-colors ${styles[variant]} ${className}`}
+      className={`w-full rounded-2xl px-5 font-bold shadow-md transition-colors ${
+        size === "md" ? "min-h-12 text-lg" : "min-h-16 text-xl"
+      } ${styles[variant]} ${className}`}
       {...rest}
     >
       {children}
@@ -110,7 +115,7 @@ export function Field({
         )}
       </span>
       <input
-        className="w-full rounded-2xl border-2 border-leaf-200 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-500"
+        className="w-full rounded-2xl border-2 border-leaf-500 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-700"
         {...rest}
       />
     </label>

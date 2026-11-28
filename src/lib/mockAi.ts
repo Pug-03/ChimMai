@@ -35,6 +35,14 @@ export function analyzeDurian(): AnalysisResult {
 
 /** Tailwind background class for a ripeness status dot — its own
  *  green→amber→orange→red scale, independent of the brand palette. */
+/** Same bands as ripenessDotClass, as raw colours (canvas, SVG). */
+export function ripenessHex(p: number): string {
+  if (p < 60) return "#16a34a";
+  if (p < 75) return "#fbbf24";
+  if (p < 90) return "#f97316";
+  return "#ef4444";
+}
+
 export function ripenessDotClass(p: number): string {
   if (p < 60) return "bg-green-600";
   if (p < 75) return "bg-amber-400";

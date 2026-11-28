@@ -36,6 +36,9 @@ export default function ReminderCard({ record }: { record: AnalysisRecord }) {
     toast.show(t("reminder.setToast"));
   }
 
+  // Already due: the result's "when to eat" line says it; nothing to schedule.
+  if (isToday && !record.reminder) return null;
+
   return (
     <Card className="flex items-center gap-3 p-4">
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-husk-100 text-husk-600">

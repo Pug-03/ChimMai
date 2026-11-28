@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ChevronRight, ClipboardList, Layers } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader, PhoneShell } from "../components/ui";
 import BottomNav from "../components/BottomNav";
@@ -92,22 +92,23 @@ export default function History() {
                   />
                   {r.result.ripenessLabel}
                 </div>
-                <div className="text-lg text-bark-700">
-                  {t("history.ripeness", { percent: r.result.ripenessPercent })}
+                <div className="flex min-w-0 items-center gap-2 text-lg text-bark-700">
+                  <span className="shrink-0">{t("history.ripeness", { percent: r.result.ripenessPercent })}</span>
                   {r.lot && !lot && (
-                    <span className="ml-2 rounded-full bg-leaf-100 px-2 py-0.5 text-sm font-bold text-leaf-700">
-                      {t("lot.active", { name: r.lot })}
+                    <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-leaf-100 px-2 py-0.5 text-sm font-bold text-leaf-700">
+                      <Layers size={14} className="shrink-0" aria-hidden="true" />
+                      <span className="truncate">{r.lot}</span>
                     </span>
                   )}
                 </div>
-                <div className="text-base text-bark-300">
+                <div className="text-base text-bark-500">
                   {new Date(r.createdAt).toLocaleString(dateLocale(i18n.language), {
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}
                 </div>
               </div>
-              <ChevronRight className="shrink-0 text-bark-300" size={26} />
+              <ChevronRight className="shrink-0 text-bark-500" size={26} />
             </Link>
           ))}
           </>
