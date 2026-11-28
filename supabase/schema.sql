@@ -1,4 +1,4 @@
--- DurianSense — Supabase schema
+-- ChimMai — Supabase schema
 -- Run this in your Supabase project: SQL Editor -> paste -> Run.
 -- Safe to re-run (uses IF NOT EXISTS / CREATE OR REPLACE where possible).
 

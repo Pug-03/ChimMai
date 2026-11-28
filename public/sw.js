@@ -1,9 +1,9 @@
-/* DurianSense service worker: keeps the app shell available offline.
+/* ChimMai service worker: keeps the app shell available offline.
  * - Page loads: network first, falling back to the cached shell.
  * - Built assets (hashed /assets/*), icons, fonts: cache first.
  * Paths are relative to this file so it works under any base path. */
 const VERSION = "v1";
-const CACHE = `duriansense-${VERSION}`;
+const CACHE = `chimmai-${VERSION}`;
 const SHELL = ["./", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./durian-mascot.png"];
 
 self.addEventListener("install", (event) => {

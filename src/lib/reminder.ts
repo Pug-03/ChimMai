@@ -60,7 +60,7 @@ export function buildIcs(opts: {
     "VERSION:2.0",
     "PRODID:-//ChimMai//Reminder//EN",
     "BEGIN:VEVENT",
-    `UID:${opts.uid}@duriansense`,
+    `UID:${opts.uid}@chimmai`,
     `DTSTAMP:${icsStamp(opts.now ?? Date.now())}`,
     `DTSTART;VALUE=DATE:${icsDate(opts.date)}`,
     `DTEND;VALUE=DATE:${icsDate(next)}`,

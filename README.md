@@ -1,4 +1,4 @@
-# DurianSense — Durian Analysis Web App
+# ChimMai — Durian Analysis Web App
 
 Mobile-first web app that helps durian middlemen/traders (and consumers) analyze
 durian ripeness from 3 photos + a knock-sound recording. Thai-first, trilingual

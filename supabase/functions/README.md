@@ -1,4 +1,4 @@
-# DurianSense AI — Supabase Edge Functions
+# ChimMai AI — Supabase Edge Functions
 
 These functions run **server-side** so the Anthropic API key is never shipped to
 the browser. The frontend (`src/lib/ai.ts`) calls them when Supabase is
