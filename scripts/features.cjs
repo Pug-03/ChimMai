@@ -183,9 +183,28 @@ check("outcome: report verdict + flesh photo, accuracy shows on profile", async 
 const DARK_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAM0lEQVR4nO3NMQEAMAyEwG/G9y+4EsiSjRMAr20uzWk9DhYcIAfIAXKAHCAHyAFygByEfPvCAF7m3Hb6AAAAAElFTkSuQmCC";
 
+/** The analyse screen is a 4-step wizard: variety → photos → knock → review. */
+const next = (page) => page.getByRole("button", { name: /ถัดไป/ }).click();
+
+/** Fill the three photos and the knock sound (the hidden inputs stay mounted on every step). */
+async function fillCapture(page) {
+  const gal = page.locator('input[accept="image/*"]:not([capture])');
+  for (const i of [0, 1, 2]) {
+    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
+  }
+  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+}
+
+/** From the variety step, fill everything and walk to the review step. */
+async function captureToReview(page) {
+  await fillCapture(page);
+  for (let i = 0; i < 3; i++) await next(page);
+}
+
 check("photo quality: dark upload gets a retake warning", async (browser) => {
   const { ctx, page } = await open(browser, { user: CONSUMER });
   await page.goto(URL + "#/app");
+  await next(page);
   await page
     .locator('input[accept="image/*"]:not([capture])')
     .first()
@@ -199,6 +218,7 @@ check("photo quality: live hint shows while the camera is open", async (browser)
   const { ctx, page } = await open(browser, { user: CONSUMER });
   await ctx.grantPermissions(["camera"]);
   await page.goto(URL + "#/app");
+  await next(page);
   await page.getByRole("button", { name: "ถ่ายรูป" }).first().click();
   try {
     await page.getByRole("status").filter({ hasText: /ภาพชัดดี|แสง|ถือให้นิ่ง/ }).waitFor();
@@ -230,11 +250,7 @@ check("lots: merchant starts a lot, analysis is filed under it, history summaris
   await shot(page, "f4-lot-active");
 
   // Run one analysis through the mock AI.
-  const gal = page.locator('input[accept="image/*"]:not([capture])');
-  for (const i of [0, 1, 2]) {
-    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
-  }
-  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await captureToReview(page);
   await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
   await page.getByRole("button", { name: /ตรวจลูกถัดไปในล็อตนี้/ }).waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: /ตรวจลูกถัดไปในล็อตนี้/ }).click();
@@ -305,11 +321,7 @@ check("variety: picking one shows its tip and is saved on the result", async (br
   await page.getByRole("radio", { name: "หมอนทอง" }).click();
   await page.getByText(/ร่องหนามห่าง/).waitFor();
   await shot(page, "f7-variety");
-  const gal = page.locator('input[accept="image/*"]:not([capture])');
-  for (const i of [0, 1, 2]) {
-    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
-  }
-  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await captureToReview(page);
   await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
   await page.getByText("พันธุ์", { exact: true }).waitFor({ timeout: 15000 });
   await page.getByText("หมอนทอง", { exact: true }).waitFor();
@@ -322,14 +334,11 @@ check("variety: picking one shows its tip and is saved on the result", async (br
 check("offline: capture is queued offline and analysed when back online", async (browser) => {
   const { ctx, page } = await open(browser, { user: CONSUMER });
   await page.goto(URL + "#/app");
-  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await page.getByText(/ขั้นที่ 1\/4/).waitFor();
   await ctx.setOffline(true);
   await page.getByText(/ออฟไลน์อยู่/).waitFor();
-  const gal = page.locator('input[accept="image/*"]:not([capture])');
-  for (const i of [0, 1, 2]) {
-    await gal.nth(i).setInputFiles({ name: `d${i}.png`, mimeType: "image/png", buffer: Buffer.from(DARK_PNG, "base64") });
-  }
-  await page.locator('input[accept="audio/*"]').setInputFiles({ name: "k.wav", mimeType: "audio/wav", buffer: wav() });
+  await captureToReview(page);
+  await page.getByText(/ออฟไลน์อยู่/).waitFor(); // still warned on the last step
   await page.getByRole("button", { name: /เก็บไว้ส่งเมื่อมีสัญญาณ/ }).click();
   await page.getByText("รอส่งวิเคราะห์ 1 ลูก").waitFor();
   await page.getByText("ถ่ายรูป 3 มุม (0/3)").waitFor(); // form was reset
@@ -357,10 +366,10 @@ check("offline: installed app shell opens with no connection", async (browser) =
     { timeout: 15000 },
   );
   await page.reload(); // second load goes through the now-active worker
-  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await page.getByText(/ขั้นที่ 1\/4/).waitFor();
   await ctx.setOffline(true);
   await page.reload();
-  await page.getByRole("heading", { name: /ถ่ายรูป 3 มุม/ }).waitFor();
+  await page.getByText(/ขั้นที่ 1\/4/).waitFor();
   await shot(page, "f8-offline-shell");
   await ctx.close();
 });

@@ -9,7 +9,7 @@ interface UseAudioRecorderOptions {
   onUploaded?: () => void;
 }
 
-interface AudioRecorder {
+export interface AudioRecorder {
   /** Recorded/uploaded clip as a data URL, or null when none yet. */
   audio: string | null;
   /** Whether a recording is currently in progress. */

@@ -151,7 +151,7 @@ body {
 
 /* ---------------------------------------------------------------------------
    Bottom tab bar with a sliding "notch" bubble.
-   Geometry: 28px headroom above a 60px white bar; the 56px bubble is centred
+   Geometry: 24px headroom above a 58px white bar; the 56px bubble is centred
    on the bar's top edge, and the bar has a 36px-radius notch cut around it
    (an 8px cream ring shows between bubble and bar).
    --notch-x is registered so the notch itself can glide, not jump.
@@ -163,8 +163,8 @@ body {
 }
 
 .ds-tabbar {
-  --head: 28px;
-  --bar-h: 60px;
+  --head: 24px;
+  --bar-h: 58px;
   --bubble: 56px;
   --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   position: sticky;

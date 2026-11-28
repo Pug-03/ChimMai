@@ -6,7 +6,7 @@ import BottomNav from "../components/BottomNav";
 import ShopMap from "../components/ShopMap";
 import { PageHeader, PhoneShell } from "../components/ui";
 import { useApp } from "../context/AppContext";
-import { useGeolocation } from "../hooks/useGeolocation";
+import { geoProblemKey, useGeolocation } from "../hooks/useGeolocation";
 import { THAILAND_CENTER, directionsUrl, listShops, rankShops, type ShopWithDistance } from "../lib/shops";
 
 /** Sheet resting heights as a share of the map area (like the Google Maps app). */
@@ -43,8 +43,8 @@ export default function Shops() {
   const center = selected ?? geo.pos ?? firstReal ?? THAILAND_CENTER;
   const zoom = selected ? 15 : geo.pos ? 12 : firstReal ? 11 : 5;
 
-  const geoMessage =
-    geo.status === "denied" ? t("shops.denied") : geo.status === "unavailable" ? t("shops.unavailable") : null;
+  const geoProblem = geoProblemKey(geo.status);
+  const geoMessage = geoProblem ? t(geoProblem) : null;
 
   // --- Sheet dragging -------------------------------------------------------
   const areaH = () => area.current?.clientHeight || areaPx || 600;

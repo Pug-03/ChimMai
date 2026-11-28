@@ -129,9 +129,6 @@ const en: Resources = {
     greeting: "Hi {{name}}",
     subtitle: "Let's analyze a durian",
     remaining: "{{count}} left",
-    readiness: "Readiness",
-    ready: "Ready to submit!",
-    readyCount: "{{count}}/4 items",
     quotaTitle: "You've used up your analyses",
     quotaTrial:
       "Trial package finished (5 durians). Upgrade for unlimited use.",
@@ -167,7 +164,6 @@ const en: Resources = {
     micError:
       "Couldn't open the microphone. Please allow mic access, or upload an audio file instead.",
     submitReady: "Send to the AI now!",
-    submitNotReady: "Take all 3 photos + record the knock first",
     stepOf: "Step {{n}} of {{total}}",
     stepVariety: "Pick variety",
     stepPhotos: "Take 3 photos",
@@ -178,7 +174,6 @@ const en: Resources = {
     needPhotos: "Take all 3 photos, then tap Next",
     needKnock: "Record the knock, then tap Next",
     reviewHint: "Tap a photo or the sound to change it",
-    uploadAudioShort: "Upload file",
     analyzingTitle: "Durian buddy is analyzing...",
     analyzingSub: "Looking at the stem, skin, bottom, and listening to the knock",
   },

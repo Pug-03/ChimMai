@@ -3,6 +3,11 @@ import type { LatLng } from "../lib/types";
 
 export type GeoStatus = "idle" | "locating" | "ok" | "denied" | "unavailable";
 
+/** i18n key explaining why there's no position, or null when nothing went wrong. */
+export function geoProblemKey(status: GeoStatus): string | null {
+  return status === "denied" ? "shops.denied" : status === "unavailable" ? "shops.unavailable" : null;
+}
+
 /**
  * Asks for the device position only when `locate()` is called (a user tap),
  * never on mount. The position is kept in memory only, never stored.

@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import CertificateButton from "../components/CertificateButton";
+import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
 import Mascot from "../components/Mascot";
 import OutcomeCard from "../components/OutcomeCard";
 import ReminderCard from "../components/ReminderCard";
@@ -170,32 +171,10 @@ export default function AnalysisChat() {
           </BigButton>
         )}
 
-        {record.chat.map((m, i) =>
-          m.from === "ai" ? (
-            <div key={i} className="flex items-end gap-2">
-              <Mascot size={40} className="shrink-0" />
-              <div className="max-w-[80%] whitespace-pre-line rounded-3xl rounded-bl-md bg-white px-4 py-3 text-lg leading-relaxed shadow-md">
-                {m.text}
-              </div>
-            </div>
-          ) : (
-            <div key={i} className="flex justify-end">
-              <div className="max-w-[80%] whitespace-pre-line rounded-3xl rounded-br-md bg-leaf-600 px-4 py-3 text-lg leading-relaxed text-white shadow-md">
-                {m.text}
-              </div>
-            </div>
-          )
-        )}
-        {aiTyping && (
-          <div className="flex items-end gap-2">
-            <Mascot size={40} mood="thinking" className="shrink-0" />
-            <div className="flex gap-1.5 rounded-3xl rounded-bl-md bg-white px-5 py-4 shadow-md">
-              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
-              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
-              <span className="typing-dot h-3 w-3 rounded-full bg-bark-300" />
-            </div>
-          </div>
-        )}
+        {record.chat.map((m, i) => (
+          <ChatBubble key={i} message={m} />
+        ))}
+        {aiTyping && <TypingBubble />}
         <div ref={bottomRef} />
       </main>
 

@@ -6,7 +6,7 @@ import ShopMap from "../components/ShopMap";
 import { BigButton, PageHeader, PhoneShell } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
-import { useGeolocation } from "../hooks/useGeolocation";
+import { geoProblemKey, useGeolocation } from "../hooks/useGeolocation";
 import { THAILAND_CENTER } from "../lib/shops";
 import type { LatLng } from "../lib/types";
 
@@ -47,8 +47,8 @@ export default function ShopLocation() {
     toast.show(t("shopLocation.removed"));
   }
 
-  const geoMessage =
-    geo.status === "denied" ? t("shops.denied") : geo.status === "unavailable" ? t("shops.unavailable") : null;
+  const geoProblem = geoProblemKey(geo.status);
+  const geoMessage = geoProblem ? t(geoProblem) : null;
 
   return (
     <PhoneShell>
