@@ -58,7 +58,7 @@ export function buildIcs(opts: {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//DurianSense//Reminder//EN",
+    "PRODID:-//ChimMai//Reminder//EN",
     "BEGIN:VEVENT",
     `UID:${opts.uid}@duriansense`,
     `DTSTAMP:${icsStamp(opts.now ?? Date.now())}`,

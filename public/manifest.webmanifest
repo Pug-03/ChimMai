@@ -1,6 +1,6 @@
 {
-  "name": "DurianSense — ผู้ช่วยวิเคราะห์ทุเรียน",
-  "short_name": "DurianSense",
+  "name": "ChimMai — ผู้ช่วยวิเคราะห์ทุเรียน",
+  "short_name": "ChimMai",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

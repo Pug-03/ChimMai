@@ -90,7 +90,7 @@ export async function renderCertificate(
   ctx.fillRect(0, 0, W, 170);
   ctx.fillStyle = "#ffffff";
   ctx.font = `800 40px ${FONT}`;
-  ctx.fillText("DurianSense", 64, 78);
+  ctx.fillText("ChimMai", 64, 78);
   ctx.font = `700 52px ${FONT}`;
   ctx.fillText(content.title, 64, 140);
 
