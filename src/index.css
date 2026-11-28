@@ -148,3 +148,106 @@ body {
   line-height: 44px;
   font-size: 24px;
 }
+
+/* ---------------------------------------------------------------------------
+   Bottom tab bar with a sliding "notch" bubble.
+   Geometry: 28px headroom above a 60px white bar; the 56px bubble is centred
+   on the bar's top edge, and the bar has a 36px-radius notch cut around it
+   (an 8px cream ring shows between bubble and bar).
+   --notch-x is registered so the notch itself can glide, not jump.
+   ------------------------------------------------------------------------- */
+@property --notch-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+.ds-tabbar {
+  --head: 28px;
+  --bar-h: 60px;
+  --bubble: 56px;
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  padding-top: var(--head);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* drop-shadow follows the notch's curve (a box-shadow would ignore the mask). */
+.ds-tabbar__shadow {
+  position: absolute;
+  inset: var(--head) 0 0 0;
+  filter: drop-shadow(0 -3px 6px rgb(54 31 12 / 0.1));
+  pointer-events: none;
+}
+.ds-tabbar__bar {
+  height: 100%;
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 36px at var(--notch-x) 0, #0000 35.5px, #000 36.5px);
+  mask: radial-gradient(circle 36px at var(--notch-x) 0, #0000 35.5px, #000 36.5px);
+}
+.ds-tabbar--none .ds-tabbar__bar {
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* One slot-wide track, slid with `translate` so it stays on the compositor. */
+.ds-tabbar__track {
+  position: absolute;
+  top: calc(var(--head) - var(--bubble) / 2);
+  left: 0;
+  width: 20%;
+  display: flex;
+  justify-content: center;
+  translate: calc(var(--tab) * 100%) 0;
+  pointer-events: none;
+}
+.ds-tabbar__bubble {
+  width: var(--bubble);
+  height: var(--bubble);
+  border-radius: 9999px;
+  background: var(--color-leaf-600);
+  box-shadow: 0 6px 14px rgb(105 76 14 / 0.4);
+}
+.ds-tabbar--none .ds-tabbar__track { opacity: 0; }
+
+.ds-tabbar__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: var(--bar-h);
+}
+.ds-tabbar__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-bark-500);
+  border-radius: 16px;
+}
+.ds-tabbar__tab:focus-visible {
+  outline: 3px solid var(--color-leaf-500);
+  outline-offset: -4px;
+}
+/* The open tab's icon rises from the bar into the bubble and turns white. */
+.ds-tabbar__tab.is-active .ds-tabbar__icon {
+  color: #fff;
+  translate: 0 calc(var(--bar-h) / -2);
+  scale: 1.1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-tabbar {
+    transition: --notch-x 480ms var(--ease-spring);
+  }
+  .ds-tabbar__track {
+    transition: translate 480ms var(--ease-spring), opacity 200ms ease;
+  }
+  .ds-tabbar__icon {
+    transition: translate 420ms var(--ease-spring) 60ms, scale 420ms var(--ease-spring) 60ms,
+      color 200ms ease 120ms;
+  }
+  .ds-tabbar__tab:active .ds-tabbar__icon {
+    scale: 0.9;
+  }
+}

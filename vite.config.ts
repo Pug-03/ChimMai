@@ -6,10 +6,13 @@ import tailwindcss from "@tailwindcss/vite";
 declare const process: { env: Record<string, string | undefined> };
 
 // Base path differs per host:
-//  - GitHub Pages serves from a project subpath (https://<user>.github.io/OBEC_DurianSense/)
-//  - Vercel (and dev) serve from the root, so assets must resolve at "/".
-// Vercel sets VERCEL=1 during its build, so detect it and stay at root there.
+//  - GitHub Pages serves from a project subpath (https://<user>.github.io/<repo>/).
+//    The Pages workflow runs in GitHub Actions, which sets GITHUB_REPOSITORY
+//    ("owner/repo"), so the subpath follows the repo name even if it's renamed.
+//  - Vercel, local builds and dev serve from the root, so assets resolve at "/".
+const repo = process.env.GITHUB_ACTIONS ? process.env.GITHUB_REPOSITORY?.split("/")[1] : undefined;
+
 export default defineConfig(({ command }) => ({
-  base: !process.env.VERCEL && command === "build" ? "/OBEC_DurianSense/" : "/",
+  base: command === "build" && repo ? `/${repo}/` : "/",
   plugins: [react(), tailwindcss()],
 }));
