@@ -127,12 +127,12 @@ function PaymentSummary({
   price: string;
 }) {
   return (
-    <Card className="flex items-center justify-between bg-leaf-50">
-      <div>
+    <Card className="flex items-center justify-between gap-2 bg-leaf-50 short:flex-wrap short:p-3">
+      <div className="min-w-0 short:flex short:w-full short:items-baseline short:justify-between short:gap-2">
         <div className="text-lg text-bark-500">{planLabel}</div>
-        <div className="text-3xl font-extrabold text-leaf-800">{price}</div>
+        <div className="text-3xl font-extrabold text-leaf-800 short:text-2xl">{price}</div>
       </div>
-      <Mascot size={56} />
+      <Mascot size={56} className="shrink-0 short:hidden" />
     </Card>
   );
 }
@@ -228,7 +228,7 @@ function MethodStep({
 }: MethodStepProps) {
   const { t } = useTranslation();
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4 short:space-y-3 short:p-3">
       <h2 className="text-2xl font-extrabold">{t("payment.step2")}</h2>
       <p className="text-lg text-bark-500">
         {t("payment.bankLabel")}{" "}
@@ -341,7 +341,7 @@ function CardStep({
 }: CardStepProps) {
   const { t } = useTranslation();
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4 short:space-y-3 short:p-3">
       <h2 className="flex items-center gap-2 text-2xl font-extrabold">
         <CreditCard size={26} /> {t("payment.cardTitle")}
       </h2>

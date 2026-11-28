@@ -28,7 +28,7 @@ export default function VarietyPicker({
       <div
         role="radiogroup"
         aria-label={t("variety.title")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+        className="flex flex-wrap gap-2 short:-mx-4 short:flex-nowrap short:overflow-x-auto short:px-4 short:pb-1"
       >
         {options.map((o) => (
           <button

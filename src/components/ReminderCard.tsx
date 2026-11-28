@@ -53,8 +53,15 @@ export default function ReminderCard({ record, inline = false }: { record: Analy
         {record.reminder ? <CalendarCheck size={24} /> : <BellRing size={24} />}
       </span>
       <div className="min-w-0 flex-1">
-        <div className={`font-extrabold leading-snug ${inline ? "text-base" : "text-lg"}`}>
-          {isToday ? t("reminder.readyToday") : t("reminder.readyOn", { date: fmt(ready) })}
+        <div className={`font-extrabold leading-snug ${inline ? "text-base [text-wrap:balance]" : "text-lg"}`}>
+          {isToday
+            ? t("reminder.readyToday")
+            : t("reminder.readyOn", {
+                // In the verdict card a short date ("3 ธ.ค.") keeps the row on one line.
+                date: inline
+                  ? ready.toLocaleDateString(dateLocale(i18n.language), { day: "numeric", month: "short" })
+                  : fmt(ready),
+              })}
         </div>
         {record.reminder && (
           <div className="mt-0.5 text-sm font-bold text-leaf-700">{t("reminder.isSet")}</div>
@@ -64,12 +71,21 @@ export default function ReminderCard({ record, inline = false }: { record: Analy
         <button
           type="button"
           onClick={remind}
-          className={`inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl px-3 text-base font-bold ${
+          className={`inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl px-3 text-base font-bold ${inline ? "whitespace-nowrap px-2.5" : ""} ${
             record.reminder ? "bg-leaf-50 text-leaf-700" : "bg-leaf-600 text-white active:bg-leaf-700"
           }`}
         >
           <CalendarPlus size={18} />
-          {record.reminder ? t("reminder.addAgain") : t("reminder.remindMe")}
+          {record.reminder ? (
+            t("reminder.addAgain")
+          ) : inline ? (
+            <>
+              <span className="short:hidden">{t("reminder.remindMe")}</span>
+              <span className="hidden short:inline">{t("reminder.remindShort")}</span>
+            </>
+          ) : (
+            t("reminder.remindMe")
+          )}
         </button>
       )}
     </Wrap>

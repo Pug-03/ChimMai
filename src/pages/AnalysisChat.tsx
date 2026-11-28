@@ -175,7 +175,7 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
           <div className="flex items-center gap-3">
             <RipenessRing percent={result.ripenessPercent} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-bark-500">
+              <p className="text-base font-bold text-bark-500">
                 {t("analysisChat.ripenessOf")}
               </p>
               <p className="text-2xl font-extrabold leading-tight text-bark-800">
@@ -184,9 +184,16 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
               <p className="mt-0.5 text-lg font-bold leading-snug text-leaf-700">
                 {result.daysToEat}
               </p>
+              {record.variety && (
+                <span className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-leaf-50 px-2.5 py-0.5 text-base font-bold text-leaf-800">
+                  <Sprout size={16} aria-hidden="true" />
+                  <span className="sr-only">{t("variety.fact")}: </span>
+                  <span>{t(`variety.${record.variety}.name`)}</span>
+                </span>
+              )}
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 short:mt-2">
+          <div className="mt-3 flex items-center gap-2 [@media(max-height:700px)]:hidden">
             {[record.photos.stem, record.photos.body, record.photos.bottom]
               .filter(Boolean)
               .map((src, i) => (
@@ -203,22 +210,6 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
                   className="h-10 w-10 rounded-xl border-2 border-husk-100 object-cover short:hidden"
                 />
               ))}
-            {record.variety && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-2.5 py-1 text-base font-bold text-leaf-800">
-                <Sprout size={16} aria-hidden="true" />
-                <span className="sr-only">{t("variety.fact")}: </span>
-                <span>{t(`variety.${record.variety}.name`)}</span>
-              </span>
-            )}
-            <span className="ml-auto text-right text-sm text-bark-500">
-              {new Date(record.createdAt).toLocaleString(
-                dateLocale(i18n.language),
-                {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                },
-              )}
-            </span>
           </div>
           {!record.outcome && <ReminderCard record={record} inline />}
         </section>
@@ -229,13 +220,42 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
             {t("analysisChat.details")}
           </summary>
           <div className="grid gap-2 pb-3 pt-1">
+            <div className="flex gap-2 [@media(min-height:701px)]:hidden">
+              {[record.photos.stem, record.photos.body, record.photos.bottom]
+                .filter(Boolean)
+                .map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={
+                      [
+                        t("analysisChat.altStem"),
+                        t("analysisChat.altBody"),
+                        t("analysisChat.altBottom"),
+                      ][i]
+                    }
+                    className="h-14 w-14 rounded-xl border-2 border-husk-100 object-cover "
+                  />
+                ))}
+            </div>
+            <p className="text-base text-bark-500">
+              {t("analysisChat.checkedAt", {
+                when: new Date(record.createdAt).toLocaleString(
+                  dateLocale(i18n.language),
+                  {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  },
+                ),
+              })}
+            </p>
             {facts.map(({ Icon, label, value }) => (
               <div key={label} className="flex gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
                   <Icon size={20} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-bark-500">{label}</div>
+                  <div className="text-base font-bold text-bark-500">{label}</div>
                   <div className="text-base leading-snug text-bark-800">
                     {value}
                   </div>
@@ -249,7 +269,6 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
         </details>
 
         <OutcomeCard record={record} />
-
       </main>
 
       {/* The next step is always in reach, whatever is scrolled above. */}

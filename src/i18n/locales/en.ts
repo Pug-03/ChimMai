@@ -33,6 +33,7 @@ const en: Resources = {
   },
 
   landing: {
+    pricingHint: "Free for shoppers · 5 free checks for traders",
     tagline: "Your durian ripeness assistant",
     photo: "Take photos",
     knock: "Tap & listen",
@@ -180,6 +181,7 @@ const en: Resources = {
   },
 
   analysisChat: {
+    checkedAt: "Checked {{when}}",
     details: "Check details",
     tabResult: "Result",
     tabAsk: "Ask AI",
@@ -327,6 +329,9 @@ const en: Resources = {
   },
 
   packages: {
+    sizeSmall: "Small shop",
+    sizeLarge: "Large shop",
+    months: "{{count}} month(s)",
     title: "Choose a package",
     greeting: "Hi {{name}}, choose the right package for your shop",
     promo: "Promo",
@@ -365,6 +370,7 @@ const en: Resources = {
   },
 
   cancel: {
+    pickFirst: "Pick a reason first to cancel",
     title: "Cancel package",
     intro: "Please tell us why you're cancelling so we can improve.",
     reason_expensive: "Too expensive",
@@ -426,6 +432,7 @@ const en: Resources = {
   },
 
   reminder: {
+    remindShort: "Remind me",
     readyToday: "Ready to eat today",
     readyOn: "Ready to eat on {{date}}",
     remindMe: "Remind me that day",
@@ -490,6 +497,7 @@ const en: Resources = {
   },
 
   certificate: {
+    shareShort: "Share",
     button: "Share inspection certificate",
     making: "Making certificate...",
     title: "Durian Inspection Certificate",

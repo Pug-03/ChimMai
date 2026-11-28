@@ -33,6 +33,7 @@ const zh: Resources = {
   },
 
   landing: {
+    pricingHint: "顾客免费 · 商家免费试用 5 个",
     tagline: "您的榴莲成熟度小助手",
     photo: "拍照",
     knock: "敲一敲听声音",
@@ -176,6 +177,7 @@ const zh: Resources = {
   },
 
   analysisChat: {
+    checkedAt: "检测时间 {{when}}",
     details: "检测详情",
     tabResult: "检测结果",
     tabAsk: "问 AI",
@@ -323,6 +325,9 @@ const zh: Resources = {
   },
 
   packages: {
+    sizeSmall: "小店",
+    sizeLarge: "大店",
+    months: "{{count}} 个月",
     title: "选择套餐",
     greeting: "您好，{{name}}，为您的店铺选择合适的套餐",
     promo: "促销",
@@ -361,6 +366,7 @@ const zh: Resources = {
   },
 
   cancel: {
+    pickFirst: "请先选择原因再取消",
     title: "取消套餐",
     intro: "请告诉我们取消的原因，以便我们改进。",
     reason_expensive: "价格太高",
@@ -422,6 +428,7 @@ const zh: Resources = {
   },
 
   reminder: {
+    remindShort: "提醒我",
     readyToday: "今天就可以吃了",
     readyOn: "{{date}} 可以吃",
     remindMe: "到那天提醒我",
@@ -486,6 +493,7 @@ const zh: Resources = {
   },
 
   certificate: {
+    shareShort: "分享",
     button: "分享检测证书",
     making: "正在生成证书...",
     title: "榴莲检测证书",

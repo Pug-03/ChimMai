@@ -1,5 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { Camera, ChevronRight, LogIn, ShoppingCart, Store, Volume2 } from "lucide-react";
+import {
+  Camera,
+  ChevronRight,
+  LogIn,
+  ShoppingCart,
+  Store,
+  Volume2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Mascot from "../components/Mascot";
 import { PhoneShell } from "../components/ui";
@@ -19,21 +26,33 @@ export default function Landing() {
         {/* Hero: the mascot is sized by screen height so the page never needs
             scrolling; auto margins share any spare height evenly. */}
         <div className="my-auto flex flex-col items-center py-2">
-        <Mascot fill className="animate-bob h-[clamp(4.5rem,22dvh,18rem)] w-auto shrink [@media(max-height:600px)]:hidden" />
-        <h1 className="mt-2 text-[clamp(1.875rem,5.5dvh,3rem)] font-extrabold leading-tight text-leaf-800">ChimMai</h1>
-        <p className="text-[clamp(1.25rem,3dvh,1.6rem)] leading-snug text-bark-700">{t("landing.tagline")}</p>
-        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[clamp(1.125rem,2.6dvh,1.4rem)] font-bold text-leaf-700">
-          <span className="inline-flex items-center gap-1.5">
-            <Camera size={22} /> {t("landing.photo")}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Volume2 size={22} /> {t("landing.knock")}
-          </span>
-          <span className="text-bark-500">{t("landing.instant")}</span>
-        </div>
+          <Mascot
+            fill
+            className="animate-bob h-[clamp(4.5rem,18dvh,18rem)] w-auto shrink [@media(max-height:600px)]:hidden"
+          />
+          <h1 className="mt-2 text-[clamp(1.875rem,5.5dvh,3rem)] font-extrabold leading-tight text-leaf-800">
+            ChimMai
+          </h1>
+          <p className="text-[clamp(1.25rem,3dvh,1.6rem)] leading-snug text-bark-700">
+            {t("landing.tagline")}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[clamp(1.125rem,2.6dvh,1.4rem)] font-bold text-leaf-700">
+            <span className="inline-flex items-center gap-1.5">
+              <Camera size={22} /> {t("landing.photo")}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Volume2 size={22} /> {t("landing.knock")}
+            </span>
+            <span className="text-bark-500">{t("landing.instant")}</span>
+          </div>
         </div>
 
-        <h2 className="mb-2 text-2xl font-extrabold text-bark-800">{t("landing.whoAreYou")}</h2>
+        <h2 className="text-2xl font-extrabold text-bark-800">
+          {t("landing.whoAreYou")}
+        </h2>
+        <p className="mb-2 text-base font-bold text-leaf-700 short:hidden">
+          {t("landing.pricingHint")}
+        </p>
 
         <div className="w-full space-y-2.5">
           <button
@@ -45,8 +64,12 @@ export default function Landing() {
               <Store size={34} strokeWidth={1.8} />
             </span>
             <span className="flex-1">
-              <span className="block text-2xl font-extrabold leading-snug text-leaf-800">{t("landing.middleman")}</span>
-              <span className="block text-lg leading-snug text-bark-500">{t("landing.middlemanDesc")}</span>
+              <span className="block text-2xl font-extrabold leading-snug text-leaf-800">
+                {t("landing.middleman")}
+              </span>
+              <span className="block text-lg leading-snug text-bark-500">
+                {t("landing.middlemanDesc")}
+              </span>
             </span>
             <ChevronRight className="shrink-0 text-leaf-500" size={28} />
           </button>
@@ -60,8 +83,12 @@ export default function Landing() {
               <ShoppingCart size={32} strokeWidth={1.8} />
             </span>
             <span className="flex-1">
-              <span className="block text-2xl font-extrabold leading-snug text-bark-700">{t("landing.consumer")}</span>
-              <span className="block text-lg leading-snug text-bark-500">{t("landing.consumerDesc")}</span>
+              <span className="block text-2xl font-extrabold leading-snug text-bark-700">
+                {t("landing.consumer")}
+              </span>
+              <span className="block text-lg leading-snug text-bark-500">
+                {t("landing.consumerDesc")}
+              </span>
             </span>
             <ChevronRight className="shrink-0 text-husk-600" size={28} />
           </button>
@@ -69,7 +96,9 @@ export default function Landing() {
 
         {/* Returning users: one line, always on screen. */}
         <div className="mt-auto flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-husk-200 pt-3">
-          <span className="text-lg text-bark-500">{t("landing.haveAccount")}</span>
+          <span className="text-lg text-bark-500">
+            {t("landing.haveAccount")}
+          </span>
           <button
             type="button"
             onClick={() => navigate("/login")}

@@ -39,7 +39,7 @@ export default function OutcomeCard({ record }: { record: AnalysisRecord }) {
     return (
       <Card className="space-y-3 p-4 short:space-y-2 short:p-3 [@media(max-height:700px)]:p-3.5">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700 short:hidden">
             <Utensils size={22} />
           </span>
           <div className="min-w-0">

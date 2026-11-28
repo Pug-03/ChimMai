@@ -22,14 +22,26 @@ import { useApp } from "../context/AppContext";
 import { useToast } from "../context/ToastContext";
 import { useAudioRecorder } from "../hooks/useAudioRecorder";
 import { useOfflineQueue } from "../hooks/useOfflineQueue";
-import { EMPTY_PHOTOS, PHOTO_STEPS, analyzeCapture, photoTitleKey, type PhotoKey, type Photos } from "../lib/capture";
+import {
+  EMPTY_PHOTOS,
+  PHOTO_STEPS,
+  analyzeCapture,
+  photoTitleKey,
+  type PhotoKey,
+  type Photos,
+} from "../lib/capture";
 import { loadActiveLot, saveActiveLot } from "../lib/lots";
 import { checkPhoto, type PhotoIssue } from "../lib/photoQuality";
 import { fileToThumbnail } from "../lib/storage";
 import type { VarietyId } from "../lib/varieties";
 
 /** Wizard steps, in order. */
-const STEPS = ["analyze.stepVariety", "analyze.stepPhotos", "analyze.stepKnock", "analyze.stepReview"];
+const STEPS = [
+  "analyze.stepVariety",
+  "analyze.stepPhotos",
+  "analyze.stepKnock",
+  "analyze.stepReview",
+];
 const [VARIETY, PHOTOS, KNOCK, REVIEW] = [0, 1, 2, 3];
 
 /** Home screen: a 4-step wizard — variety → 3 photos → knock sound → review & send. */
@@ -43,7 +55,9 @@ export default function Analyze() {
   const [variety, setVariety] = useState<VarietyId | null>(null);
   const [photos, setPhotos] = useState<Photos>(EMPTY_PHOTOS);
   // Quality warning per photo (dark / bright / blurry); null when it looks fine.
-  const [issues, setIssues] = useState<Partial<Record<PhotoKey, PhotoIssue | null>>>({});
+  const [issues, setIssues] = useState<
+    Partial<Record<PhotoKey, PhotoIssue | null>>
+  >({});
   const [cameraFor, setCameraFor] = useState<PhotoKey | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const photoInputs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -51,7 +65,9 @@ export default function Analyze() {
 
   // Merchant batch mode: analyses are filed under the active lot.
   const isMerchant = user?.role === "middleman";
-  const [lot, setLot] = useState<string | null>(() => (isMerchant ? loadActiveLot() : null));
+  const [lot, setLot] = useState<string | null>(() =>
+    isMerchant ? loadActiveLot() : null,
+  );
   function changeLot(next: string | null) {
     setLot(next);
     saveActiveLot(next);
@@ -78,7 +94,10 @@ export default function Analyze() {
     checkPhoto(url).then((issue) => {
       setIssues((i) => ({ ...i, [key]: issue }));
       if (issue) toast.show(t(`photoQuality.${issue}`), "warning");
-      else toast.show(t("analyze.photoTakenToast", { title: t(photoTitleKey(key)) }));
+      else
+        toast.show(
+          t("analyze.photoTakenToast", { title: t(photoTitleKey(key)) }),
+        );
     });
   }
 
@@ -96,7 +115,8 @@ export default function Analyze() {
   // its LAN IP — fall back to the native camera input, which still opens the
   // rear camera directly instead of an upload prompt.
   function openCapture(key: PhotoKey) {
-    if (window.isSecureContext && !!navigator.mediaDevices?.getUserMedia) setCameraFor(key);
+    if (window.isSecureContext && !!navigator.mediaDevices?.getUserMedia)
+      setCameraFor(key);
     else photoInputs.current[`${key}-cam`]?.click();
   }
 
@@ -110,7 +130,11 @@ export default function Analyze() {
   async function submit() {
     if (!ready || quota.blocked || analyzing) return;
     const capture = {
-      photos: { stem: photos.stem!, body: photos.body!, bottom: photos.bottom! },
+      photos: {
+        stem: photos.stem!,
+        body: photos.body!,
+        bottom: photos.bottom!,
+      },
       audio: recorder.audio!,
       variety,
       lot,
@@ -181,8 +205,15 @@ export default function Analyze() {
             <VarietyPicker value={variety} onChange={setVariety} />
           </>
         )}
-        {step === PHOTOS && <PhotoStep photos={photos} issues={issues} onCapture={openCapture} />}
-        {step === KNOCK && <KnockStep recorder={recorder} onUpload={() => audioInput.current?.click()} />}
+        {step === PHOTOS && (
+          <PhotoStep photos={photos} issues={issues} onCapture={openCapture} />
+        )}
+        {step === KNOCK && (
+          <KnockStep
+            recorder={recorder}
+            onUpload={() => audioInput.current?.click()}
+          />
+        )}
         {step === REVIEW && (
           <>
             {quotaCard}
@@ -207,7 +238,11 @@ export default function Analyze() {
 
       {/* Back / Next — always in the same spot above the tab bar. */}
       <div className="space-y-1.5 border-t-2 border-leaf-100 bg-cream px-4 py-2.5">
-        {blockedHint && <p className="text-center text-base font-bold text-bark-500 short:hidden">{blockedHint}</p>}
+        {blockedHint && (
+          <p className="text-center text-base font-bold text-bark-500 short:hidden">
+            {blockedHint}
+          </p>
+        )}
         <div className="flex gap-2">
           {step > VARIETY && (
             <BigButton
@@ -219,7 +254,15 @@ export default function Analyze() {
               <span className="inline-flex items-center gap-1">
                 <ArrowLeft size={22} />
                 {/* On the last step the send button needs the room. */}
-                {step < REVIEW && t("analyze.back")}
+                <span
+                  className={
+                    step < REVIEW
+                      ? ""
+                      : "hidden [@media(min-width:400px)]:inline"
+                  }
+                >
+                  {t("analyze.back")}
+                </span>
               </span>
             </BigButton>
           )}
@@ -232,7 +275,11 @@ export default function Analyze() {
           ) : (
             <BigButton onClick={submit} disabled={!ready || quota.blocked}>
               <span className="inline-flex items-center justify-center gap-2">
-                {queue.online ? <ScanSearch size={28} /> : <CloudOff size={26} />}
+                {queue.online ? (
+                  <ScanSearch size={28} />
+                ) : (
+                  <CloudOff size={26} />
+                )}
                 {queue.online ? t("analyze.submitReady") : t("offline.submit")}
               </span>
             </BigButton>

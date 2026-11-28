@@ -27,13 +27,14 @@ const th = {
 
   stepper: {
     shop: "ข้อมูลร้าน",
-    email: "ยืนยันเบอร์โทร",
+    email: "ยืนยันเบอร์",
     package: "แพ็กเกจ",
     payment: "ชำระเงิน",
     fill: "กรอกข้อมูล",
   },
 
   landing: {
+    pricingHint: "ลูกค้าใช้ฟรี · พ่อค้าทดลองฟรี 5 ลูก",
     tagline: "ผู้ช่วยตรวจความสุกทุเรียน",
     photo: "ถ่ายรูป",
     knock: "เคาะฟังเสียง",
@@ -178,6 +179,7 @@ const th = {
   },
 
   analysisChat: {
+    checkedAt: "ตรวจเมื่อ {{when}}",
     details: "รายละเอียดผลตรวจ",
     tabResult: "ผลวิเคราะห์",
     tabAsk: "ถาม AI",
@@ -325,6 +327,9 @@ const th = {
   },
 
   packages: {
+    sizeSmall: "ร้านรายเล็ก",
+    sizeLarge: "ร้านรายใหญ่",
+    months: "{{count}} เดือน",
     title: "เลือกแพ็กเกจ",
     greeting: "สวัสดีคุณ{{name}} เลือกแพ็กเกจที่ใช่สำหรับร้านของคุณ",
     promo: "โปรโมชั่น",
@@ -363,6 +368,7 @@ const th = {
   },
 
   cancel: {
+    pickFirst: "เลือกเหตุผลก่อนจึงยกเลิกได้",
     title: "ยกเลิกแพ็กเกจ",
     intro: "ช่วยบอกเหตุผลที่ยกเลิกหน่อย เพื่อให้เราปรับปรุงให้ดีขึ้น",
     reason_expensive: "ราคาสูงเกินไป",
@@ -424,6 +430,7 @@ const th = {
   },
 
   reminder: {
+    remindShort: "เตือนฉัน",
     readyToday: "พร้อมกินแล้ววันนี้",
     readyOn: "พร้อมกินวันที่ {{date}}",
     remindMe: "เตือนฉันวันนั้น",
@@ -488,6 +495,7 @@ const th = {
   },
 
   certificate: {
+    shareShort: "แชร์",
     button: "แชร์ใบรับรองผลตรวจ",
     making: "กำลังสร้างใบรับรอง...",
     title: "ใบรับรองผลตรวจทุเรียน",

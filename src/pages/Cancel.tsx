@@ -57,8 +57,10 @@ export default function Cancel() {
         icon={<Ban size={24} />}
         backTo={-1}
       />
-      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
-        <p className="text-lg font-bold text-bark-700 short:hidden">{t("cancel.intro")}</p>
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3 short:space-y-2">
+        <p className="text-lg font-bold text-bark-700 short:hidden">
+          {t("cancel.intro")}
+        </p>
 
         <Card className="space-y-2 p-3">
           <div
@@ -119,7 +121,7 @@ export default function Cancel() {
           )}
         </Card>
 
-        <p className="flex items-start gap-2 rounded-2xl bg-husk-100 px-4 py-3 text-base text-bark-600">
+        <p className="flex items-start gap-2 rounded-2xl bg-husk-100 px-4 py-3 text-base text-bark-600 short:py-2">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-husk-600" />
           {t("cancel.note")}
         </p>
@@ -129,10 +131,24 @@ export default function Cancel() {
         <button
           type="button"
           onClick={confirm}
-          className="min-h-12 w-full rounded-2xl border-2 border-red-600 bg-white text-lg font-bold text-red-700 active:bg-red-50"
+          aria-disabled={!reason}
+          aria-describedby={!reason ? "cancel-pick-first" : undefined}
+          className={`min-h-12 w-full rounded-2xl border-2 bg-white text-lg font-bold ${
+            reason
+              ? "border-red-600 text-red-700 active:bg-red-50"
+              : "border-bark-300 text-bark-500"
+          }`}
         >
           {t("cancel.confirm")}
         </button>
+        {!reason && (
+          <p
+            id="cancel-pick-first"
+            className="-mt-1 text-center text-base text-bark-500"
+          >
+            {t("cancel.pickFirst")}
+          </p>
+        )}
       </main>
     </PhoneShell>
   );

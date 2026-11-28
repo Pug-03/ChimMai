@@ -70,9 +70,10 @@ export default function CertificateButton({
         disabled={busy}
         aria-label={t("certificate.button")}
         title={t("certificate.button")}
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 active:bg-white/35 disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white/20 px-3.5 text-base font-bold active:bg-white/35 disabled:opacity-60"
       >
-        <Share2 size={22} aria-hidden="true" />
+        <Share2 size={20} aria-hidden="true" />
+        <span aria-hidden="true">{t("certificate.shareShort")}</span>
       </button>
     );
   }

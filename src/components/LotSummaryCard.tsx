@@ -26,7 +26,7 @@ export default function LotSummaryCard({
       <dl className="grid grid-cols-4 gap-2 text-center">
         {cells.map((c) => (
           <div key={c.label} className="flex flex-col-reverse rounded-2xl bg-husk-50 px-1 py-2 short:py-1">
-            <dt className="flex items-center justify-center gap-1 text-sm font-bold leading-tight text-bark-500">
+            <dt className="flex items-center justify-center gap-1 whitespace-nowrap text-base font-bold leading-tight text-bark-500 short:text-sm">
               {c.dot && <span className={`h-2 w-2 shrink-0 rounded-full ${c.dot}`} />}
               {c.label}
             </dt>

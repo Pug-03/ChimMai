@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import BottomNav from "../components/BottomNav";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
 import Mascot from "../components/Mascot";
 import { PageHeader, PhoneShell } from "../components/ui";
@@ -91,8 +92,8 @@ export default function Ask() {
         disabled={typing}
         className={
           compact
-            ? "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-leaf-300 bg-white px-3 text-base font-bold text-leaf-800 active:bg-leaf-50 disabled:opacity-50"
-            : "flex min-h-[4.5rem] items-center gap-2.5 rounded-2xl bg-white p-3 text-left text-base font-bold leading-snug shadow-sm ring-1 ring-leaf-200 active:bg-leaf-50 disabled:opacity-50"
+            ? "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-2 border-leaf-300 bg-white px-3 text-lg font-bold text-leaf-800 active:bg-leaf-50 disabled:opacity-50"
+            : "flex min-h-[4.5rem] items-center gap-2.5 rounded-2xl bg-white p-3 text-left text-lg font-bold leading-snug shadow-sm ring-1 ring-leaf-200 active:bg-leaf-50 disabled:opacity-50 short:min-h-14 short:p-2"
         }
       >
         <span
@@ -113,31 +114,43 @@ export default function Ask() {
         title={t("ask.title")}
         icon={<Sparkles size={24} />}
         right={
-          chat.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setChat([])}
-              aria-label={t("ask.clear")}
-              title={t("ask.clear")}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 active:bg-white/35"
-            >
-              <RotateCcw size={22} />
-            </button>
-          ) : undefined
+          <span className="flex items-center gap-2">
+            {chat.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setChat([])}
+                aria-label={t("ask.clear")}
+                title={t("ask.clear")}
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 active:bg-white/35"
+              >
+                <RotateCcw size={22} />
+              </button>
+            )}
+            <LanguageSwitcher tone="dark" />
+          </span>
         }
       />
 
-      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3" aria-live="polite">
+      <main
+        className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3"
+        aria-live="polite"
+      >
         {chat.length === 0 ? (
           <>
             <div className="flex items-center gap-3">
-              <Mascot size={72} className="shrink-0" />
+              <Mascot size={72} className="shrink-0 short:hidden" />
               <div>
-                <p className="text-xl font-extrabold leading-snug">{t("ask.hello")}</p>
-                <p className="text-base text-bark-500 short:hidden">{t("ask.helloSub")}</p>
+                <p className="text-xl font-extrabold leading-snug">
+                  {t("ask.hello")}
+                </p>
+                <p className="text-base text-bark-500 short:hidden">
+                  {t("ask.helloSub")}
+                </p>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">{topics.map((id) => topicButton(id, false))}</div>
+            <div className="grid grid-cols-2 gap-2">
+              {topics.map((id) => topicButton(id, false))}
+            </div>
           </>
         ) : (
           chat.map((m, i) => <ChatBubble key={i} message={m} />)
@@ -154,7 +167,10 @@ export default function Ask() {
         }}
       >
         {chat.length > 0 && (
-          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5" aria-label={t("ask.moreTopics")}>
+          <div
+            className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5"
+            aria-label={t("ask.moreTopics")}
+          >
             {topics.map((id) => topicButton(id, true))}
           </div>
         )}

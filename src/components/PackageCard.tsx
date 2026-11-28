@@ -97,7 +97,14 @@ export function PackageTile({
           {current ? t("upgrade.currentBadge") : t("packages.promo")}
         </span>
       )}
-      <span className="text-lg font-extrabold leading-snug text-bark-800 short:text-base">{t(pkg.titleKey)}</span>
+      {/* "Small shop" + a "1 month" chip: shorter than the full title, never wraps. */}
+      <span className="whitespace-nowrap text-lg font-extrabold leading-snug text-bark-800 short:text-base">
+        {t(pkg.plan.endsWith("large") ? "packages.sizeLarge" : "packages.sizeSmall")}
+      </span>
+      <span className="rounded-full bg-leaf-100 px-2 text-base font-bold text-leaf-800">
+        {t("packages.months", { count: pkg.plan.startsWith("month2") ? 2 : 1 })}
+      </span>
+      <span className="sr-only">{t(pkg.titleKey)}</span>
       <span className="text-sm font-bold leading-snug text-bark-500 [text-wrap:balance]">{t(`plans.${pkg.plan}Limit`)}</span>
       <span
         className={`mt-auto w-full rounded-xl py-1.5 text-center text-xl font-extrabold ${
