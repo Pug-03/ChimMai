@@ -1,3 +1,9 @@
+/** A point on the map. */
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
 export type Role = "middleman" | "consumer";
 
 /** Paid merchant plans: small shop (2 devices) vs large shop (3-5 devices),
@@ -20,6 +26,8 @@ export interface User {
   email?: string;
   shopPhoto?: string; // data URL
   shopLocation?: string;
+  /** Middleman: pinned shop position, shown to customers on the shop map. */
+  shopCoords?: LatLng;
   commercialRegNo?: string;
   plan: Plan;
   /** Consumer top-up: lifetime extra analyses purchased (never expire). */

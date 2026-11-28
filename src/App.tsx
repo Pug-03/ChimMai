@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppProvider, useApp } from "./context/AppContext";
 import { ToastProvider } from "./context/ToastContext";
@@ -14,6 +15,10 @@ import Profile from "./pages/Profile";
 import TopUp from "./pages/TopUp";
 import Upgrade from "./pages/Upgrade";
 import Cancel from "./pages/Cancel";
+import Ask from "./pages/Ask";
+// Map pages pull in Leaflet, so load them only when opened.
+const Shops = lazy(() => import("./pages/Shops"));
+const ShopLocation = lazy(() => import("./pages/ShopLocation"));
 
 /** /app/* requires a registered user. */
 function RequireUser() {
@@ -49,6 +54,9 @@ export default function App() {
             <Route path="/app/topup" element={<TopUp />} />
             <Route path="/app/upgrade" element={<Upgrade />} />
             <Route path="/app/cancel" element={<Cancel />} />
+            <Route path="/app/ask" element={<Ask />} />
+            <Route path="/app/shops" element={<Suspense><Shops /></Suspense>} />
+            <Route path="/app/shop-location" element={<Suspense><ShopLocation /></Suspense>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

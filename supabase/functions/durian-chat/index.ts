@@ -25,6 +25,8 @@ Deno.serve(async (req) => {
   if (!apiKey) return json({ error: "ANTHROPIC_API_KEY not set" }, 500);
 
   let body: {
+    /** "knowledge" = the Ask-AI tab (general durian questions, no analysis context). */
+    mode?: "analysis" | "knowledge";
     question?: string;
     context?: Record<string, unknown>;
     history?: ChatMessage[];
@@ -43,11 +45,19 @@ Deno.serve(async (req) => {
   const ctx = body.context ?? {};
 
   const system =
-    "You are DurianSense, a friendly durian expert helping fruit sellers and shoppers. " +
-    "Answer questions about the durian the user just analyzed: ripeness, when to eat it, " +
-    "pricing/selling, storage, varieties, and recipes. Ground your answers in this analysis result " +
-    `(JSON): ${JSON.stringify(ctx)}. ` +
-    `Reply in ${lang}, in 1–3 short, warm sentences. If a question is unrelated to durian, gently steer back.`;
+    body.mode === "knowledge"
+      ? "You are DurianSense, a friendly durian expert teaching Thai fruit sellers and shoppers, many of them older and " +
+        "not tech-savvy. Answer questions about durians: how to tell ripeness, varieties (Monthong, Chanee, Kanyao, " +
+        "Puangmanee, Kradum and others), seasons and growing regions in Thailand, storage, opening a durian safely, " +
+        "health and safety (e.g. not eating it with alcohol, portion sizes for people with diabetes), pricing and selling, " +
+        "and recipes. Use plain everyday words, short sentences, and a simple numbered list when giving steps. " +
+        `Reply in ${lang}, in at most 6 short sentences. For medical questions, give general guidance and suggest asking a doctor. ` +
+        "If a question is unrelated to durian, gently steer back."
+      : "You are DurianSense, a friendly durian expert helping fruit sellers and shoppers. " +
+        "Answer questions about the durian the user just analyzed: ripeness, when to eat it, " +
+        "pricing/selling, storage, varieties, and recipes. Ground your answers in this analysis result " +
+        `(JSON): ${JSON.stringify(ctx)}. ` +
+        `Reply in ${lang}, in 1–3 short, warm sentences. If a question is unrelated to durian, gently steer back.`;
 
   // Map prior chat turns to Anthropic message roles (ai -> assistant).
   const history = (body.history ?? [])
@@ -70,7 +80,7 @@ Deno.serve(async (req) => {
     const client = new Anthropic({ apiKey });
     const resp = await client.messages.create({
       model: "claude-opus-4-8",
-      max_tokens: 512,
+      max_tokens: body.mode === "knowledge" ? 1024 : 512,
       output_config: { effort: "low" },
       system,
       messages,

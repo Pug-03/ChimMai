@@ -3,13 +3,16 @@ import { useTranslation } from "react-i18next";
 import { VARIETIES, type VarietyId } from "../lib/varieties";
 import { Card } from "./ui";
 
-/** Optional variety chips; the chosen variety's ripening tip shows below. */
+/** Optional variety chips; the chosen variety's ripening tip shows below.
+ *  `compact` drops the hint until a variety is picked, to save height. */
 export default function VarietyPicker({
   value,
   onChange,
+  compact = false,
 }: {
   value: VarietyId | null;
   onChange: (v: VarietyId | null) => void;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const options: { id: VarietyId | null; label: string }[] = [
@@ -17,7 +20,7 @@ export default function VarietyPicker({
     ...VARIETIES.map((v) => ({ id: v.id, label: t(`variety.${v.id}.name`) })),
   ];
   return (
-    <Card className="space-y-2">
+    <Card className={compact ? "space-y-2 p-3" : "space-y-2"}>
       <h2 className="flex items-center gap-2 text-xl font-extrabold">
         <Sprout size={22} className="text-leaf-700" />
         {t("variety.title")}
@@ -28,7 +31,7 @@ export default function VarietyPicker({
       <div
         role="radiogroup"
         aria-label={t("variety.title")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+        className={`flex gap-2 overflow-x-auto pb-1 ${compact ? "-mx-3 px-3" : "-mx-4 px-4"}`}
       >
         {options.map((o) => (
           <button
@@ -47,9 +50,11 @@ export default function VarietyPicker({
           </button>
         ))}
       </div>
-      <p className="rounded-xl bg-leaf-50 px-3 py-2 text-base text-bark-700">
-        {value ? t(`variety.${value}.tip`) : t("variety.hint")}
-      </p>
+      {(!compact || value) && (
+        <p className="rounded-xl bg-leaf-50 px-3 py-2 text-base leading-snug text-bark-700">
+          {value ? t(`variety.${value}.tip`) : t("variety.hint")}
+        </p>
+      )}
     </Card>
   );
 }

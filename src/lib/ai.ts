@@ -9,6 +9,7 @@ import { analyzeDurian as mockAnalyze, followUpReply } from "./mockAi";
 import type { AnalysisResult, ChatMessage } from "./types";
 import type { KnockFeatures } from "./audioFeatures";
 import { varietyPromptName } from "./varieties";
+import { knowledgeReply } from "./knowledge";
 import i18n from "../i18n";
 
 export interface DurianPhotos {
@@ -57,4 +58,22 @@ export async function durianChat(
     }
   }
   return followUpReply(question, result);
+}
+
+/** "Ask AI" tab: general durian knowledge, not tied to one analysed fruit. */
+export async function askDurianExpert(question: string, history: ChatMessage[]): Promise<string> {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke("durian-chat", {
+        body: { mode: "knowledge", question, history, lang: i18n.language },
+      });
+      if (!error && data?.reply) return data.reply as string;
+      if (error) console.warn("durian-chat (knowledge) failed, using offline answers:", error.message);
+    } catch (e) {
+      console.warn("durian-chat unreachable, using offline answers:", e);
+    }
+  }
+  // Small pause so the offline answer doesn't feel like a glitch.
+  await new Promise((r) => setTimeout(r, 600));
+  return knowledgeReply(question);
 }

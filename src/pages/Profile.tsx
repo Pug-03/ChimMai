@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, MapPin, Sparkles, Star, Store, User } from "lucide-react";
+import { AlertTriangle, MapPin, MapPinned, Sparkles, Star, Store, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card, PageHeader, PhoneShell } from "../components/ui";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -71,6 +71,16 @@ export default function Profile() {
               <div className="flex items-center gap-1.5 text-base text-bark-300">
                 <MapPin size={16} className="shrink-0" /> {user.shopLocation}
               </div>
+            )}
+            {user.role === "middleman" && (
+              <button
+                type="button"
+                onClick={() => navigate("/app/shop-location")}
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-leaf-50 px-3 text-base font-bold text-leaf-800 active:bg-leaf-100"
+              >
+                <MapPinned size={18} className="shrink-0" />
+                {user.shopCoords ? t("shopLocation.pinned") : t("shopLocation.edit")}
+              </button>
             )}
             {user.commercialRegNo && (
               <div className="truncate text-base text-bark-300">
