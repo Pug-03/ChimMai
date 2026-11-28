@@ -134,7 +134,7 @@ export default function Ask() {
               <Mascot size={72} className="shrink-0" />
               <div>
                 <p className="text-xl font-extrabold leading-snug">{t("ask.hello")}</p>
-                <p className="text-base text-bark-500">{t("ask.helloSub")}</p>
+                <p className="text-base text-bark-500 short:hidden">{t("ask.helloSub")}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">{topics.map((id) => topicButton(id, false))}</div>

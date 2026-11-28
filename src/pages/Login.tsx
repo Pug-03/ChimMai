@@ -20,21 +20,26 @@ export default function Login() {
   const [phone, setPhone] = useState("");
   const [account, setAccount] = useState<User | null>(null);
   const [error, setError] = useState("");
+  // Which field the error is about, so it gets the red border and focus.
+  const [errField, setErrField] = useState<string | null>(null);
 
   const fullPhone = `${dialOf(country)} ${phone.trim()}`;
 
   function submitForm() {
     if (!/^\d{9,10}$/.test(phone.replace(/\D/g, ""))) {
+      setErrField("phone");
       setError(t("login.errPhone"));
       return;
     }
     const found = findAccountByPhone(fullPhone);
     if (!found) {
+      setErrField("phone");
       setError(t("login.errNoAccount"));
       return;
     }
     setAccount(found);
     setError("");
+    setErrField(null);
     setStep("verify");
   }
 
@@ -50,6 +55,7 @@ export default function Login() {
         title={t("login.title")}
         icon={<LogIn size={24} />}
         backTo={step === "form" ? "/" : undefined}
+        onBack={step === "form" ? undefined : () => setStep("form")}
       />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
         {step === "verify" ? (
@@ -68,6 +74,8 @@ export default function Login() {
             <p className="text-lg text-bark-500">{t("login.intro")}</p>
             <PhoneField
               label={t("login.phoneLabel")}
+              invalid={errField === "phone"}
+              errorId="form-error"
               country={country}
               onCountryChange={setCountry}
               value={phone}
@@ -78,7 +86,11 @@ export default function Login() {
               placeholder={t("login.phonePlaceholder")}
             />
             {error && (
-              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+              <p
+                id="form-error"
+                role="alert"
+                className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-700"
+              >
                 <AlertTriangle size={20} className="shrink-0" /> {error}
               </p>
             )}
@@ -92,7 +104,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className="font-bold text-leaf-700 underline"
+                className="inline-flex min-h-11 items-center px-1 font-bold text-leaf-700 underline"
               >
                 {t("login.signUp")}
               </button>

@@ -58,7 +58,7 @@ export default function Cancel() {
         backTo={-1}
       />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
-        <p className="text-lg font-bold text-bark-700">{t("cancel.intro")}</p>
+        <p className="text-lg font-bold text-bark-700 short:hidden">{t("cancel.intro")}</p>
 
         <Card className="space-y-2 p-3">
           <div
@@ -78,7 +78,7 @@ export default function Cancel() {
                     setReason(r);
                     setError(false);
                   }}
-                  className={`flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left active:scale-[0.99] ${
+                  className={`flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left short:min-h-12 short:py-1 active:scale-[0.99] ${
                     selected
                       ? "border-leaf-600 bg-leaf-50"
                       : "border-leaf-200 bg-husk-50"

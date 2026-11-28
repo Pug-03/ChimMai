@@ -69,6 +69,10 @@ export default function BottomNav() {
             className={`ds-tabbar__tab ${i === shown ? "is-active" : ""}`}
           >
             <Icon className="ds-tabbar__icon" size={30} strokeWidth={i === shown ? 2.4 : 2} aria-hidden="true" />
+            {/* The open tab names itself under its raised bubble. */}
+            <span className="ds-tabbar__label" aria-hidden="true">
+              {t(labelKey)}
+            </span>
           </NavLink>
         ))}
       </div>

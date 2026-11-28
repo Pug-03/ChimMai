@@ -36,6 +36,8 @@ export default function RegisterMiddleman() {
   const [shopLocation, setShopLocation] = useState("");
   const [commercialRegNo, setCommercialRegNo] = useState("");
   const [error, setError] = useState("");
+  // Which field the error is about, so it gets the red border and focus.
+  const [errField, setErrField] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const fullPhone = `${dialOf(country)} ${phone.trim()}`;
@@ -51,18 +53,22 @@ export default function RegisterMiddleman() {
 
   function submitForm() {
     if (!firstName.trim() || !lastName.trim()) {
+      setErrField("name");
       setError(t("registerMiddleman.errName"));
       return;
     }
     if (!shopName.trim()) {
+      setErrField("shop");
       setError(t("registerMiddleman.errShop"));
       return;
     }
     if (!/^\d{9,10}$/.test(phone.replace(/\D/g, ""))) {
+      setErrField("phone");
       setError(t("registerMiddleman.errPhone"));
       return;
     }
     setError("");
+    setErrField(null);
     setStep("verify");
   }
 
@@ -85,6 +91,7 @@ export default function RegisterMiddleman() {
         title={t("registerMiddleman.title")}
         icon={<Store size={24} />}
         backTo={step === "form" ? "/" : undefined}
+        onBack={step === "form" ? undefined : () => setStep("form")}
       />
       <Stepper variant="middleman" current={step === "form" ? 0 : 1} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-3">
@@ -101,12 +108,14 @@ export default function RegisterMiddleman() {
           </>
         ) : (
           <Card className="space-y-2">
-            <p className="text-base text-bark-500">
+            <p className="text-base text-bark-500 short:hidden">
               {t("registerMiddleman.intro")}
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Field
                 label={t("registerMiddleman.firstName")}
+                invalid={errField === "name"}
+                errorId="form-error"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder={t("registerMiddleman.firstNamePlaceholder")}
@@ -120,12 +129,16 @@ export default function RegisterMiddleman() {
             </div>
             <Field
               label={t("registerMiddleman.shopName")}
+              invalid={errField === "shop"}
+              errorId="form-error"
               value={shopName}
               onChange={(e) => setShopName(e.target.value)}
               placeholder={t("registerMiddleman.shopNamePlaceholder")}
             />
             <PhoneField
               label={t("registerMiddleman.phone")}
+              invalid={errField === "phone"}
+              errorId="form-error"
               country={country}
               onCountryChange={setCountry}
               value={phone}
@@ -211,6 +224,7 @@ export default function RegisterMiddleman() {
 
             {error && (
               <p
+                id="form-error"
                 role="alert"
                 className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-700"
               >

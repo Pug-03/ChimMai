@@ -176,6 +176,7 @@ const zh: Resources = {
   },
 
   analysisChat: {
+    details: "检测详情",
     tabResult: "检测结果",
     tabAsk: "问 AI",
     checkNext: "检测下一个",
@@ -245,6 +246,7 @@ const zh: Resources = {
   },
 
   shops: {
+    noRealShops: "应用里还没有真实店铺，下面是示例店铺。",
     count: "附近 {{count}} 家店",
     sheetHandle: "上下滑动以展开或收起店铺列表",
     title: "附近的榴莲店",
@@ -262,7 +264,6 @@ const zh: Resources = {
     empty: "地图上还没有店铺",
     pinMine: "标记您的店铺，让顾客找到您",
     pinMineCta: "标记店铺",
-    sampleNote: "示例店铺用于演示，商家标记后会显示真实店铺。",
   },
 
   shopLocation: {
@@ -282,6 +283,8 @@ const zh: Resources = {
   },
 
   profile: {
+    upgradeShort: "升级",
+    leftCount: "还剩 {{count}} 个",
     logoutTitle: "要退出登录吗？",
     logoutBody: "这台手机上保存的检测记录会被清除。随时可以用同一个号码重新登录。",
     logoutCancel: "留下",
@@ -293,7 +296,6 @@ const zh: Resources = {
     name: "{{first}} {{last}}",
     planTitle: "当前套餐",
     upgradeAlert: "演示模式：套餐升级功能即将上线。",
-    upgrade: "升级套餐",
     cancelPackage: "取消套餐",
     quotaTrialLabel: "试用额度",
     quotaWeeklyLabel: "本周额度",
@@ -301,9 +303,6 @@ const zh: Resources = {
     quotaCount: "{{used}}/{{total}} 颗",
     quotaBlockedTrial: "试用已用完，升级即可继续分析。",
     quotaBlockedWeekly: "已用完 {{count}} 颗，每周一重新计数。",
-    remainingPre: "还剩",
-    remainingPost: "颗",
-    remainingWeek: "（本周）",
     commercialReg: "商业登记号：{{no}}",
     logout: "退出登录",
   },
@@ -379,6 +378,7 @@ const zh: Resources = {
   },
 
   payment: {
+    wantReceipt: "需要电子邮件收据吗？",
     bankKbank: "开泰银行",
     bankScb: "暹罗商业银行",
     bankBbl: "盘谷银行",

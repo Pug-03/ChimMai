@@ -19,7 +19,7 @@ export default function PhotoStep({
   const { t } = useTranslation();
   const done = PHOTO_STEPS.filter((s) => photos[s.key]).length;
   return (
-    <Card className="space-y-2">
+    <Card className="space-y-2 short:p-3">
       <h2 className="flex items-center gap-2 text-xl font-extrabold">
         <StepBadge n={2} />
         {t("analyze.step1Title", { done })}
@@ -36,7 +36,7 @@ export default function PhotoStep({
               key={s.key}
               type="button"
               onClick={() => onCapture(s.key)}
-              className={`flex w-full items-center gap-3 rounded-2xl border-2 p-2 text-left active:scale-[0.99] ${
+              className={`flex w-full items-center gap-3 rounded-2xl border-2 p-2 text-left active:scale-[0.99] short:py-1 ${
                 src ? "border-leaf-400 bg-leaf-50" : "border-dashed border-bark-300/50 bg-husk-50"
               }`}
             >
@@ -60,7 +60,7 @@ export default function PhotoStep({
                 <span className="block text-lg font-extrabold leading-tight">
                   {s.no}. {t(s.titleKey)}
                 </span>
-                <span className="block text-sm text-bark-500">{t(s.hintKey)}</span>
+                <span className="block text-sm text-bark-500 short:hidden">{t(s.hintKey)}</span>
                 {src && issues[s.key] && (
                   <span className="mt-0.5 flex items-center gap-1 text-sm font-bold text-red-600">
                     <AlertTriangle size={14} className="shrink-0" />

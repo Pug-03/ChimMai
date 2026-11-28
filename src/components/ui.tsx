@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 /** Large, high-contrast primary button — sized for older users.
  *  `size="md"` (48px) is for secondary actions inside cards. */
@@ -55,7 +55,7 @@ export function PageHeader({
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-leaf-600 px-3 py-3 text-white shadow-md">
+    <header className="sticky top-0 z-20 flex items-center gap-2 bg-leaf-600 px-3 py-3 text-white shadow-md short:py-1.5">
       {(onBack || backTo !== undefined) && (
         <button
           type="button"
@@ -98,12 +98,23 @@ export function Card({
 export function Field({
   label,
   optional,
+  invalid,
+  errorId,
   ...rest
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   optional?: boolean;
+  /** Marks the field as the one the form error is about (red border, aria-invalid). */
+  invalid?: boolean;
+  /** id of the element holding the error message, read out with the field. */
+  errorId?: string;
 }) {
   const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  // Take the user straight to the field that needs fixing.
+  useEffect(() => {
+    if (invalid) input.current?.focus();
+  }, [invalid]);
   return (
     <label className="block">
       <span className="mb-1 block text-lg font-bold text-bark-700">
@@ -115,7 +126,12 @@ export function Field({
         )}
       </span>
       <input
-        className="w-full rounded-2xl border-2 border-leaf-500 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-700"
+        ref={input}
+        className={`w-full rounded-2xl border-2 bg-white px-4 py-3 text-xl outline-none ${
+          invalid ? "border-red-600 bg-red-50 focus:border-red-700" : "border-leaf-500 focus:border-leaf-700"
+        }`}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
         {...rest}
       />
     </label>

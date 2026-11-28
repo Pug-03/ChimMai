@@ -81,7 +81,7 @@ export function PackageTile({
       onClick={onClick}
       disabled={current}
       aria-current={current ? "true" : undefined}
-      className={`relative flex min-w-0 flex-col items-start gap-1.5 rounded-3xl border-3 p-3 pt-4 text-left shadow-md ${
+      className={`relative flex min-w-0 flex-col items-start gap-1.5 rounded-3xl border-3 p-3 pt-4 text-left shadow-md short:gap-1 short:p-2.5 short:pt-3.5 ${
         current
           ? "border-leaf-600 bg-leaf-50"
           : `transition-transform active:scale-[0.98] ${pkg.highlight ? "border-husk-400 bg-husk-50" : "border-leaf-300 bg-white"}`
@@ -97,8 +97,8 @@ export function PackageTile({
           {current ? t("upgrade.currentBadge") : t("packages.promo")}
         </span>
       )}
-      <span className="text-lg font-extrabold leading-snug text-bark-800">{t(pkg.titleKey)}</span>
-      <span className="text-sm font-bold leading-snug text-bark-500">{t(`plans.${pkg.plan}Limit`)}</span>
+      <span className="text-lg font-extrabold leading-snug text-bark-800 short:text-base">{t(pkg.titleKey)}</span>
+      <span className="text-sm font-bold leading-snug text-bark-500 [text-wrap:balance]">{t(`plans.${pkg.plan}Limit`)}</span>
       <span
         className={`mt-auto w-full rounded-xl py-1.5 text-center text-xl font-extrabold ${
           pkg.highlight ? "bg-husk-300 text-bark-800" : "bg-leaf-600 text-white"

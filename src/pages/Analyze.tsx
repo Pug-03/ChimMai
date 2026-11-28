@@ -87,7 +87,7 @@ export default function Analyze() {
     try {
       setPhoto(key, await fileToThumbnail(file));
     } catch {
-      alert(t("analyze.readImgError"));
+      toast.show(t("analyze.readImgError"), "error");
     }
   }
 
@@ -207,7 +207,7 @@ export default function Analyze() {
 
       {/* Back / Next — always in the same spot above the tab bar. */}
       <div className="space-y-1.5 border-t-2 border-leaf-100 bg-cream px-4 py-2.5">
-        {blockedHint && <p className="text-center text-base font-bold text-bark-500">{blockedHint}</p>}
+        {blockedHint && <p className="text-center text-base font-bold text-bark-500 short:hidden">{blockedHint}</p>}
         <div className="flex gap-2">
           {step > VARIETY && (
             <BigButton

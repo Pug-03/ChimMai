@@ -42,17 +42,17 @@ export default function Profile() {
     <PhoneShell>
       <PageHeader title={t("profile.title")} icon={<User size={24} />} right={<LanguageSwitcher tone="dark" />} />
 
-      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-3 pt-3">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-3 pt-3 short:space-y-2 short:pt-2">
         {/* Who */}
         <section className="flex items-center gap-3 px-1">
           {user.shopPhoto ? (
             <img
               src={user.shopPhoto}
               alt={t("profile.shopAlt")}
-              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-leaf-300 object-cover"
+              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-leaf-300 object-cover short:hidden"
             />
           ) : (
-            <Mascot size={56} className="shrink-0" />
+            <Mascot size={56} className="shrink-0 short:hidden" />
           )}
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-2xl font-extrabold leading-tight">
@@ -68,7 +68,7 @@ export default function Profile() {
         </section>
 
         {/* Plan — the one thing to act on */}
-        <Card className="space-y-3">
+        <Card className="space-y-3 short:space-y-2 short:p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold leading-tight text-leaf-800">
               <span className="sr-only">{t("profile.planTitle")}: </span>
@@ -82,7 +82,9 @@ export default function Profile() {
               <div className="flex items-baseline justify-between gap-2 text-base font-bold">
                 <span>{user.plan === "trial" ? t("profile.quotaTrialLabel") : t("profile.quotaWeeklyLabel")}</span>
                 <span className={quota.blocked ? "text-red-700" : "text-leaf-700"}>
-                  {t("profile.quotaCount", { used: Math.min(limitUsed, limitTotal), total: limitTotal })}
+                  {quota.blocked
+                    ? t("profile.quotaCount", { used: Math.min(limitUsed, limitTotal), total: limitTotal })
+                    : t("profile.leftCount", { count: remaining })}
                 </span>
               </div>
               <div
@@ -106,15 +108,9 @@ export default function Profile() {
                     : t("profile.quotaBlockedWeekly", { count: FREE_WEEKLY_LIMIT })}
                 </p>
               ) : (
-                <p className="text-base text-bark-700">
-                  {t("profile.remainingPre")} <b className="text-leaf-700">{remaining}</b> {t("profile.remainingPost")}
-                  {user.plan === "consumer" ? t("profile.remainingWeek") : ""}
-                  {bonusRemaining > 0 && (
-                    <span className="ml-1 font-bold text-husk-600">
-                      · {t("profile.bonusCount", { count: bonusRemaining })}
-                    </span>
-                  )}
-                </p>
+                bonusRemaining > 0 && (
+                  <p className="text-base font-bold text-husk-600">{t("profile.bonusCount", { count: bonusRemaining })}</p>
+                )
               )}
             </div>
           )}
@@ -129,7 +125,8 @@ export default function Profile() {
             <div className="flex items-center gap-2">
               <BigButton variant="secondary" size="md" onClick={() => navigate("/app/upgrade")}>
                 <span className="inline-flex items-center justify-center gap-2">
-                  <Star size={20} /> {t("profile.upgrade")}
+                  <Star size={20} className="shrink-0" />
+                  <span className="whitespace-nowrap">{t("profile.upgradeShort")}</span>
                 </span>
               </BigButton>
               {user.plan !== "trial" && (
@@ -155,32 +152,32 @@ export default function Profile() {
 
         <LotSummaryCard title={t("monthly.title", { month: monthName })} summary={month}>
           <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-base text-bark-500">
-            <span>{month.total === 0 ? t("monthly.empty") : t("monthly.previous", { count: month.previous })}</span>
+            <span className="short:hidden">{month.total === 0 ? t("monthly.empty") : t("monthly.previous", { count: month.previous })}</span>
             {month.lots > 0 && <span className="font-bold">{t("monthly.lots", { count: month.lots })}</span>}
-            <span className="font-bold text-bark-700">
+            <span className="font-bold text-bark-700 short:hidden">
               {t("profile.totalShort")} {history.length} · {t("profile.weekShort")} {weekly}
             </span>
           </p>
         </LotSummaryCard>
 
         {/* Account actions */}
-        <div className="grid gap-1">
+        <div className={`grid gap-2 ${isMerchant ? "grid-cols-2" : ""}`}>
           {isMerchant && (
             <button
               type="button"
               onClick={() => navigate("/app/shop-location")}
-              className="flex min-h-12 items-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-leaf-800 shadow-sm ring-1 ring-leaf-200 active:bg-leaf-50"
+              className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-white px-2 text-base font-bold leading-tight text-leaf-800 shadow-sm ring-1 ring-leaf-200 active:bg-leaf-50"
             >
-              <MapPinned size={22} className="shrink-0" />
+              <MapPinned size={20} className="shrink-0" />
               {user.shopCoords ? t("shopLocation.pinned") : t("shopLocation.edit")}
             </button>
           )}
           <button
             type="button"
             onClick={() => logoutDialog.current?.showModal()}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl text-lg font-bold text-red-700 active:bg-red-50"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-2 text-base font-bold text-red-700 ring-1 ring-red-200 active:bg-red-50"
           >
-            <LogOut size={20} /> {t("profile.logout")}
+            <LogOut size={20} className="shrink-0" /> {t("profile.logout")}
           </button>
         </div>
       </main>

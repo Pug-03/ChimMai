@@ -54,7 +54,7 @@ export default function Stepper({
               />
             </div>
             <span
-              className={`text-center text-sm font-bold leading-tight ${
+              className={`text-center text-sm font-bold leading-tight short:hidden ${
                 active || done ? "text-leaf-700" : "text-bark-500"
               }`}
             >

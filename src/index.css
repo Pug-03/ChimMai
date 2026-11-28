@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
+/* `short:` = very short phones (iPhone SE 1st gen). */
+@custom-variant short (@media (max-height: 600px));
+
 @theme {
+  /* Small print stays readable for older eyes: sm ≈ 14px, xs ≈ 13px. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35;
   /* Spacing in px, not rem: touch targets stay full size (min-h-11 = 44px,
      min-h-12 = 48px) whatever the text size. */
   --spacing: 4px;
@@ -44,10 +52,20 @@
 
 html {
   background: var(--color-cream);
-  /* Type scales gently with width: 14px on small phones up to 16px on large
+  /* Type scales gently with width: 15px on small phones up to 16px on large
      ones (rem bounds, so a bigger browser font setting still enlarges it).
+     Small and extra-small text are lifted (see @theme) so nothing that people
+     need to read drops below ~13px.
      It no longer shrinks with screen height; screens fit by showing less. */
-  font-size: clamp(0.875rem, 3.75vw, 1rem);
+  font-size: clamp(0.9375rem, 4vw, 1rem);
+}
+
+/* Very short phones (iPhone SE 1st gen, 568px tall): one step smaller so
+   whole screens still fit; text stays at 14px. */
+@media (max-height: 600px) {
+  html {
+    font-size: 0.875rem;
+  }
 }
 
 /* One visible focus ring for keyboard users everywhere. */
@@ -148,7 +166,10 @@ body {
 }
 
 /* Bigger, easier zoom buttons for older users. */
-.leaflet-touch .leaflet-bar a {
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-in,
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-out,
+.leaflet-bar a.leaflet-control-zoom-in,
+.leaflet-bar a.leaflet-control-zoom-out {
   width: 44px;
   height: 44px;
   line-height: 44px;
@@ -225,11 +246,29 @@ body {
   height: var(--bar-h);
 }
 .ds-tabbar__tab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--color-bark-500);
   border-radius: 16px;
+}
+.ds-tabbar__label {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 5px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-leaf-800);
+  opacity: 0;
+  translate: 0 4px;
+}
+.ds-tabbar__tab.is-active .ds-tabbar__label {
+  opacity: 1;
+  translate: 0 0;
 }
 .ds-tabbar__tab:focus-visible {
   outline: 3px solid var(--color-leaf-500);
@@ -238,7 +277,7 @@ body {
 /* The open tab's icon rises from the bar into the bubble and turns white. */
 .ds-tabbar__tab.is-active .ds-tabbar__icon {
   color: #fff;
-  translate: 0 calc(var(--bar-h) / -2);
+  translate: 0 calc(var(--bar-h) / -2 - 2px);
   scale: 1.1;
 }
 
@@ -252,6 +291,9 @@ body {
   .ds-tabbar__icon {
     transition: translate 420ms var(--ease-spring) 60ms, scale 420ms var(--ease-spring) 60ms,
       color 200ms ease 120ms;
+  }
+  .ds-tabbar__label {
+    transition: opacity 0.2s ease 0.12s, translate 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
   }
   .ds-tabbar__tab:active .ds-tabbar__icon {
     scale: 0.9;
@@ -442,4 +484,14 @@ dialog::backdrop {
   .ds-more > summary::after {
     transition: rotate 0.2s ease, translate 0.2s ease;
   }
+}
+
+/* Map credit stays legible (AA) and large enough to read. */
+.leaflet-container .leaflet-control-attribution {
+  font-size: 12px;
+  color: #4d3a23;
+  background: rgb(255 255 255 / 0.9);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: #694c0e;
 }

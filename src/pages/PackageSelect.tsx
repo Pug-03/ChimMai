@@ -53,7 +53,7 @@ export default function PackageSelect() {
       <PageHeader title={t("packages.title")} icon={<Package size={24} />} backTo={-1} />
       <Stepper variant="middleman" current={2} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
-        <p className="text-center text-xl font-bold text-bark-700">
+        <p className="text-center text-xl font-bold text-bark-700 short:hidden">
           {t("packages.greeting", { name: draft.firstName })}
         </p>
         {/* Free trial first: no payment, straight into the app. */}
@@ -70,7 +70,7 @@ export default function PackageSelect() {
             <span className="block text-base text-bark-500">{t(TRIAL_PACKAGE.detailKey)}</span>
           </span>
         </button>
-        <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-3">
+        <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-3 short:gap-y-3">
           {[...REGULAR_PACKAGES, ...PROMO_PACKAGES].map((p) => (
             <PackageTile key={p.plan} pkg={p} onClick={() => choose(p.plan)} />
           ))}

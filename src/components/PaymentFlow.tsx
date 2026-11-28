@@ -18,8 +18,20 @@ const BANKS = [
   { id: "kbank", nameKey: "payment.bankKbank", color: "#138f2d", initial: "K" },
   { id: "scb", nameKey: "payment.bankScb", color: "#4e2e7f", initial: "S" },
   { id: "bbl", nameKey: "payment.bankBbl", color: "#1e4598", initial: "B" },
-  { id: "ktb", nameKey: "payment.bankKtb", color: "#04a6e7", initial: "K" },
-  { id: "bay", nameKey: "payment.bankBay", color: "#fec43b", initial: "ก", ink: "#4a3a00" },
+  {
+    id: "ktb",
+    nameKey: "payment.bankKtb",
+    color: "#04a6e7",
+    initial: "K",
+    ink: "#002b3d",
+  },
+  {
+    id: "bay",
+    nameKey: "payment.bankBay",
+    color: "#fec43b",
+    initial: "ก",
+    ink: "#4a3a00",
+  },
   { id: "ttb", nameKey: "payment.bankTtb", color: "#0050f0", initial: "t" },
 ];
 
@@ -41,7 +53,10 @@ const PROCESSING_MS = 1800;
 
 /** Keep only digits (max 16) and group them in blocks of four. */
 function formatCardNumber(raw: string): string {
-  return raw.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+  return raw
+    .replace(/\D/g, "")
+    .slice(0, 16)
+    .replace(/(\d{4})(?=\d)/g, "$1 ");
 }
 
 /** Format raw digits as MM/YY once more than two digits are present. */
@@ -104,7 +119,13 @@ function PickOtherLink({ onClick }: { onClick: () => void }) {
 }
 
 /** Plan + amount-due banner shown above every pre-payment step. */
-function PaymentSummary({ planLabel, price }: { planLabel: string; price: string }) {
+function PaymentSummary({
+  planLabel,
+  price,
+}: {
+  planLabel: string;
+  price: string;
+}) {
   return (
     <Card className="flex items-center justify-between bg-leaf-50">
       <div>
@@ -127,24 +148,40 @@ interface BankStepProps {
 }
 
 /** Step 1: optional receipt email, then the bank grid. */
-function BankStep({ collectEmail, email, emailError, onEmailChange, onPickBank }: BankStepProps) {
+function BankStep({
+  collectEmail,
+  email,
+  emailError,
+  onEmailChange,
+  onPickBank,
+}: BankStepProps) {
   const { t } = useTranslation();
   return (
     <Card className="space-y-3">
       {collectEmail && (
-        <>
-          <Field
-            label={t("payment.emailLabel")}
-            optional
-            type="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => onEmailChange(e.target.value)}
-            placeholder={t("payment.emailPlaceholder")}
-          />
-          {emailError && <ErrorNote>{emailError}</ErrorNote>}
-          <p className="text-sm text-bark-500">{t("payment.emailHint")}</p>
-        </>
+        <details
+          className="ds-more rounded-2xl border-2 border-leaf-200 bg-leaf-50/60 px-3 py-1"
+          open={!!emailError || !!email}
+        >
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-lg font-bold text-leaf-800">
+            {t("payment.wantReceipt")}
+          </summary>
+          <div className="space-y-2 pb-2">
+            <Field
+              label={t("payment.emailLabel")}
+              optional
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => onEmailChange(e.target.value)}
+              placeholder={t("payment.emailPlaceholder")}
+            />
+            {emailError && <ErrorNote>{emailError}</ErrorNote>}
+            <p className="text-sm text-bark-500 short:hidden">
+              {t("payment.emailHint")}
+            </p>
+          </div>
+        </details>
       )}
       <h2 className="text-2xl font-extrabold">{t("payment.step1")}</h2>
       <div className="grid grid-cols-2 gap-3">
@@ -153,15 +190,21 @@ function BankStep({ collectEmail, email, emailError, onEmailChange, onPickBank }
             key={b.id}
             type="button"
             onClick={() => onPickBank(b)}
-            className="flex min-h-16 items-center gap-2.5 rounded-2xl border-2 border-leaf-300 bg-white px-3 py-2 text-left shadow-sm active:bg-leaf-50"
+            className="flex min-h-14 items-center gap-2.5 rounded-2xl border-2 border-leaf-300 bg-white px-3 py-1.5 text-left shadow-sm active:bg-leaf-50"
           >
             <span
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl font-extrabold"
-              style={{ backgroundColor: b.color, color: b.ink ?? "#fff", textShadow: b.ink ? "none" : "0 1px 2px rgb(0 0 0 / 0.55)" }}
+              style={{
+                backgroundColor: b.color,
+                color: b.ink ?? "#fff",
+                textShadow: b.ink ? "none" : "0 1px 2px rgb(0 0 0 / 0.55)",
+              }}
             >
               {b.initial}
             </span>
-            <span className="min-w-0 text-lg font-bold leading-snug">{t(b.nameKey)}</span>
+            <span className="min-w-0 text-lg font-bold leading-snug">
+              {t(b.nameKey)}
+            </span>
           </button>
         ))}
       </div>
@@ -177,17 +220,23 @@ interface MethodStepProps {
 }
 
 /** Step 2: choose between the bank app or a card. */
-function MethodStep({ bank, onChangeBank, onPayViaApp, onPayCard }: MethodStepProps) {
+function MethodStep({
+  bank,
+  onChangeBank,
+  onPayViaApp,
+  onPayCard,
+}: MethodStepProps) {
   const { t } = useTranslation();
   return (
     <Card className="space-y-4">
       <h2 className="text-2xl font-extrabold">{t("payment.step2")}</h2>
       <p className="text-lg text-bark-500">
-        {t("payment.bankLabel")} <span className="font-bold">{t(bank.nameKey)}</span>{" "}
+        {t("payment.bankLabel")}{" "}
+        <span className="font-bold">{t(bank.nameKey)}</span>{" "}
         <button
           type="button"
           onClick={onChangeBank}
-          className="ml-1 font-bold text-leaf-700 underline"
+          className="ml-1 inline-flex min-h-11 items-center px-1 font-bold text-leaf-700 underline"
         >
           {t("payment.change")}
         </button>
@@ -197,9 +246,15 @@ function MethodStep({ bank, onChangeBank, onPayViaApp, onPayCard }: MethodStepPr
         onClick={onPayViaApp}
         className="flex w-full items-center gap-4 rounded-2xl border-3 border-leaf-400 bg-leaf-50 p-4 text-left active:bg-leaf-100"
       >
-        <Smartphone className="shrink-0 text-leaf-700" size={36} strokeWidth={1.8} />
+        <Smartphone
+          className="shrink-0 text-leaf-700"
+          size={36}
+          strokeWidth={1.8}
+        />
         <span>
-          <span className="block text-xl font-extrabold">{t("payment.payViaApp")}</span>
+          <span className="block text-xl font-extrabold">
+            {t("payment.payViaApp")}
+          </span>
           <span className="text-base text-bark-500">
             {t("payment.payViaAppDesc", { bank: t(bank.nameKey) })}
           </span>
@@ -210,10 +265,18 @@ function MethodStep({ bank, onChangeBank, onPayViaApp, onPayCard }: MethodStepPr
         onClick={onPayCard}
         className="flex w-full items-center gap-4 rounded-2xl border-3 border-husk-400 bg-husk-50 p-4 text-left active:bg-husk-100"
       >
-        <CreditCard className="shrink-0 text-husk-600" size={36} strokeWidth={1.8} />
+        <CreditCard
+          className="shrink-0 text-husk-600"
+          size={36}
+          strokeWidth={1.8}
+        />
         <span>
-          <span className="block text-xl font-extrabold">{t("payment.card")}</span>
-          <span className="text-base text-bark-500">{t("payment.cardDesc")}</span>
+          <span className="block text-xl font-extrabold">
+            {t("payment.card")}
+          </span>
+          <span className="text-base text-bark-500">
+            {t("payment.cardDesc")}
+          </span>
         </span>
       </button>
     </Card>
@@ -268,7 +331,14 @@ interface CardStepProps {
 }
 
 /** Credit/debit card entry step. */
-function CardStep({ card, error, price, onChange, onSubmit, onBack }: CardStepProps) {
+function CardStep({
+  card,
+  error,
+  price,
+  onChange,
+  onSubmit,
+  onBack,
+}: CardStepProps) {
   const { t } = useTranslation();
   return (
     <Card className="space-y-4">
@@ -339,14 +409,23 @@ interface SuccessStepProps {
 }
 
 /** Final confirmation screen with the receipt line and CTA. */
-function SuccessStep({ planLabel, price, message, receiptEmail, ctaKey, onDone }: SuccessStepProps) {
+function SuccessStep({
+  planLabel,
+  price,
+  message,
+  receiptEmail,
+  ctaKey,
+  onDone,
+}: SuccessStepProps) {
   const { t } = useTranslation();
   return (
     <Card className="space-y-4 py-8 text-center">
       <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-leaf-100 text-leaf-600">
         <CheckCircle2 size={72} strokeWidth={1.8} />
       </span>
-      <h2 className="text-3xl font-extrabold text-leaf-700">{t("payment.success")}</h2>
+      <h2 className="text-3xl font-extrabold text-leaf-700">
+        {t("payment.success")}
+      </h2>
       <p className="text-xl text-bark-700">
         {planLabel} • {price}
       </p>
@@ -410,7 +489,12 @@ export default function PaymentFlow({
   const [bank, setBank] = useState<Bank | null>(null);
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [card, setCard] = useState<CardFields>({ no: "", name: "", exp: "", cvv: "" });
+  const [card, setCard] = useState<CardFields>({
+    no: "",
+    name: "",
+    exp: "",
+    cvv: "",
+  });
   const [cardError, setCardError] = useState("");
 
   function startProcessing() {
@@ -443,7 +527,11 @@ export default function PaymentFlow({
       setCardError(t("payment.errCardNo"));
       return;
     }
-    if (!card.name.trim() || !/^\d{2}\/\d{2}$/.test(card.exp) || card.cvv.length < 3) {
+    if (
+      !card.name.trim() ||
+      !/^\d{2}\/\d{2}$/.test(card.exp) ||
+      card.cvv.length < 3
+    ) {
       setCardError(t("payment.errCard"));
       return;
     }
@@ -459,8 +547,18 @@ export default function PaymentFlow({
       <PageHeader
         title={title}
         icon={headerIcon}
+        // Back always goes one step back: bank grid → leave the flow,
+        // method → bank grid, card / bank app → method. None while paying.
         backTo={step === "bank" && !onBack ? initialBackTo : undefined}
-        onBack={step === "bank" && onBack ? onBack : undefined}
+        onBack={
+          step === "bank"
+            ? onBack
+            : step === "method"
+              ? () => setStep("bank")
+              : step === "card" || step === "bankapp"
+                ? () => setStep("method")
+                : undefined
+        }
       />
       {stepper}
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TH from "country-flag-icons/react/3x2/TH";
@@ -40,13 +40,22 @@ export default function PhoneField({
   label,
   country,
   onCountryChange,
+  invalid,
+  errorId,
   ...inputProps
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   country: string;
   onCountryChange: (code: string) => void;
+  invalid?: boolean;
+  errorId?: string;
 }) {
   const { t } = useTranslation();
+  const inputId = useId();
+  const numberInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (invalid) numberInput.current?.focus();
+  }, [invalid]);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const selected = countryByCode(country);
@@ -71,10 +80,12 @@ export default function PhoneField({
   }, [open]);
 
   return (
-    <label className="block">
-      <span className="mb-1 block text-lg font-bold text-bark-700">
+    // A div, not a <label>: the label points at the number input only, so
+    // tapping it focuses the number instead of opening the country list.
+    <div className="block">
+      <label htmlFor={inputId} className="mb-1 block text-lg font-bold text-bark-700">
         {label}
-      </span>
+      </label>
       <div ref={wrapRef} className="relative">
         <div className="flex items-stretch gap-2">
           {/* Country selector */}
@@ -89,7 +100,7 @@ export default function PhoneField({
             className="flex shrink-0 items-center gap-1.5 rounded-2xl border-2 border-leaf-500 bg-white px-3 py-3 text-xl font-bold text-bark-700 outline-none focus:border-leaf-500"
           >
             <Flag code={selected.code} />
-            <span className="text-bark-400">{selected.dial}</span>
+            <span className="text-bark-600">{selected.dial}</span>
             <ChevronDown
               size={20}
               className={`text-leaf-500 transition-transform ${open ? "rotate-180" : ""}`}
@@ -98,9 +109,15 @@ export default function PhoneField({
           </button>
           {/* Number input */}
           <input
+            ref={numberInput}
+            id={inputId}
             type="tel"
             inputMode="tel"
-            className="w-full min-w-0 rounded-2xl border-2 border-leaf-500 bg-white px-4 py-3 text-xl outline-none focus:border-leaf-700"
+            className={`w-full min-w-0 rounded-2xl border-2 bg-white px-4 py-3 text-xl outline-none ${
+              invalid ? "border-red-600 bg-red-50 focus:border-red-700" : "border-leaf-500 focus:border-leaf-700"
+            }`}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? errorId : undefined}
             {...inputProps}
           />
         </div>
@@ -132,7 +149,7 @@ export default function PhoneField({
                     />
                     <Flag code={c.code} />
                     <span className="flex-1">{t(`countries.${c.code}`)}</span>
-                    <span className="shrink-0 font-bold text-bark-400">
+                    <span className="shrink-0 font-bold text-bark-600">
                       {c.dial}
                     </span>
                   </button>
@@ -142,6 +159,6 @@ export default function PhoneField({
           </ul>
         )}
       </div>
-    </label>
+    </div>
   );
 }

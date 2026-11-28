@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useToast } from "../context/ToastContext";
 import { Check, Wrench } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BigButton, Card } from "./ui";
@@ -19,6 +20,7 @@ export default function PhoneVerify({
   onVerified: () => void;
 }) {
   const { t } = useTranslation();
+  const toast = useToast();
   const [digits, setDigits] = useState<string[]>(() => Array(LEN).fill(""));
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -96,9 +98,15 @@ export default function PhoneVerify({
     }, 900);
   }
 
+  // All six digits in (typed or pasted): check right away, no extra tap.
+  useEffect(() => {
+    if (code.length === LEN && !checking) submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code]);
+
   return (
-    <Card className="space-y-4 text-center">
-      <Mascot size={90} className="mx-auto" />
+    <Card className="space-y-3 text-center">
+      <Mascot size={72} className="mx-auto [@media(max-height:700px)]:hidden" />
       <h2 className="text-2xl font-extrabold">{t("phoneVerify.title")}</h2>
       <p className="text-lg text-bark-500">
         {t("phoneVerify.sentTo")}
@@ -122,11 +130,15 @@ export default function PhoneVerify({
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
             aria-label={t("phoneVerify.boxLabel", { n: i + 1 })}
-            className="h-16 w-full min-w-0 rounded-xl border-2 border-leaf-300 bg-leaf-50 text-center text-3xl font-extrabold outline-none focus:border-leaf-600 focus:bg-white"
+            className="h-16 w-full min-w-0 rounded-xl border-2 border-leaf-500 bg-leaf-50 text-center text-3xl font-extrabold outline-none focus:border-leaf-600 focus:bg-white"
           />
         ))}
       </div>
-      {error && <p className="text-lg font-bold text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-lg font-bold text-red-700">
+          {error}
+        </p>
+      )}
       <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
         <Wrench size={16} className="shrink-0" />
         {t("phoneVerify.demoPre")}{" "}
@@ -141,7 +153,7 @@ export default function PhoneVerify({
       <button
         type="button"
         className="min-h-12 w-full text-lg font-bold text-leaf-700 underline"
-        onClick={() => alert(t("phoneVerify.resendAlert"))}
+        onClick={() => toast.show(t("phoneVerify.resendAlert"))}
       >
         {t("phoneVerify.resend")}
       </button>

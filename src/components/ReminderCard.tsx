@@ -9,7 +9,7 @@ import { Card } from "./ui";
 
 /** "Ready to eat on <date>" + a button that saves the reminder and hands the
  *  phone a calendar event (web apps can't schedule notifications themselves). */
-export default function ReminderCard({ record }: { record: AnalysisRecord }) {
+export default function ReminderCard({ record, inline = false }: { record: AnalysisRecord; inline?: boolean }) {
   const { t, i18n } = useTranslation();
   const { updateRecord } = useApp();
   const toast = useToast();
@@ -39,13 +39,21 @@ export default function ReminderCard({ record }: { record: AnalysisRecord }) {
   // Already due: the result's "when to eat" line says it; nothing to schedule.
   if (isToday && !record.reminder) return null;
 
+  const Wrap = inline
+    ? ({ children }: { children: React.ReactNode }) => (
+        <div className="mt-3 flex items-center gap-3 border-t border-husk-100 pt-3">{children}</div>
+      )
+    : ({ children }: { children: React.ReactNode }) => <Card className="flex items-center gap-3 p-4">{children}</Card>;
+
   return (
-    <Card className="flex items-center gap-3 p-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-husk-100 text-husk-600">
+    <Wrap>
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-husk-100 text-husk-600 ${inline ? "hidden" : ""}`}
+      >
         {record.reminder ? <CalendarCheck size={24} /> : <BellRing size={24} />}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-lg font-extrabold leading-snug">
+        <div className={`font-extrabold leading-snug ${inline ? "text-base" : "text-lg"}`}>
           {isToday ? t("reminder.readyToday") : t("reminder.readyOn", { date: fmt(ready) })}
         </div>
         {record.reminder && (
@@ -64,6 +72,6 @@ export default function ReminderCard({ record }: { record: AnalysisRecord }) {
           {record.reminder ? t("reminder.addAgain") : t("reminder.remindMe")}
         </button>
       )}
-    </Card>
+    </Wrap>
   );
 }

@@ -24,7 +24,7 @@ export default function ReviewStep({
 }) {
   const { t } = useTranslation();
   return (
-    <Card className="space-y-3">
+    <Card className="space-y-3 short:space-y-2 short:p-3">
       <h2 className="flex items-center gap-2 text-xl font-extrabold">
         <StepBadge n={4} />
         {t("analyze.stepReview")}

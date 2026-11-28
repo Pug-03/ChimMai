@@ -323,8 +323,8 @@ check("variety: picking one shows its tip and is saved on the result", async (br
   await shot(page, "f7-variety");
   await captureToReview(page);
   await page.getByRole("button", { name: /ส่งให้ AI วิเคราะห์/ }).click();
-  await page.getByText("พันธุ์", { exact: true }).waitFor({ timeout: 15000 });
-  await page.getByText("หมอนทอง", { exact: true }).waitFor();
+  // The variety shows as a chip next to the verdict on the result page.
+  await page.getByText("หมอนทอง", { exact: true }).waitFor({ timeout: 15000 });
   await ctx.close();
 });
 

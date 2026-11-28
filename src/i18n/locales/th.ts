@@ -178,6 +178,7 @@ const th = {
   },
 
   analysisChat: {
+    details: "รายละเอียดผลตรวจ",
     tabResult: "ผลวิเคราะห์",
     tabAsk: "ถาม AI",
     checkNext: "ตรวจลูกต่อไป",
@@ -247,6 +248,7 @@ const th = {
   },
 
   shops: {
+    noRealShops: "ยังไม่มีร้านจริงในแอป รายการด้านล่างเป็นร้านตัวอย่างไว้ดูการใช้งาน",
     count: "ร้านใกล้คุณ {{count}} ร้าน",
     sheetHandle: "ปัดขึ้นลงเพื่อขยายหรือย่อรายการร้าน",
     title: "ร้านทุเรียนใกล้ฉัน",
@@ -264,7 +266,6 @@ const th = {
     empty: "ยังไม่มีร้านในแผนที่",
     pinMine: "ปักหมุดร้านของคุณ ให้ลูกค้าเจอ",
     pinMineCta: "ปักหมุด",
-    sampleNote: "ร้านตัวอย่างไว้ดูการใช้งาน ร้านจริงจะขึ้นเมื่อพ่อค้าปักหมุด",
   },
 
   shopLocation: {
@@ -284,6 +285,8 @@ const th = {
   },
 
   profile: {
+    upgradeShort: "อัปเกรด",
+    leftCount: "เหลือ {{count}} ลูก",
     logoutTitle: "ออกจากระบบไหม?",
     logoutBody: "ประวัติการตรวจที่เก็บในเครื่องนี้จะถูกลบ เข้าระบบใหม่ด้วยเบอร์เดิมได้เสมอ",
     logoutCancel: "อยู่ต่อ",
@@ -295,7 +298,6 @@ const th = {
     name: "คุณ{{first}} {{last}}",
     planTitle: "แพ็กเกจปัจจุบัน",
     upgradeAlert: "โหมดทดลอง: ระบบอัปเกรดแพ็กเกจจะเปิดให้ใช้เร็ว ๆ นี้",
-    upgrade: "อัปเกรดแพ็กเกจ",
     cancelPackage: "ยกเลิกแพ็กเกจ",
     quotaTrialLabel: "โควต้าทดลองใช้",
     quotaWeeklyLabel: "โควต้าสัปดาห์นี้",
@@ -303,9 +305,6 @@ const th = {
     quotaCount: "{{used}}/{{total}} ลูก",
     quotaBlockedTrial: "ใช้สิทธิ์ทดลองครบแล้ว อัปเกรดเพื่อวิเคราะห์ต่อ",
     quotaBlockedWeekly: "ครบ {{count}} ลูกแล้ว เริ่มนับใหม่ทุกวันจันทร์",
-    remainingPre: "เหลืออีก",
-    remainingPost: "ลูก",
-    remainingWeek: " ในสัปดาห์นี้",
     commercialReg: "ทะเบียนพาณิชย์: {{no}}",
     logout: "ออกจากระบบ",
   },
@@ -381,6 +380,7 @@ const th = {
   },
 
   payment: {
+    wantReceipt: "ต้องการใบเสร็จทางอีเมล?",
     bankKbank: "กสิกรไทย",
     bankScb: "ไทยพาณิชย์",
     bankBbl: "กรุงเทพ",

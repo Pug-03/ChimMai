@@ -40,8 +40,9 @@ export default function Shops() {
   const needsPin = user?.role === "middleman" && !user?.shopCoords;
 
   const firstReal = shops.find((s) => !s.sample);
+  const hasRealShops = !!firstReal;
   const center = selected ?? geo.pos ?? firstReal ?? THAILAND_CENTER;
-  const zoom = selected ? 15 : geo.pos ? 12 : firstReal ? 11 : 5;
+  const zoom = selected ? 15 : geo.pos ? 12 : firstReal ? 11 : 6;
 
   const geoProblem = geoProblemKey(geo.status);
   const geoMessage = geoProblem ? t(geoProblem) : null;
@@ -146,7 +147,7 @@ export default function Shops() {
               <span className="block text-xl font-extrabold leading-snug">
                 {t("shops.count", { count: shops.length })}
               </span>
-              <span className="block text-sm leading-snug text-bark-500">{geoMessage ?? t("shops.locateWhy")}</span>
+              <span className="block text-sm leading-snug text-bark-500">{geoMessage ?? (hasRealShops ? t("shops.locateWhy") : t("shops.noRealShops"))}</span>
             </span>
           </div>
 
@@ -174,9 +175,6 @@ export default function Shops() {
                 onSelect={() => setSelectedId(s.id)}
               />
             ))}
-            {shops.some((s) => s.sample) && (
-              <li className="px-2 pt-1 text-center text-sm text-bark-500">{t("shops.sampleNote")}</li>
-            )}
           </ul>
         </section>
       </div>

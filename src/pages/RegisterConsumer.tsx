@@ -1,8 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, ShoppingCart } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  ShoppingCart,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BigButton, Card, Field, PageHeader, PhoneShell } from "../components/ui";
+import {
+  BigButton,
+  Card,
+  Field,
+  PageHeader,
+  PhoneShell,
+} from "../components/ui";
 import PhoneField from "../components/PhoneField";
 import Stepper from "../components/Stepper";
 import PhoneVerify from "../components/EmailVerify";
@@ -19,19 +30,24 @@ export default function RegisterConsumer() {
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+  // Which field the error is about, so it gets the red border and focus.
+  const [errField, setErrField] = useState<string | null>(null);
 
   const fullPhone = `${dialOf(country)} ${phone.trim()}`;
 
   function submitForm() {
     if (!nickname.trim()) {
+      setErrField("nickname");
       setError(t("registerConsumer.errNickname"));
       return;
     }
     if (!/^\d{9,10}$/.test(phone.replace(/\D/g, ""))) {
+      setErrField("phone");
       setError(t("registerConsumer.errPhone"));
       return;
     }
     setError("");
+    setErrField(null);
     setStep("verify");
   }
 
@@ -52,6 +68,7 @@ export default function RegisterConsumer() {
         title={t("registerConsumer.title")}
         icon={<ShoppingCart size={24} />}
         backTo={step === "form" ? "/" : undefined}
+        onBack={step === "form" ? undefined : () => setStep("form")}
       />
       <Stepper variant="consumer" current={step === "form" ? 0 : 1} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
@@ -73,12 +90,16 @@ export default function RegisterConsumer() {
             </p>
             <Field
               label={t("registerConsumer.nicknameLabel")}
+              invalid={errField === "nickname"}
+              errorId="form-error"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               placeholder={t("registerConsumer.nicknamePlaceholder")}
             />
             <PhoneField
               label={t("registerConsumer.phoneLabel")}
+              invalid={errField === "phone"}
+              errorId="form-error"
               country={country}
               onCountryChange={setCountry}
               value={phone}
@@ -86,7 +107,11 @@ export default function RegisterConsumer() {
               placeholder={t("registerConsumer.phonePlaceholder")}
             />
             {error && (
-              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-600">
+              <p
+                id="form-error"
+                role="alert"
+                className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-lg font-bold text-red-700"
+              >
                 <AlertTriangle size={20} className="shrink-0" /> {error}
               </p>
             )}

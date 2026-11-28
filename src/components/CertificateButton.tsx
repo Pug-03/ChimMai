@@ -11,7 +11,14 @@ import { BigButton } from "./ui";
 import { ripenessHex } from "../lib/mockAi";
 
 /** Builds a shareable certificate image and opens the share sheet (or saves it). */
-export default function CertificateButton({ record }: { record: AnalysisRecord }) {
+export default function CertificateButton({
+  record,
+  inHeader = false,
+}: {
+  record: AnalysisRecord;
+  /** Round share icon for the page header instead of a full-width button. */
+  inHeader?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { user } = useApp();
   const toast = useToast();
@@ -20,16 +27,26 @@ export default function CertificateButton({ record }: { record: AnalysisRecord }
   async function share() {
     setBusy(true);
     try {
-      const content = certificateContent(record, user, t, dateLocale(i18n.language));
+      const content = certificateContent(
+        record,
+        user,
+        t,
+        dateLocale(i18n.language),
+      );
       const blob = await renderCertificate(
         content,
         record.photos.body,
         ripenessHex(record.result.ripenessPercent),
       );
-      const file = new File([blob], `durian-${record.id}.png`, { type: "image/png" });
+      const file = new File([blob], `durian-${record.id}.png`, {
+        type: "image/png",
+      });
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], text: t("certificate.shareText") });
+          await navigator.share({
+            files: [file],
+            text: t("certificate.shareText"),
+          });
           return;
         } catch (e) {
           // User closed the share sheet: nothing else to do.
@@ -45,10 +62,26 @@ export default function CertificateButton({ record }: { record: AnalysisRecord }
     }
   }
 
+  if (inHeader) {
+    return (
+      <button
+        type="button"
+        onClick={share}
+        disabled={busy}
+        aria-label={t("certificate.button")}
+        title={t("certificate.button")}
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 active:bg-white/35 disabled:opacity-60"
+      >
+        <Share2 size={22} aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
     <BigButton variant="outline" size="md" onClick={share} disabled={busy}>
       <span className="inline-flex items-center justify-center gap-2">
-        <Share2 size={20} /> {busy ? t("certificate.making") : t("certificate.button")}
+        <Share2 size={20} />{" "}
+        {busy ? t("certificate.making") : t("certificate.button")}
       </span>
     </BigButton>
   );

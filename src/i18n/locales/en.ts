@@ -180,6 +180,7 @@ const en: Resources = {
   },
 
   analysisChat: {
+    details: "Check details",
     tabResult: "Result",
     tabAsk: "Ask AI",
     checkNext: "Check another durian",
@@ -249,6 +250,7 @@ const en: Resources = {
   },
 
   shops: {
+    noRealShops: "No real shops in the app yet. The list below shows sample shops.",
     count: "{{count}} shops near you",
     sheetHandle: "Swipe up or down to resize the shop list",
     title: "Durian shops near me",
@@ -266,7 +268,6 @@ const en: Resources = {
     empty: "No shops on the map yet",
     pinMine: "Pin your shop so customers can find you",
     pinMineCta: "Pin shop",
-    sampleNote: "Sample shops show how this works. Real shops appear once merchants pin them.",
   },
 
   shopLocation: {
@@ -286,6 +287,8 @@ const en: Resources = {
   },
 
   profile: {
+    upgradeShort: "Upgrade",
+    leftCount: "{{count}} left",
     logoutTitle: "Log out?",
     logoutBody: "The check history stored on this phone will be cleared. You can always log back in with the same number.",
     logoutCancel: "Stay",
@@ -297,7 +300,6 @@ const en: Resources = {
     name: "{{first}} {{last}}",
     planTitle: "Current package",
     upgradeAlert: "Demo mode: package upgrades are coming soon.",
-    upgrade: "Upgrade package",
     cancelPackage: "Cancel package",
     quotaTrialLabel: "Trial quota",
     quotaWeeklyLabel: "This week's quota",
@@ -305,9 +307,6 @@ const en: Resources = {
     quotaCount: "{{used}}/{{total}} durians",
     quotaBlockedTrial: "Trial used up. Upgrade to keep analyzing.",
     quotaBlockedWeekly: "All {{count}} used. The count resets every Monday.",
-    remainingPre: "Still",
-    remainingPost: "durians left",
-    remainingWeek: " this week",
     commercialReg: "Commercial reg.: {{no}}",
     logout: "Log out",
   },
@@ -383,6 +382,7 @@ const en: Resources = {
   },
 
   payment: {
+    wantReceipt: "Want an email receipt?",
     bankKbank: "Kasikornbank",
     bankScb: "SCB",
     bankBbl: "Bangkok Bank",

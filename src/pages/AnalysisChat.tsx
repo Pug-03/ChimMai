@@ -56,6 +56,7 @@ export default function AnalysisChat() {
         title={t("analysisChat.resultTitle")}
         icon={<ScanSearch size={24} />}
         backTo={-1}
+        right={<CertificateButton record={record} inHeader />}
       />
 
       {/* Result / Ask AI */}
@@ -101,7 +102,7 @@ function RipenessRing({ percent }: { percent: number }) {
   return (
     <svg
       viewBox="0 0 72 72"
-      className="h-[76px] w-[76px] shrink-0"
+      className="h-[76px] w-[76px] shrink-0 [@media(max-height:700px)]:h-16 [@media(max-height:700px)]:w-16"
       aria-hidden="true"
     >
       <circle
@@ -151,15 +152,6 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
         ? t("analysisChat.authentic", { pct: result.realConfidence })
         : t("analysisChat.notAuthentic", { pct: result.realConfidence }),
     },
-    ...(record.variety
-      ? [
-          {
-            Icon: Sprout,
-            label: t("variety.fact"),
-            value: t(`variety.${record.variety}.name`),
-          },
-        ]
-      : []),
     {
       Icon: Volume2,
       label: t("analysisChat.factKnock"),
@@ -174,7 +166,7 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
 
   return (
     <>
-      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-4 pt-3 short:space-y-2 short:pt-2">
         {/* Verdict first */}
         <section
           className="rounded-3xl bg-white p-4 shadow-md"
@@ -194,7 +186,7 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
               </p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-2 short:mt-2">
             {[record.photos.stem, record.photos.body, record.photos.bottom]
               .filter(Boolean)
               .map((src, i) => (
@@ -208,9 +200,16 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
                       t("analysisChat.altBottom"),
                     ][i]
                   }
-                  className="h-12 w-12 rounded-xl border-2 border-husk-100 object-cover"
+                  className="h-10 w-10 rounded-xl border-2 border-husk-100 object-cover short:hidden"
                 />
               ))}
+            {record.variety && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-2.5 py-1 text-base font-bold text-leaf-800">
+                <Sprout size={16} aria-hidden="true" />
+                <span className="sr-only">{t("variety.fact")}: </span>
+                <span>{t(`variety.${record.variety}.name`)}</span>
+              </span>
+            )}
             <span className="ml-auto text-right text-sm text-bark-500">
               {new Date(record.createdAt).toLocaleString(
                 dateLocale(i18n.language),
@@ -221,32 +220,36 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
               )}
             </span>
           </div>
+          {!record.outcome && <ReminderCard record={record} inline />}
         </section>
 
-        {/* Details */}
-        <div className="grid gap-2 rounded-3xl bg-white p-4 shadow-md">
-          {facts.map(({ Icon, label, value }) => (
-            <div key={label} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
-                <Icon size={20} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-bark-500">{label}</div>
-                <div className="text-base leading-snug text-bark-800">
-                  {value}
+        {/* Details fold away so the verdict and next steps fit on screen. */}
+        <details className="ds-more rounded-3xl bg-white px-4 py-1 shadow-md">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-lg font-bold text-leaf-800">
+            {t("analysisChat.details")}
+          </summary>
+          <div className="grid gap-2 pb-3 pt-1">
+            {facts.map(({ Icon, label, value }) => (
+              <div key={label} className="flex gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-bark-500">{label}</div>
+                  <div className="text-base leading-snug text-bark-800">
+                    {value}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-          {record.audio && (
-            <audio src={record.audio} controls className="mt-1 h-10 w-full" />
-          )}
-        </div>
+            ))}
+            {record.audio && (
+              <audio src={record.audio} controls className="mt-1 h-10 w-full" />
+            )}
+          </div>
+        </details>
 
-        {!record.outcome && <ReminderCard record={record} />}
         <OutcomeCard record={record} />
 
-        <CertificateButton record={record} />
       </main>
 
       {/* The next step is always in reach, whatever is scrolled above. */}

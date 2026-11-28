@@ -5,8 +5,8 @@ import Mascot from "../Mascot";
 export default function AnalyzeHeader({ name, remaining }: { name: string; remaining: number | null }) {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-3 bg-leaf-600 px-4 py-3 text-white shadow-md">
-      <Mascot size={44} />
+    <header className="sticky top-0 z-20 flex items-center gap-3 bg-leaf-600 px-4 py-3 text-white shadow-md short:py-2">
+      <Mascot size={44} className="short:hidden" />
       <div className="flex-1">
         <h1 className="text-xl font-extrabold leading-tight">{t("analyze.greeting", { name })}</h1>
         <p className="text-sm text-leaf-100 [@media(max-height:700px)]:hidden">{t("analyze.subtitle")}</p>
