@@ -5,9 +5,9 @@ import en from "./locales/en";
 import zh from "./locales/zh";
 
 export const LANGUAGES = [
-  { code: "th", label: "ไทย" },
-  { code: "en", label: "EN" },
-  { code: "zh", label: "中文" },
+  { code: "th", label: "ไทย", name: "ภาษาไทย" },
+  { code: "en", label: "EN", name: "English" },
+  { code: "zh", label: "中文", name: "中文" },
 ] as const;
 
 export type LangCode = (typeof LANGUAGES)[number]["code"];

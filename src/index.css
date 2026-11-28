@@ -251,3 +251,91 @@ body {
     scale: 0.9;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Language menu (popover). Anchored under its 文A button where CSS anchor
+   positioning exists; the component sets top/left itself elsewhere.
+   ------------------------------------------------------------------------- */
+.ds-lang-menu {
+  margin: 0;
+  inset: auto;
+  min-width: 11rem;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: var(--color-bark-800);
+  box-shadow: 0 12px 32px rgb(54 31 12 / 0.22), 0 0 0 1px rgb(54 31 12 / 0.08);
+}
+@supports (anchor-name: --a) {
+  .ds-lang-menu {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-top: 0.5rem;
+  }
+}
+.ds-lang-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border-radius: 0.875rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: start;
+}
+/* Leading slot holds the check mark so labels stay aligned. */
+.ds-lang-menu button::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  color: var(--color-leaf-600);
+}
+.ds-lang-menu button[aria-checked="true"] {
+  background: var(--color-leaf-50);
+  color: var(--color-leaf-800);
+}
+.ds-lang-menu button[aria-checked="true"]::before {
+  content: "✓";
+}
+.ds-lang-menu button:hover,
+.ds-lang-menu button:focus-visible {
+  background: var(--color-leaf-100);
+  outline: none;
+}
+.ds-lang-menu button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-leaf-500);
+}
+/* Until the popover polyfill loads (old browsers), keep the menu hidden. */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+.ds-lang-trigger:focus-visible {
+  outline: 3px solid var(--color-husk-400);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Closing (in effect once :popover-open is removed). */
+  .ds-lang-menu {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition: opacity, translate, display, overlay;
+    transition-duration: 0.15s;
+    transition-behavior: allow-discrete;
+  }
+  /* Opening: a touch faster. */
+  .ds-lang-menu:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0.1s;
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
