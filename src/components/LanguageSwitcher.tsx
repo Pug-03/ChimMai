@@ -111,9 +111,10 @@ export default function LanguageSwitcher({ tone = "light" }: { tone?: "light" | 
         style={{ positionAnchor: `--lang-${id}` } as object}
       >
         <div role="group" aria-label={t("lang.switch")}>
-          {LANGUAGES.map((l) => (
+          {LANGUAGES.map((l, i) => (
             <button
               key={l.code}
+              style={{ "--i": i } as object}
               type="button"
               role="menuitemradio"
               aria-checked={l.code === current.code}
