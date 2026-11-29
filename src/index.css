@@ -512,3 +512,33 @@ dialog::backdrop {
   border: 4px solid #fff;
   box-shadow: 0 0 0 6px rgb(133 99 18 / 0.25), 0 4px 10px rgb(54 31 12 / 0.35);
 }
+
+/* ---------------------------------------------------------------------------
+   Responsive shell. The app fills the screen at every size. Headers and the
+   page background run edge to edge; page content and bottom action bars keep
+   a readable column (--col) centred on wide screens, and header contents line
+   up with that column. Maps (`ds-full`) stay edge to edge.
+   ------------------------------------------------------------------------- */
+.ds-shell {
+  --col: 40rem;
+  --col-pad: max(0px, calc((100% - var(--col)) / 2));
+}
+.ds-shell > :not(header):not(nav):not(.ds-full):not(dialog):not(.fixed) {
+  width: 100%;
+  max-width: var(--col);
+  margin-inline: auto;
+}
+.ds-shell > header {
+  padding-inline: max(0.75rem, calc(var(--col-pad) + 0.75rem));
+}
+/* On tablets and desktops the tab bar floats as a centred dock. */
+@media (min-width: 48rem) {
+  .ds-shell > nav.ds-tabbar {
+    width: 100%;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .ds-shell > nav.ds-tabbar .ds-tabbar__bar {
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+}

@@ -59,7 +59,7 @@ export default function ShopLocation() {
         <p className="text-sm text-bark-500">{geoMessage ?? t("shopLocation.why")}</p>
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="ds-full relative min-h-0 flex-1">
         <ShopMap
           label={t("shopLocation.mapLabel")}
           center={view.center}

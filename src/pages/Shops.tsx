@@ -117,7 +117,7 @@ export default function Shops() {
     <PhoneShell>
       <PageHeader title={t("shops.title")} icon={<MapPinned size={24} />} />
 
-      <div ref={area} className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={area} className="ds-full relative min-h-0 flex-1 overflow-hidden">
         <ShopMap
           label={t("shops.mapLabel")}
           center={center}
@@ -138,7 +138,7 @@ export default function Shops() {
 
         <section
           aria-label={t("shops.title")}
-          className={`absolute inset-x-0 bottom-0 z-[600] flex flex-col rounded-t-3xl bg-cream shadow-[0_-6px_24px_rgba(54,31,12,0.22)] ${
+          className={`absolute inset-x-0 bottom-0 z-[600] mx-auto flex max-w-[40rem] flex-col rounded-t-3xl bg-cream shadow-[0_-6px_24px_rgba(54,31,12,0.22)] ${
             dragH === null ? "transition-[height] duration-300 ease-out" : ""
           }`}
           style={{ height: sheetHeight }}

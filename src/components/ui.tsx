@@ -138,13 +138,10 @@ export function Field({
   );
 }
 
-/** Centered max-width shell that behaves as a fixed phone frame: it fills the
-    viewport height and clips overflow so the header and bottom nav stay pinned
-    while only the page's <main> scrolls (and only when content can't fit). */
+/** Full-screen app shell on every device: it fills the viewport and clips
+    overflow so the header and bottom nav stay pinned while only the page's
+    <main> scrolls. On wide screens the content keeps a readable column (see
+    `.ds-shell` in index.css); maps marked `ds-full` stay edge to edge. */
 export function PhoneShell({ children }: { children: ReactNode }) {
-  return (
-    <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden bg-cream shadow-2xl md:my-6 md:h-[calc(100dvh-3rem)] md:rounded-[2rem] md:ring-1 md:ring-bark-800/10">
-      {children}
-    </div>
-  );
+  return <div className="ds-shell flex h-dvh w-full flex-col overflow-hidden bg-cream">{children}</div>;
 }
