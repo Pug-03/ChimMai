@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import { clusterPins } from "../lib/clusterPins";
 import "leaflet/dist/leaflet.css";
 import type { MapProps } from "./ShopMap";
 
@@ -78,15 +79,51 @@ export default function LeafletMap({
     m.setView(target, zoom, { animate: true });
   }, [center.lat, center.lng, zoom]);
 
-  // Redraw markers.
+  // Redraw markers. Shop pins that would overlap at this zoom merge into one
+  // count bubble; tapping it zooms in to split them.
+  const [zoomTick, setZoomTick] = useState(0);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const bump = () => setZoomTick((n) => n + 1);
+    m.on("zoomend", bump);
+    return () => {
+      m.off("zoomend", bump);
+    };
+  }, []);
+
   useEffect(() => {
     const g = layer.current;
-    if (!g) return;
+    const m = map.current;
+    if (!g || !m) return;
     g.clearLayers();
-    for (const p of pins) {
-      const kind = p.id === selectedId ? "selected" : p.sample ? "sample" : "shop";
-      L.marker([p.lat, p.lng], { icon: pinIcon(kind), title: p.label, alt: p.label, keyboard: true })
-        .on("click", () => onSelectRef.current?.(p.id))
+    const projected = pins.map((p) => {
+      const pt = m.latLngToLayerPoint([p.lat, p.lng]);
+      return { x: pt.x, y: pt.y, item: p };
+    });
+    for (const c of clusterPins(projected, 44)) {
+      const selectedInside = c.items.some((p) => p.id === selectedId);
+      if (c.items.length === 1 || selectedInside) {
+        for (const p of c.items) {
+          const kind = p.id === selectedId ? "selected" : p.sample ? "sample" : "shop";
+          L.marker([p.lat, p.lng], { icon: pinIcon(kind), title: p.label, alt: p.label, keyboard: true })
+            .on("click", () => onSelectRef.current?.(p.id))
+            .addTo(g);
+        }
+        continue;
+      }
+      const bounds = L.latLngBounds(c.items.map((p) => [p.lat, p.lng] as [number, number]));
+      L.marker(m.layerPointToLatLng([c.x, c.y]), {
+        icon: L.divIcon({
+          className: "",
+          html: `<span class="ds-cluster" aria-hidden="true">${c.items.length}</span>`,
+          iconSize: [48, 48],
+          iconAnchor: [24, 24],
+        }),
+        title: c.items.map((p) => p.label).join(", "),
+        keyboard: true,
+      })
+        .on("click", () => m.fitBounds(bounds.pad(0.5), { maxZoom: 15 }))
         .addTo(g);
     }
     if (me) L.marker([me.lat, me.lng], { icon: meIcon, interactive: false }).addTo(g);
@@ -98,7 +135,7 @@ export default function LeafletMap({
         })
         .addTo(g);
     }
-  }, [pins, selectedId, me, pick, label]);
+  }, [pins, selectedId, me, pick, label, zoomTick]);
 
   return (
     <div

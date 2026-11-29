@@ -42,7 +42,7 @@ export default function Profile() {
     <PhoneShell>
       <PageHeader title={t("profile.title")} icon={<User size={24} />} right={<LanguageSwitcher tone="dark" />} />
 
-      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-2 pt-2.5 short:space-y-2 short:pt-2">
+      <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 pb-2 pt-2.5 tight:space-y-2 tight:pt-2">
         {/* Who */}
         <section className="flex items-center gap-3 px-1">
           {user.shopPhoto ? (
@@ -68,7 +68,7 @@ export default function Profile() {
         </section>
 
         {/* Plan — the one thing to act on */}
-        <Card className="space-y-3 short:space-y-2 short:p-3">
+        <Card className="space-y-3 tight:space-y-2 tight:p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-extrabold leading-tight text-leaf-800">
               <span className="sr-only">{t("profile.planTitle")}: </span>

@@ -28,7 +28,7 @@ export default function Landing() {
         <div className="my-auto flex flex-col items-center py-2">
           <Mascot
             fill
-            className="animate-bob h-[clamp(4.5rem,18dvh,18rem)] w-auto shrink [@media(max-height:600px)]:hidden"
+            className="animate-bob h-[clamp(4.5rem,18dvh,18rem)] w-auto shrink tight:h-[13dvh] [@media(max-height:600px)]:hidden"
           />
           <h1 className="mt-2 text-[clamp(1.875rem,5.5dvh,3rem)] font-extrabold leading-tight text-leaf-800">
             ChimMai
@@ -36,7 +36,7 @@ export default function Landing() {
           <p className="text-[clamp(1.25rem,3dvh,1.6rem)] leading-snug text-bark-700">
             {t("landing.tagline")}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[clamp(1.125rem,2.6dvh,1.4rem)] font-bold text-leaf-700">
+          <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 tight:hidden text-[clamp(1.125rem,2.6dvh,1.4rem)] font-bold text-leaf-700">
             <span className="inline-flex items-center gap-1.5">
               <Camera size={22} /> {t("landing.photo")}
             </span>

@@ -14,6 +14,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import MicButton from "../components/MicButton";
+import { useSpeechInput } from "../hooks/useSpeechInput";
 import BottomNav from "../components/BottomNav";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
@@ -60,6 +62,8 @@ export default function Ask() {
   const { user } = useApp();
   const [chat, setChat] = useState<ChatMessage[]>(loadChat);
   const [input, setInput] = useState("");
+  const { i18n } = useTranslation();
+  const voice = useSpeechInput(i18n.language, setInput);
   const [typing, setTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const topics = suggestedTopics(user?.role);
@@ -178,11 +182,21 @@ export default function Ask() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={t("ask.inputPlaceholder")}
+            placeholder={
+              voice.listening ? t("voice.listening") : t("ask.inputPlaceholder")
+            }
             aria-label={t("ask.inputLabel")}
             enterKeyHint="send"
             className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-leaf-400 px-4 text-lg outline-none focus:border-leaf-600"
           />
+          {voice.supported && (
+            <MicButton
+              listening={voice.listening}
+              onStart={voice.start}
+              onStop={voice.stop}
+              disabled={typing}
+            />
+          )}
           <button
             type="submit"
             disabled={!input.trim() || typing}

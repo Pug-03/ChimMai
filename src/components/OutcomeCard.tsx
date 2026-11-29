@@ -37,14 +37,14 @@ export default function OutcomeCard({ record }: { record: AnalysisRecord }) {
 
   if (!outcome) {
     return (
-      <Card className="space-y-3 p-4 short:space-y-2 short:p-3 [@media(max-height:700px)]:p-3.5">
+      <Card className="space-y-3 p-4 short:space-y-2 short:p-3 tight:p-3.5">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-leaf-100 text-leaf-700 short:hidden">
             <Utensils size={22} />
           </span>
           <div className="min-w-0">
             <h2 className="text-lg font-extrabold leading-snug">{t("outcome.question")}</h2>
-            <p className="text-sm text-bark-500 [@media(max-height:700px)]:hidden">{t("outcome.hint")}</p>
+            <p className="text-sm text-bark-500 tight:hidden">{t("outcome.hint")}</p>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2">

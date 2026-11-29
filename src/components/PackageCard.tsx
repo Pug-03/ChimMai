@@ -69,10 +69,13 @@ export function PackageTile({
   pkg,
   onClick,
   current = false,
+  delta = null,
 }: {
   pkg: PackageDef;
   onClick: () => void;
   current?: boolean;
+  /** Baht more (or less) than the plan in use, shown under the price. */
+  delta?: number | null;
 }) {
   const { t } = useTranslation();
   return (
@@ -113,6 +116,11 @@ export function PackageTile({
       >
         {t(pkg.priceKey)}
       </span>
+      {delta !== null && (
+        <span className="w-full text-center text-base font-bold text-bark-700">
+          {delta >= 0 ? t("upgrade.deltaMore", { baht: delta }) : t("upgrade.deltaLess", { baht: -delta })}
+        </span>
+      )}
     </button>
   );
 }

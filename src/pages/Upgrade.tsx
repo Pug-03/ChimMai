@@ -7,7 +7,7 @@ import { PackageTile } from "../components/PackageCard";
 import PaymentFlow from "../components/PaymentFlow";
 import BottomNav from "../components/BottomNav";
 import { useApp } from "../context/AppContext";
-import { PAID_PACKAGES, type PackageDef } from "../lib/packages";
+import { PAID_PACKAGES, priceDelta, type PackageDef } from "../lib/packages";
 
 /** In-app package upgrade for merchants: pick a paid plan, pay (mocked), and
  *  switch the existing account to that plan — no re-registration. */
@@ -54,7 +54,13 @@ export default function Upgrade() {
         <p className="text-lg font-bold leading-snug text-bark-700 short:hidden">{t("upgrade.intro")}</p>
         <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-2">
           {PAID_PACKAGES.map((p) => (
-            <PackageTile key={p.plan} pkg={p} current={p.plan === user.plan} onClick={() => setSelected(p)} />
+            <PackageTile
+              key={p.plan}
+              pkg={p}
+              current={p.plan === user.plan}
+              delta={priceDelta(user.plan, p)}
+              onClick={() => setSelected(p)}
+            />
           ))}
         </div>
       </main>

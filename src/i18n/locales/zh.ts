@@ -208,11 +208,22 @@ const zh: Resources = {
   },
 
   history: {
+    today: "今天",
+    yesterday: "昨天",
+    readyOn: "{{date}} 可吃",
+    readyNow: "可以吃了",
     title: "分析记录",
     empty: "还没有记录。",
     goAnalyze: "去分析第一颗吧",
     durianAlt: "榴莲照片",
     ripeness: "成熟度 {{percent}}%",
+  },
+
+  voice: {
+    start: "说出问题",
+    stop: "停止聆听",
+    listening: "正在听…请说",
+    error: "没听清，请再按麦克风说一次。",
   },
 
   ask: {
@@ -358,6 +369,8 @@ const zh: Resources = {
   },
 
   upgrade: {
+    deltaMore: "比现在多 {{baht}} 铢",
+    deltaLess: "比现在少 {{baht}} 铢",
     title: "升级套餐",
     intro: "为您的店铺选择合适的套餐，付款后立即生效。",
     currentBadge: "使用中",

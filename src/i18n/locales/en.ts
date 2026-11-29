@@ -212,11 +212,22 @@ const en: Resources = {
   },
 
   history: {
+    today: "Today",
+    yesterday: "Yesterday",
+    readyOn: "Ready {{date}}",
+    readyNow: "Ready to eat",
     title: "Analysis history",
     empty: "No history yet.",
     goAnalyze: "Go analyze your first durian",
     durianAlt: "Durian photo",
     ripeness: "Ripeness {{percent}}%",
+  },
+
+  voice: {
+    start: "Speak your question",
+    stop: "Stop listening",
+    listening: "Listening... go ahead",
+    error: "Didn't catch that. Tap the mic and try again.",
   },
 
   ask: {
@@ -252,7 +263,7 @@ const en: Resources = {
   },
 
   shops: {
-    noRealShops: "No real shops in the app yet. The list below shows sample shops.",
+    noRealShops: "Sample shops only, no real shops yet",
     count: "{{count}} shops near you",
     sheetHandle: "Swipe up or down to resize the shop list",
     title: "Durian shops near me",
@@ -362,6 +373,8 @@ const en: Resources = {
   },
 
   upgrade: {
+    deltaMore: "+{{baht}} baht vs now",
+    deltaLess: "{{baht}} baht less",
     title: "Upgrade package",
     intro: "Choose the right package for your shop — active right after payment.",
     currentBadge: "In use",

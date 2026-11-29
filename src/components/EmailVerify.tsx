@@ -106,7 +106,7 @@ export default function PhoneVerify({
 
   return (
     <Card className="space-y-3 text-center">
-      <Mascot size={72} className="mx-auto [@media(max-height:700px)]:hidden" />
+      <Mascot size={72} className="mx-auto tight:hidden" />
       <h2 className="text-2xl font-extrabold">{t("phoneVerify.title")}</h2>
       <p className="text-lg text-bark-500">
         {t("phoneVerify.sentTo")}

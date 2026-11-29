@@ -10,6 +10,8 @@ import {
   Volume2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import MicButton from "../components/MicButton";
+import { useSpeechInput } from "../hooks/useSpeechInput";
 import { BigButton, PageHeader, PhoneShell } from "../components/ui";
 import CertificateButton from "../components/CertificateButton";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
@@ -102,7 +104,7 @@ function RipenessRing({ percent }: { percent: number }) {
   return (
     <svg
       viewBox="0 0 72 72"
-      className="h-[76px] w-[76px] shrink-0 [@media(max-height:700px)]:h-16 [@media(max-height:700px)]:w-16"
+      className="h-[76px] w-[76px] shrink-0 tight:h-16 tight:w-16"
       aria-hidden="true"
     >
       <circle
@@ -193,7 +195,7 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
               )}
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 [@media(max-height:700px)]:hidden">
+          <div className="mt-3 flex items-center gap-2 tight:hidden">
             {[record.photos.stem, record.photos.body, record.photos.bottom]
               .filter(Boolean)
               .map((src, i) => (
@@ -220,7 +222,7 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
             {t("analysisChat.details")}
           </summary>
           <div className="grid gap-2 pb-3 pt-1">
-            <div className="flex gap-2 [@media(min-height:701px)]:hidden">
+            <div className="flex gap-2 [@media(min-height:761px)]:hidden">
               {[record.photos.stem, record.photos.body, record.photos.bottom]
                 .filter(Boolean)
                 .map((src, i) => (
@@ -255,7 +257,9 @@ function ResultTab({ record }: { record: AnalysisRecord }) {
                   <Icon size={20} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-base font-bold text-bark-500">{label}</div>
+                  <div className="text-base font-bold text-bark-500">
+                    {label}
+                  </div>
                   <div className="text-base leading-snug text-bark-800">
                     {value}
                   </div>
@@ -288,6 +292,8 @@ function AskTab({ record }: { record: AnalysisRecord }) {
   const { t } = useTranslation();
   const { user, updateRecord } = useApp();
   const [input, setInput] = useState("");
+  const { i18n } = useTranslation();
+  const voice = useSpeechInput(i18n.language, setInput);
   const [aiTyping, setAiTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const quick =
@@ -364,11 +370,23 @@ function AskTab({ record }: { record: AnalysisRecord }) {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={t("analysisChat.inputPlaceholder")}
+            placeholder={
+              voice.listening
+                ? t("voice.listening")
+                : t("analysisChat.inputPlaceholder")
+            }
             aria-label={t("analysisChat.inputLabel")}
             enterKeyHint="send"
             className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-leaf-500 px-4 text-lg outline-none focus:border-leaf-700"
           />
+          {voice.supported && (
+            <MicButton
+              listening={voice.listening}
+              onStart={voice.start}
+              onStop={voice.stop}
+              disabled={aiTyping}
+            />
+          )}
           <button
             type="submit"
             disabled={!input.trim() || aiTyping}

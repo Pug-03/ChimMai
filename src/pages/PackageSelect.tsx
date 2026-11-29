@@ -53,7 +53,7 @@ export default function PackageSelect() {
       <PageHeader title={t("packages.title")} icon={<Package size={24} />} backTo={-1} />
       <Stepper variant="middleman" current={2} />
       <main className="flex-1 min-h-0 space-y-3 overflow-y-auto px-4 py-4">
-        <p className="text-center text-xl font-bold text-bark-700 [@media(max-height:700px)]:hidden">
+        <p className="text-center text-xl font-bold text-bark-700 tight:hidden">
           {t("packages.greeting", { name: draft.firstName })}
         </p>
         {/* Free trial first: no payment, straight into the app. */}

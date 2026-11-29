@@ -18,6 +18,28 @@ npm run dev      # → http://localhost:5173 (open in mobile view)
 
 Production build: `npm run build`, then `npm run preview`.
 
+**Live demo:** https://pug-03.github.io/ChimMai/ (deployed by `.github/workflows/deploy.yml`
+on every push to `main`).
+
+## Features
+
+The bottom tab bar has five tabs: **Ask AI · History · Analyze (centre) · Shops · Profile**.
+The open tab rises into a gold bubble and shows its name.
+
+| Feature | Where | What it does |
+|---|---|---|
+| Ripeness check | Analyze | 4-step wizard: variety → 3 photos (with dark/bright/blurry warnings) → knock sound → review & send. Works offline: captures queue and send when back online. |
+| Result | after a check | Verdict first (ripeness ring, label, when to eat, variety), reminder to the phone calendar, "how was it after cutting?" feedback, shareable certificate, folded details, Ask-AI tab with one-tap questions. |
+| Ask AI | Ask AI tab | Durian knowledge chat with topic cards per role, voice input (Web Speech API) and an offline knowledge base when the backend isn't configured. |
+| Shop map | Shops tab | Leaflet + OpenStreetMap (Google Maps when `VITE_GOOGLE_MAPS_API_KEY` is set). Swipe-up sheet of nearby shops with call / directions, pin clusters, "near me". Merchants pin their shop from Profile. |
+| Lots | Analyze / History | Merchants file checks under a lot; History groups by day and summarises each lot. |
+| Profile | Profile tab | Plan and quota, monthly summary, AI accuracy from cut-open feedback, top-up / upgrade (with price difference) / cancel, language menu. |
+
+Design for older users: 16px body text (14px only on very short phones), 44–48px
+touch targets, WCAG AA contrast, one toast at a time, in-app confirmation sheets, and
+every main screen fits a 375×667 phone without scrolling. The screenshots in the
+walkthrough below are from an earlier version.
+
 ---
 
 ## Demo walkthrough (with screenshots)
@@ -205,11 +227,22 @@ ChatMessage    // from('ai'|'user'), text, time
 ## Tech
 
 - React 18 + TypeScript + Vite
-- Tailwind CSS v4 (custom durian palette: husk yellows, leaf greens, bark browns)
+- Tailwind CSS v4 (durian palette; `short:` / `tight:` variants for short phones)
 - react-i18next — trilingual (th source of truth; en/zh must match keys or `tsc` fails)
 - lucide-react icon components throughout (no emoji); PNG durian mascot
 - React Router (hash router, so it also works from `file://` / static hosting)
+- Leaflet map (OpenStreetMap) with optional Google Maps
 - **localStorage** persistence (no backend required); optional Supabase backend (Phase 1 scaffold)
+
+## Tests
+
+```bash
+npm test                     # vitest unit tests
+npm run test:features        # end-to-end feature checks (Playwright, needs the dev server)
+```
+
+On macOS point the e2e scripts at a local Chromium with `SMOKE_BROWSER=/path/to/chrome`.
+The offline-shell check also needs `PREVIEW_URL` (a `vite preview` server).
 
 ## Automated walkthrough / smoke test
 

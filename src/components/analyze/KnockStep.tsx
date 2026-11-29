@@ -8,13 +8,13 @@ import type { AudioRecorder } from "../../hooks/useAudioRecorder";
 export default function KnockStep({ recorder, onUpload }: { recorder: AudioRecorder; onUpload: () => void }) {
   const { t } = useTranslation();
   return (
-    <Card className="space-y-3 short:space-y-2 short:p-3">
+    <Card className="space-y-3 tight:space-y-2 tight:p-3">
       <h2 className="flex items-center gap-2 text-xl font-extrabold">
         <StepBadge n={3} />
         {t("analyze.step2Title")}
         {recorder.audio && <Check size={22} className="text-leaf-600" strokeWidth={3} />}
       </h2>
-      <p className={`text-base text-bark-500 ${recorder.audio ? "short:hidden" : ""}`}>{t("analyze.step2Desc")}</p>
+      <p className={`text-base text-bark-500 ${recorder.audio ? "tight:hidden" : ""}`}>{t("analyze.step2Desc")}</p>
 
       {recorder.recording ? (
         <div className="space-y-3 text-center">
