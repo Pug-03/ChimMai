@@ -105,7 +105,7 @@ export default function PhoneVerify({
   }, [code]);
 
   return (
-    <Card className="space-y-3 text-center">
+    <Card className="space-y-3 text-center short:space-y-2 short:p-3">
       <Mascot size={72} className="mx-auto tight:hidden" />
       <h2 className="text-2xl font-extrabold">{t("phoneVerify.title")}</h2>
       <p className="text-lg text-bark-500">
@@ -139,7 +139,7 @@ export default function PhoneVerify({
           {error}
         </p>
       )}
-      <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500">
+      <p className="flex items-center justify-center gap-1.5 rounded-xl bg-husk-100 px-3 py-2 text-base text-bark-500 short:py-1 short:text-sm">
         <Wrench size={16} className="shrink-0" />
         {t("phoneVerify.demoPre")}{" "}
         <span className="font-extrabold">123456</span> {t("phoneVerify.demoPost")}

@@ -220,6 +220,7 @@ const zh: Resources = {
   },
 
   voice: {
+    denied: "没有麦克风权限，可在浏览器设置中开启。",
     start: "说出问题",
     stop: "停止聆听",
     listening: "正在听…请说",
@@ -229,7 +230,7 @@ const zh: Resources = {
   ask: {
     title: "问问榴莲 AI",
     hello: "您好，我是榴莲小助手，榴莲的问题都可以问我。",
-    helloSub: "点下面的话题，或自己输入问题。",
+    helloSub: "点话题、打字，或按麦克风说话都可以。",
     inputPlaceholder: "输入关于榴莲的问题...",
     inputLabel: "向榴莲小助手提问",
     send: "发送问题",

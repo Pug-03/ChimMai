@@ -16,6 +16,7 @@ import {
 import { useTranslation } from "react-i18next";
 import MicButton from "../components/MicButton";
 import { useSpeechInput } from "../hooks/useSpeechInput";
+import { useToast } from "../context/ToastContext";
 import BottomNav from "../components/BottomNav";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
@@ -64,6 +65,16 @@ export default function Ask() {
   const [input, setInput] = useState("");
   const { i18n } = useTranslation();
   const voice = useSpeechInput(i18n.language, setInput);
+  const toast = useToast();
+  // Say why the mic stopped (no permission / heard nothing) instead of silently resetting.
+  useEffect(() => {
+    if (voice.error)
+      toast.show(
+        voice.error === "not-allowed" ? t("voice.denied") : t("voice.error"),
+        "warning",
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.error]);
   const [typing, setTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const topics = suggestedTopics(user?.role);

@@ -42,13 +42,17 @@ export default function PackageCard({
       <div className="flex items-center gap-4">
         <span
           className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${
-            pkg.highlight ? "bg-husk-200 text-husk-600" : "bg-leaf-100 text-leaf-700"
+            pkg.highlight
+              ? "bg-husk-200 text-husk-600"
+              : "bg-leaf-100 text-leaf-700"
           }`}
         >
           <pkg.Icon size={34} strokeWidth={1.8} />
         </span>
         <div className="flex-1">
-          <div className="text-2xl font-extrabold text-bark-800">{t(pkg.titleKey)}</div>
+          <div className="text-2xl font-extrabold text-bark-800">
+            {t(pkg.titleKey)}
+          </div>
           <div className="mt-0.5 text-lg text-bark-500">{t(pkg.detailKey)}</div>
         </div>
       </div>
@@ -102,23 +106,35 @@ export function PackageTile({
       )}
       {/* "Small shop" + a "1 month" chip: shorter than the full title, never wraps. */}
       <span className="whitespace-nowrap text-lg font-extrabold leading-snug text-bark-800 short:text-base">
-        {t(pkg.plan.endsWith("large") ? "packages.sizeLarge" : "packages.sizeSmall")}
+        {t(
+          pkg.plan.endsWith("large")
+            ? "packages.sizeLarge"
+            : "packages.sizeSmall",
+        )}
       </span>
       <span className="rounded-full bg-leaf-100 px-2 text-base font-bold text-leaf-800">
         {t("packages.months", { count: pkg.plan.startsWith("month2") ? 2 : 1 })}
       </span>
       <span className="sr-only">{t(pkg.titleKey)}</span>
-      <span className="text-sm font-bold leading-snug text-bark-500 [text-wrap:balance]">{t(`plans.${pkg.plan}Limit`)}</span>
+      <span className="text-sm font-bold leading-snug text-bark-500 [text-wrap:balance]">
+        {t(`plans.${pkg.plan}Limit`)}
+      </span>
       <span
         className={`mt-auto w-full rounded-xl py-1.5 text-center text-xl font-extrabold ${
-          pkg.highlight ? "bg-husk-300 text-bark-800" : "bg-leaf-600 text-white"
+          current
+            ? "border-2 border-dashed border-leaf-400 bg-transparent text-leaf-800"
+            : pkg.highlight
+              ? "bg-husk-300 text-bark-800"
+              : "bg-leaf-600 text-white"
         }`}
       >
         {t(pkg.priceKey)}
       </span>
       {delta !== null && (
         <span className="w-full text-center text-base font-bold text-bark-700">
-          {delta >= 0 ? t("upgrade.deltaMore", { baht: delta }) : t("upgrade.deltaLess", { baht: -delta })}
+          {delta >= 0
+            ? t("upgrade.deltaMore", { baht: delta })
+            : t("upgrade.deltaLess", { baht: -delta })}
         </span>
       )}
     </button>

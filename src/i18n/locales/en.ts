@@ -224,6 +224,7 @@ const en: Resources = {
   },
 
   voice: {
+    denied: "Microphone access is off. You can allow it in your browser settings.",
     start: "Speak your question",
     stop: "Stop listening",
     listening: "Listening... go ahead",
@@ -233,7 +234,7 @@ const en: Resources = {
   ask: {
     title: "Ask Durian AI",
     hello: "Hi, I'm Durian Buddy. Ask me anything about durians.",
-    helloSub: "Tap a topic below, or type your own question.",
+    helloSub: "Tap a topic, type, or tap the mic and speak.",
     inputPlaceholder: "Type a durian question...",
     inputLabel: "Question for Durian Buddy",
     send: "Send question",

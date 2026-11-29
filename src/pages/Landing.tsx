@@ -64,7 +64,7 @@ export default function Landing() {
               <Store size={34} strokeWidth={1.8} />
             </span>
             <span className="flex-1">
-              <span className="block text-2xl font-extrabold leading-snug text-leaf-800">
+              <span className="block text-2xl font-extrabold leading-snug text-leaf-800 short:text-xl">
                 {t("landing.middleman")}
               </span>
               <span className="block text-lg leading-snug text-bark-500">
@@ -83,7 +83,7 @@ export default function Landing() {
               <ShoppingCart size={32} strokeWidth={1.8} />
             </span>
             <span className="flex-1">
-              <span className="block text-2xl font-extrabold leading-snug text-bark-700">
+              <span className="block text-2xl font-extrabold leading-snug text-bark-700 short:text-xl">
                 {t("landing.consumer")}
               </span>
               <span className="block text-lg leading-snug text-bark-500">

@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import MicButton from "../components/MicButton";
 import { useSpeechInput } from "../hooks/useSpeechInput";
+import { useToast } from "../context/ToastContext";
 import { BigButton, PageHeader, PhoneShell } from "../components/ui";
 import CertificateButton from "../components/CertificateButton";
 import { ChatBubble, TypingBubble } from "../components/ChatBubbles";
@@ -294,6 +295,16 @@ function AskTab({ record }: { record: AnalysisRecord }) {
   const [input, setInput] = useState("");
   const { i18n } = useTranslation();
   const voice = useSpeechInput(i18n.language, setInput);
+  const toast = useToast();
+  // Say why the mic stopped (no permission / heard nothing) instead of silently resetting.
+  useEffect(() => {
+    if (voice.error)
+      toast.show(
+        voice.error === "not-allowed" ? t("voice.denied") : t("voice.error"),
+        "warning",
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.error]);
   const [aiTyping, setAiTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const quick =
